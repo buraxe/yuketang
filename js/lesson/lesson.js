@@ -1,34 +1,65 @@
-// 声调课堂: the lesson before the game.
+// 拼音课堂 lesson runner. A lesson (see catalog.js) is a list of steps; each
+// step runs one or more phases. Everything the learner sees is Chinese.
 //
-// Steps (easy → hard): 第一声 → 第四声 → 第二声 → 第三声 → 二声·三声 → 综合.
-// Each tone step runs three phases:
-//   看一看  animated contour + hand gesture, drawn in step with a native recording
-//   听一听  hear recordings from several speakers, pick the tone (perception first)
-//   说一说  say a word; correct → next step, wrong → concrete hint + model replay
-// The contrast step drills 2nd vs 3rd with minimal pairs; the last step mixes all four.
+// Phases
+//   watch    tone: animated contour + hand, 口诀, gesture, tip, example words
+//   fwatch   final: mouth picture, 口诀, mouth tip, listen and repeat (no tones)
+//   cwatch   2nd vs 3rd side by side
+//   listen   hear a recording, choose the tone (or the final)
+//   speak    say one word (must be correct; hints + model on misses)
+//   seq      read a row of syllables, n of them right to pass
+//   iwatch   a group of initials (b p m f …): letters, 口诀, how each is read
+//   awatch   有气/无气: paper-strip demo for unaspirated vs aspirated pairs
+//
+// Research principles kept throughout: perception before production, sound and
+// picture always match (only the heard tone is animated), several voices.
 
 import { CONFIG } from '../config.js';
 import { TONES } from '../data/tones.js';
+import { IMAGES } from '../data/images.js';
 import { UtteranceSegmenter } from '../audio/segmenter.js';
 import { analyzeUtterance, analyzeLive } from '../audio/toneClassifier.js';
-import { playClip, pickVaried, clipsForWord, clipsForTone, listeningSet, contrastSet, clipLabel, SPEAKER_NAME } from '../audio/clips.js';
+import { playClip, pickVaried, clipsForWord, clipsForTone, clipsForSyl, listeningSet, contrastSet, finalsSet, clipLabel, SPEAKER_NAME } from '../audio/clips.js';
 import { speakWord } from '../audio/speech.js';
 import { PitchGraph } from '../ui/pitchGraph.js';
 import { toneGlyphSVG } from '../ui/toneGlyph.js';
 import { createToneStage } from '../ui/toneAnim.js';
+import { mouthSVG, glideHTML } from '../ui/mouth.js';
+import { speciesById, RARITY } from '../ui/species.js';
+import { cardHTML, openCard } from '../ui/cards.js';
 import { recordAttempt } from '../diagnostics.js';
 import { pronunciationHint, heardToneName } from './hints.js';
-import { LESSON_INTRO as I, LESSON_STEPS, LESSON_TONES, LESSON_TEXT as T, PHASES, COMPARE_23, TONE_MOVES } from './lessonData.js';
+import { FINALS, FINALS_COMPARE, SIX_FINALS_SONG } from './finalsData.js';
+import { INITIALS, INITIAL_GROUPS, INITIALS_COMPARE, INITIALS_LEAD, ASPIR } from './initialsData.js';
+import { LESSON_TONES, LESSON_TEXT as T, COMPARE_23, TONE_MOVES, TONE_SONG, THREE_STEPS, MINIMAL_MA, DAILY_PRACTICE } from './lessonData.js';
+import { LESSONS, LESSON_FISH } from './catalog.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const SKIP_AFTER = 3;
+const SKIP_AFTER = 3;          // speak: show 跳过 after this many misses
+const SEQ_TRIES = 3;           // seq: tries per syllable before moving on
 const LISTEN_PASS = 0.75;
+
+const PHASE_NAMES = { watch: '看一看', fwatch: '看一看', iwatch: '看一看', cwatch: '比一比', awatch: '比一比', listen: '听一听', speak: '说一说', seq: '读一读' };
+// Finals and initials share one table: letter, syl (how it is read and recorded), color, rhyme
+const SOUND = { ...FINALS, ...INITIALS };
+const finalSyl = (f) => SOUND[f].syl;
+const COMPARE_TIPS = { ...FINALS_COMPARE, ...INITIALS_COMPARE };
+
+/** The color of a step (tone, final, or initials group). */
+function stepTint(s) {
+  if (!s) return 'var(--jade)';
+  if (s.tone) return TONES[s.tone].color;
+  if (s.final) return FINALS[s.final].color;
+  if (s.kind === 'initials') return INITIAL_GROUPS[s.group].color;
+  if (s.kind === 'aspir') return INITIALS[s.pairs[0][0]].color;
+  return 'var(--jade)';
+}
 
 export class Lesson {
   /**
    * @param root    container element
    * @param engine  AudioEngine
-   * @param opt     { getStrictness, isDemo, demoSpeak(tone, correct), onStartGame, onComplete }
+   * @param opt     { getStrictness, isDemo, demoSpeak(tone, correct), onStartGame, onBackToList, onOpenLesson(id), onComplete(id) }
    */
   constructor(root, engine, opt) {
     this.root = root;
@@ -41,10 +72,13 @@ export class Lesson {
 
   // ======================= flow =======================
 
-  start() {
+  open(lesson) {
+    this.lesson = lesson;
     this.results = {};
-    this.listenTotals = { right: 0, total: 0 };
+    this.totals = { listenRight: 0, listenAll: 0, seqRight: 0, seqAll: 0 };
     this.state = 'intro';
+    this.stepIdx = -1;
+    this.cleanup();
     this.renderIntro();
   }
 
@@ -61,11 +95,21 @@ export class Lesson {
 
   openStep(i) {
     this.stepIdx = i;
-    this.step = LESSON_STEPS[i];
+    this.step = this.lesson.steps[i];
     const s = this.step;
-    this.phases = s.kind === 'tone' ? ['watch', ...(s.listen ? ['listen'] : []), 'speak']
-      : s.kind === 'contrast' ? ['listen', 'pairs'] : ['listen'];
+    this.phases = {
+      final: ['fwatch'],
+      pickFinal: ['listen'],
+      tone: ['watch', ...(s.listen ? ['listen'] : []), 'speak'],
+      compare23: ['cwatch'],
+      contrast: ['listen', 'seq'],
+      check: ['seq'],
+      mix: ['listen'],
+      initials: ['iwatch'],
+      aspir: ['awatch', 'listen'],
+    }[s.kind];
     this.phaseIdx = 0;
+    this.wordIdx = 0;
     this.renderPhase();
   }
 
@@ -76,7 +120,7 @@ export class Lesson {
       return;
     }
     if (!this.results[this.step.id]) this.results[this.step.id] = 'pass';
-    if (this.stepIdx < LESSON_STEPS.length - 1) this.openStep(this.stepIdx + 1);
+    if (this.stepIdx < this.lesson.steps.length - 1) this.openStep(this.stepIdx + 1);
     else this.renderDone();
   }
 
@@ -92,36 +136,53 @@ export class Lesson {
     this.cleanup();
     this.state = this.phase;
     this.segmenter.reset();
-    ({ watch: () => this.renderWatch(), listen: () => this.renderListen(),
-      speak: () => this.renderSpeak(), pairs: () => this.renderPairs() })[this.phase]();
+    ({
+      watch: () => this.renderWatch(), fwatch: () => this.renderFinalWatch(), cwatch: () => this.renderCompare(),
+      iwatch: () => this.renderInitials(), awatch: () => this.renderAspir(),
+      listen: () => this.renderListen(), speak: () => this.renderSpeak(), seq: () => this.renderSeq(),
+    })[this.phase]();
   }
+
+  stepColor() { return stepTint(this.step); }
 
   // ======================= shared UI =======================
 
   stepper(current) {
-    return `<ol class="lesson-steps">${LESSON_STEPS.map((s, i) => {
+    return `<ol class="lesson-steps" style="--n:${this.lesson.steps.length}">${this.lesson.steps.map((s, i) => {
       const r = this.results[s.id];
       const cls = r === 'pass' ? 'done' : r === 'skip' ? 'skipped' : i === current ? 'current' : '';
-      const color = s.tone ? TONES[s.tone].color : 'var(--jade)';
+      const color = stepTint(s);
       return `<li class="${cls}" style="--tc:${color}"><span class="dot">${r === 'pass' ? '✓' : i + 1}</span><span class="lbl">${s.label}</span></li>`;
     }).join('')}</ol>`;
   }
 
+  crumb() {
+    const no = LESSONS.indexOf(this.lesson) + 1;
+    return `<nav class="crumb"><button type="button" class="crumb-back" data-act="toList">${T.backToList}</button><span>${T.lessonN(no)} · ${this.lesson.title}</span></nav>`;
+  }
+
   phaseStrip() {
     if (this.phases.length < 2) return '';
-    return `<ol class="phase-strip">${this.phases.map((p, i) => `<li class="${i < this.phaseIdx ? 'done' : i === this.phaseIdx ? 'current' : ''}"><span>${i + 1}</span>${PHASES[p]}</li>`).join('')}</ol>`;
+    return `<ol class="phase-strip">${this.phases.map((p, i) => `<li class="${i < this.phaseIdx ? 'done' : i === this.phaseIdx ? 'current' : ''}"><span>${i + 1}</span>${PHASE_NAMES[p]}</li>`).join('')}</ol>`;
   }
 
   frame(inner, { color } = {}) {
-    const c = color || (this.step && this.step.tone ? TONES[this.step.tone].color : 'var(--jade)');
+    const c = color || this.stepColor();
     this.root.innerHTML = `
       <div class="lesson-shell" style="--tc:${c};--t-color:${c}">
+        ${this.crumb()}
         ${this.stepper(this.stepIdx)}
         <section class="lesson-card">
           <div class="card-top"><span class="lesson-no">${T.stepN(this.stepIdx + 1)} · ${this.step.label}</span>${this.phaseStrip()}</div>
           ${inner}
         </section>
       </div>`;
+    this.bindCrumb();
+  }
+
+  bindCrumb() {
+    const b = this.root.querySelector('[data-act=toList]');
+    if (b) b.onclick = () => this.opt.onBackToList();
   }
 
   bind(map) {
@@ -158,60 +219,111 @@ export class Lesson {
     return this.playClipWith(clip, stage);
   }
 
+  finalPic(f, size = 'big') {
+    const F = SOUND[f];
+    if (INITIALS[f]) return `<span class="init-tile ${size}" style="--tc:${F.color}"><b>${F.letter}</b><small>读作 ${F.syl}</small></span>`;
+    if (F.glide) return `<span class="mouth-svg glide ${size}">${glideHTML(F.glide, size === 'big' ? 120 : 46)}</span>`;
+    return F.img && IMAGES[F.img]
+      ? `<img class="mouth-img ${size}" src="${IMAGES[F.img]}" alt="">`
+      : `<span class="mouth-svg ${size}">${mouthSVG(f, size === 'big' ? 180 : 64)}</span>`;
+  }
+
   // ======================= intro =======================
 
   renderIntro() {
-    this.stepIdx = -1;
+    const L = this.lesson, I = L.intro;
+    const no = LESSONS.indexOf(L) + 1;
+    let body = '';
+    if (I.type === 'finals') {
+      body = `
+        <p class="lead">${I.lead}</p>
+        <div class="final-cards n${I.finals.length}">${I.finals.map((f) => `
+          <button type="button" class="final-card" data-final="${f}" style="--tc:${FINALS[f].color}">
+            ${this.finalPic(f, 'small')}
+            <span class="fc-letter">${FINALS[f].letter}</span>
+            <span class="fc-rhyme">${FINALS[f].rhyme}</span>
+          </button>`).join('')}
+        </div>
+        ${L.id === 'iuv' ? `<p class="song">${SIX_FINALS_SONG}</p>` : ''}`;
+    } else if (I.type === 'initials') {
+      body = `
+        <p class="lead">${INITIALS_LEAD}</p>
+        ${I.groups.map((g) => { const G = INITIAL_GROUPS[g]; return `
+        <div class="init-group" style="--tc:${G.color}">
+          <span class="ig-place">${G.place}</span>
+          <div class="ig-letters">${G.letters.map((k) => `<button type="button" class="ig-letter" data-init="${k}">${INITIALS[k].letter}<small>${INITIALS[k].syl}</small></button>`).join('')}</div>
+        </div>`; }).join('')}
+        <p class="how">学习顺序：先看口型和口诀，再用“纸条实验”比一比气流，最后听一听。</p>`;
+    } else if (I.type === 'tones') {
+      body = `
+        <p class="lead">同一个 ma，怎么会有四个意思？字母一模一样，只差头上的小符号——调号。</p>
+        <div class="minimal">${MINIMAL_MA.map((m, i) => `
+          <button type="button" class="minimal-item" data-i="${i}" style="--tc:${TONES[m.tone].color}">
+            <img class="meaning-img" src="${IMAGES[m.img]}" alt="">
+            <span class="m-hanzi">${m.hanzi}</span>
+            <span class="m-pinyin">${m.pinyin}</span>
+            <span class="m-stage" data-stage="${i}"></span>
+            <span class="m-name">${m.meaning}</span>
+          </button>`).join('')}
+        </div>
+        <ol class="three-steps">${THREE_STEPS.map((s, i) => `<li><b>${i + 1}</b><span>${s.name}</span><small>${s.text}</small></li>`).join('')}</ol>
+        <p class="song">${TONE_SONG}</p>
+        <p class="how">学习顺序：先学容易的第一声、第四声，再学第二声、第三声，最后过关。</p>`;
+    } else if (I.type === 'contrast') {
+      body = `
+        <p class="lead">同学们最容易混的，就是第二声和第三声。</p>
+        <div class="compare-row">${COMPARE_23.points.map((p) => `
+          <div class="compare-item" style="--tc:${TONES[p.tone].color}">${toneGlyphSVG(p.tone, { width: 96, height: 50, stroke: 5 })}<span>${p.text}</span></div>`).join('')}
+        </div>
+        <p class="compare-key">${COMPARE_23.key}</p>`;
+    } else {
+      body = `
+        <p class="lead">把学过的韵母和声调放在一起练。每一题都可能是不同的人在读。</p>
+        <p class="song">${SIX_FINALS_SONG}</p>
+        <p class="song">${TONE_SONG}</p>`;
+    }
     this.root.innerHTML = `
       <div class="lesson-shell">
+        ${this.crumb()}
         ${this.stepper(-1)}
         <section class="lesson-intro">
-          <h2>${I.title}</h2>
-          <p class="lead">${I.lead}</p>
-          <p class="sub">${I.example}</p>
-          <div class="minimal">${I.minimal.map((m, i) => `
-            <button type="button" class="minimal-item" data-i="${i}" style="--tc:${TONES[m.tone].color}">
-              <span class="m-hanzi">${m.hanzi}</span>
-              <span class="m-pinyin">${m.pinyin}</span>
-              <span class="m-stage" data-stage="${i}"></span>
-              <span class="m-name">${TONES[m.tone].name}</span>
-            </button>`).join('')}
-          </div>
-          <ol class="plan">${I.plan.map((p, i) => `<li><b>${i + 1}</b><span>${p.name}</span><small>${p.desc}</small></li>`).join('')}</ol>
-          <p class="how">${I.howTo}</p>
+          <p class="lesson-no">${T.lessonN(no)}</p>
+          <h2>${L.title}</h2>
+          ${body}
           <div class="buttons center">
-            <button class="btn big" type="button" data-act="begin">${I.begin}</button>
+            <button class="btn big" type="button" data-act="begin">${T.begin}</button>
           </div>
-          <button class="btn text" type="button" data-act="skip-all">${I.skip}</button>
         </section>
       </div>`;
-    const stages = I.minimal.map((m, i) => createToneStage(this.$(`[data-stage="${i}"]`), m.tone, { width: 120, height: 60, labels: false }));
+    this.bindCrumb();
+    this.bind({ begin: () => this.openStep(0) });
+    this.root.querySelectorAll('.ig-letter').forEach((b) => {
+      b.onclick = () => this.playClipWith(pickVaried(clipsForSyl(INITIALS[b.dataset.init].syl, 1)), null);
+    });
+    this.root.querySelectorAll('.final-card').forEach((b) => {
+      b.onclick = () => this.playClipWith(pickVaried(clipsForSyl(finalSyl(b.dataset.final), 1)), null);
+    });
+    const stages = [];
+    this.root.querySelectorAll('[data-stage]').forEach((h) => {
+      const i = Number(h.dataset.stage);
+      stages[i] = createToneStage(h, MINIMAL_MA[i].tone, { width: 120, height: 56, labels: false });
+    });
     this.root.querySelectorAll('.minimal-item').forEach((b) => {
-      const i = Number(b.dataset.i), m = I.minimal[i];
+      const i = Number(b.dataset.i), m = MINIMAL_MA[i];
       b.onclick = () => this.playWord(m, m.tone, stages[i]);
     });
-    this.bind({ begin: () => this.openStep(0), 'skip-all': () => this.opt.onStartGame() });
   }
 
-  // ======================= 看一看 =======================
+  // ======================= 看一看：声调 =======================
 
   renderWatch() {
     const k = this.step.tone, t = TONES[k], L = LESSON_TONES[k];
     this.watchIdx = 0;
-    this.wordIdx = 0;
-    const cmp = this.step.compare ? `
-      <div class="compare">
-        <p class="compare-title">${COMPARE_23.title}</p>
-        <div class="compare-row">${COMPARE_23.points.map((p) => `
-          <div class="compare-item" style="--tc:${TONES[p.tone].color}">${toneGlyphSVG(p.tone, { width: 96, height: 50, stroke: 5 })}<span>${p.text}</span></div>`).join('')}
-        </div>
-        <p class="compare-key">${COMPARE_23.key}</p>
-      </div>` : '';
     this.frame(`
       <div class="watch">
         <div class="watch-head">
-          <h2 class="teach-title">${t.name}<small>${t.alias} · ${t.chao}</small></h2>
-          <p class="rule">${L.rule}</p>
+          <h2 class="teach-title">${t.name}<small>${L.style} · 调值 ${t.chao}</small></h2>
+          <p class="rule">${L.rhyme}</p>
         </div>
         <div class="watch-main">
           <div class="stage-box">
@@ -222,10 +334,9 @@ export class Lesson {
             <ol class="path-chips">${L.path.map((p, i) => `<li><span>${['起点', '走向', '终点'][i]}</span>${p}</li>`).join('')}</ol>
             <p class="gesture">${L.gesture}</p>
             <p class="picture">${L.picture}</p>
-            <p class="tip">${L.tip}</p>
+            <p class="tip">小提示：${L.tip}</p>
           </div>
         </div>
-        ${cmp}
         <p class="ex-label">${T.examples}</p>
         <div class="examples">${L.words.map((w, i) => `
           <button type="button" class="ex" data-i="${i}"><span class="ex-hanzi">${w.hanzi}</span><span class="ex-pinyin">${w.pinyin}</span></button>`).join('')}
@@ -235,8 +346,7 @@ export class Lesson {
           <button class="btn" type="button" data-act="next" hidden>${T.next}</button>
         </div>
       </div>`);
-    // Only the tone being heard is drawn while it plays (sound and picture must match);
-    // the 2nd/3rd comparison sits in its own panel below.
+    // Only the tone being heard is drawn while it plays (sound and picture must match)
     const stage = createToneStage(this.$('[data-el=stage]'), k);
     const play = async (i) => {
       this.root.querySelectorAll('.ex').forEach((b) => b.classList.toggle('on', Number(b.dataset.i) === i));
@@ -253,25 +363,237 @@ export class Lesson {
     this.timer = setTimeout(() => { if (tok === this.token) play(0); }, 450);
   }
 
+  // ======================= 看一看：韵母 =======================
+
+  renderFinalWatch() {
+    const f = this.step.final, F = FINALS[f];
+    this.frame(`
+      <div class="fwatch">
+        <div class="fwatch-main">
+          <div class="mouth-box">${this.finalPic(f, 'big')}</div>
+          <div class="fwatch-text">
+            <div class="final-head"><span class="final-letter">${F.letter}</span><p class="rule">${F.rhyme}</p></div>
+            <p class="gesture">口型：${F.mouth}</p>
+            <p class="picture">${F.picture}</p>
+            ${F.note ? `<p class="note">${F.note}</p>` : ''}
+          </div>
+        </div>
+        <div class="repeat-box">
+          <p class="repeat-title">${T.repeatTitle}</p>
+          <p class="repeat-line">${F.repeat}</p>
+          <p class="tip">${F.action}</p>
+          <div class="buttons">
+            <button class="btn" type="button" data-act="hear">${T.hearFinal}</button>
+            <button class="btn ghost" type="button" data-act="three">${T.hearThree}</button>
+            <span class="speaker-chip" data-el="speaker"></span>
+          </div>
+        </div>
+        <div class="buttons"><button class="btn" type="button" data-act="next" hidden>${T.next}</button></div>
+      </div>`);
+    // First-tone recordings only: the vowel sound is the point here, not the tone
+    const clips = clipsForSyl(F.syl, 1);
+    const showNext = () => { const n = this.$('[data-act=next]'); if (n) n.hidden = false; };
+    const hear = async () => { await this.playClipWith(pickVaried(clips), null); showNext(); };
+    const three = async () => {
+      const tok = this.token;
+      for (let i = 0; i < 3; i++) {
+        if (tok !== this.token) return;
+        await this.playClipWith(pickVaried(clips), null);
+        await wait(700); // time to repeat after the model
+      }
+      showNext();
+    };
+    this.bind({ hear, three, next: () => this.nextPhase() });
+    const tok = this.token;
+    this.timer = setTimeout(() => { if (tok === this.token) hear(); }, 450);
+  }
+
+  // ======================= 看一看：声母 =======================
+
+  renderInitials() {
+    const G = INITIAL_GROUPS[this.step.group];
+    this.frame(`
+      <div class="iwatch">
+        <div class="iw-head"><span class="ig-place big">${G.place}</span><p class="tip">${G.tip}</p></div>
+        <div class="init-cards n${G.letters.length}">${G.letters.map((k) => { const I = INITIALS[k]; return `
+          <button type="button" class="init-card" data-init="${k}">
+            <span class="ic-letter">${I.letter}</span>
+            <span class="ic-syl">读作 ${I.syl}</span>
+            <span class="ic-rhyme">${I.rhyme}</span>
+          </button>`; }).join('')}
+        </div>
+        <div class="init-detail" data-el="detail" hidden></div>
+        ${G.note ? `<p class="note">${G.note}</p>` : ''}
+        <div class="repeat-box">
+          <p class="repeat-title">${T.repeatTitle}</p>
+          <p class="repeat-line">${G.letters.map((k) => INITIALS[k].syl).join(' — ')}</p>
+          <div class="buttons">
+            <button class="btn" type="button" data-act="all">按顺序听一遍</button>
+            <span class="speaker-chip" data-el="speaker"></span>
+          </div>
+        </div>
+        <div class="buttons"><button class="btn" type="button" data-act="next" hidden>${T.next}</button></div>
+      </div>`, { color: G.color });
+    const showNext = () => { const n = this.$('[data-act=next]'); if (n) n.hidden = false; };
+    const show = (k) => {
+      const I = INITIALS[k];
+      this.root.querySelectorAll('.init-card').forEach((b) => b.classList.toggle('on', b.dataset.init === k));
+      const d = this.$('[data-el=detail]');
+      d.hidden = false;
+      d.innerHTML = `<span class="id-letter">${I.letter}</span><div><p class="gesture">发音：${I.mouth}</p><p class="picture">${I.picture}</p></div>`;
+    };
+    const one = async (k) => { show(k); await this.playClipWith(pickVaried(clipsForSyl(INITIALS[k].syl, 1)), null); showNext(); };
+    const all = async () => {
+      const tok = this.token;
+      for (const k of G.letters) {
+        if (tok !== this.token) return;
+        await one(k);
+        await wait(600); // time to repeat
+      }
+    };
+    this.root.querySelectorAll('.init-card').forEach((b) => { b.onclick = () => one(b.dataset.init); });
+    this.bind({ all, next: () => this.nextPhase() });
+    const tok = this.token;
+    this.timer = setTimeout(() => { if (tok === this.token) one(G.letters[0]); }, 450);
+  }
+
+  // ======================= 比一比：送气 / 不送气 =======================
+
+  renderAspir() {
+    const pairs = this.step.pairs;
+    // Side view: a face on the left, a paper strip hanging in front of the mouth
+    const paper = `<span class="paper" aria-hidden="true"><svg viewBox="0 0 120 96" width="120" height="96">
+        <path d="M44 8 C18 8 6 26 8 48 C10 70 22 88 44 88 L44 74 L52 72 L52 62 L56 60 L50 54 L56 50 L52 44 L52 38 L46 26 C46 18 46 12 44 8Z" fill="#f6d3b6" stroke="#c9a283" stroke-width="1.5"/>
+        <circle cx="38" cy="32" r="3" fill="#3a2a24"/>
+        <path d="M30 12 C40 4 50 8 46 22 C36 18 26 20 18 26 C18 18 22 14 30 12Z" fill="#4a3428"/>
+        <path class="puff" d="M58 52 q10 -2 18 0 M58 58 q12 2 22 6" fill="none" stroke="var(--tc)" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M76 4 H104" stroke="#8a7a66" stroke-width="2.5" stroke-linecap="round"/>
+        <path class="strip" d="M82 6 H98 V88 H82Z" fill="#fffdf6" stroke="#b9ab96" stroke-width="1.5"/></svg></span>`;
+    this.frame(`
+      <div class="awatch">
+        <p class="listen-prompt">${ASPIR.title}</p>
+        <p class="tip">${ASPIR.how}</p>
+        ${pairs.map(([a, b]) => `
+        <div class="air-pair">
+          ${[a, b].map((k) => { const I = INITIALS[k]; return `
+          <button type="button" class="air-card ${I.air}" data-init="${k}" style="--tc:${I.color}">
+            <span class="air-mouth">${paper}</span>
+            <span class="ac-letter">${I.letter}</span>
+            <span class="ac-syl">${I.syl}</span>
+            <span class="ac-air">${I.air === 'strong' ? ASPIR.strong : ASPIR.weak}</span>
+          </button>`; }).join('')}
+        </div>`).join('')}
+        <p class="compare-key">${ASPIR.key}</p>
+        <div class="buttons"><span class="speaker-chip" data-el="speaker"></span><button class="btn" type="button" data-act="next">${T.next}</button></div>
+      </div>`);
+    const play = async (b) => {
+      const k = b.dataset.init;
+      b.classList.remove('blow');
+      void b.offsetWidth; // restart the animation
+      b.classList.add('blow');
+      await this.playClipWith(pickVaried(clipsForSyl(INITIALS[k].syl, 1)), null);
+    };
+    this.root.querySelectorAll('.air-card').forEach((b) => { b.onclick = () => play(b); });
+    this.bind({ next: () => this.nextPhase() });
+    // Demonstrate the first pair: weak, then strong
+    const tok = this.token;
+    this.timer = setTimeout(async () => {
+      const cards = this.root.querySelectorAll('.air-card');
+      for (const i of [0, 1]) {
+        if (tok !== this.token || !cards[i]) return;
+        await play(cards[i]);
+        await wait(400);
+      }
+    }, 450);
+  }
+
+  // ======================= 比一比：二声 / 三声 =======================
+
+  renderCompare() {
+    this.frame(`
+      <div class="cwatch">
+        <p class="listen-prompt">${COMPARE_23.title}</p>
+        <div class="cmp-grid">${COMPARE_23.points.map((p) => `
+          <div class="cmp-col" style="--tc:${TONES[p.tone].color}">
+            <h3>${TONES[p.tone].name}</h3>
+            <div class="cmp-stage" data-stage="${p.tone}"></div>
+            <p class="cmp-text">${p.text}</p>
+            <p class="gesture small">${p.gesture}</p>
+            <button class="btn ghost" type="button" data-play="${p.tone}"><span class="cmp-word">${p.word.hanzi}</span> ${p.word.pinyin}</button>
+          </div>`).join('')}
+        </div>
+        <p class="compare-key">${COMPARE_23.key}</p>
+        <p class="task">${COMPARE_23.task}</p>
+        <div class="buttons"><span class="speaker-chip" data-el="speaker"></span><button class="btn" type="button" data-act="next">${T.next}</button></div>
+      </div>`, { color: TONES[3].color });
+    const stages = {};
+    this.root.querySelectorAll('[data-stage]').forEach((h) => { stages[h.dataset.stage] = createToneStage(h, Number(h.dataset.stage), { width: 300, height: 130 }); });
+    const play = (k) => {
+      const p = COMPARE_23.points.find((x) => x.tone === k);
+      return this.playWord(p.word, k, stages[k]);
+    };
+    this.root.querySelectorAll('[data-play]').forEach((b) => { b.onclick = () => play(Number(b.dataset.play)); });
+    this.bind({ next: () => this.nextPhase() });
+    const tok = this.token;
+    this.timer = setTimeout(async () => {
+      if (tok !== this.token) return;
+      await play(2);
+      await wait(400);
+      if (tok === this.token) play(3);
+    }, 450);
+  }
+
   // ======================= 听一听 =======================
 
-  renderListen(again = false) {
-    const cfg = this.step.listen;
-    this.items = cfg.contrast ? contrastSet(cfg.n) : listeningSet(cfg.tones, cfg.n);
-    this.optionTones = cfg.contrast ? [2, 3] : [...new Set(cfg.tones)].sort((a, b) => a - b);
+  /** Build the listening set and the answer options for the current step. */
+  listenSetup() {
+    const s = this.step;
+    if (s.kind === 'aspir') {
+      const keys = s.pairs.flat();
+      return {
+        mode: 'final', prompt: '听一听，是哪一个声母？',
+        items: finalsSet(keys, finalSyl, s.n, 1),
+        options: keys,
+        why: (k) => (INITIALS[k].air === 'strong' ? `${INITIALS[k].letter} 送气，气流强。` : `${INITIALS[k].letter} 不送气，气流弱。`),
+      };
+    }
+    if (s.kind === 'pickFinal') {
+      return {
+        mode: 'final', prompt: INITIALS[s.finals[0]] ? '听一听，是哪个声母？' : T.listenPromptFinal,
+        items: finalsSet(s.finals, finalSyl, s.n, s.plain1 ? 1 : null),
+        options: s.finals,
+      };
+    }
+    const cfg = s.listen;
+    const clips = cfg.contrast ? contrastSet(cfg.n) : listeningSet(cfg.tones, cfg.n);
+    return {
+      mode: 'tone', prompt: cfg.contrast ? T.listenPromptPair : T.listenPrompt,
+      items: clips.map((c) => ({ clip: c, answer: c.tone })),
+      options: cfg.contrast ? [2, 3] : [...new Set(cfg.tones)].sort((a, b) => a - b),
+    };
+  }
+
+  renderListen() {
+    this.listen = this.listenSetup();
     this.itemIdx = 0;
     this.listenRight = 0;
-    void again;
     this.renderItem();
   }
 
   renderItem() {
-    const i = this.itemIdx, n = this.items.length, clip = this.items[i];
-    const prompt = this.step.listen.contrast ? T.listenPromptPair : T.listenPrompt;
+    const L = this.listen, i = this.itemIdx, n = L.items.length, item = L.items[i];
+    const opts = L.options.map((k) => (L.mode === 'tone'
+      ? `<button type="button" class="option" data-k="${k}" style="--tc:${TONES[k].color}">
+           <span class="opt-stage" data-stage="${k}"></span><b>${TONES[k].name}</b></button>`
+      : INITIALS[k]
+        ? `<button type="button" class="option final-opt init-opt" data-k="${k}" style="--tc:${INITIALS[k].color}">
+           <b class="opt-letter">${INITIALS[k].letter}</b><small>${INITIALS[k].syl}</small></button>`
+        : `<button type="button" class="option final-opt" data-k="${k}" style="--tc:${FINALS[k].color}">
+           ${this.finalPic(k, 'small')}<b class="opt-letter">${FINALS[k].letter}</b></button>`)).join('');
     this.frame(`
       <div class="listen">
         <div class="listen-head">
-          <p class="listen-prompt">${prompt}</p>
+          <p class="listen-prompt">${L.prompt}</p>
           <span class="item-count">${T.itemN(i + 1, n)}</span>
         </div>
         <div class="listen-play">
@@ -279,66 +601,70 @@ export class Lesson {
           <span class="speaker-chip" data-el="speaker"></span>
           <span class="reveal" data-el="reveal"></span>
         </div>
-        <div class="options n${this.optionTones.length}">${this.optionTones.map((k) => `
-          <button type="button" class="option" data-tone="${k}" style="--tc:${TONES[k].color}">
-            <span class="opt-stage" data-stage="${k}"></span>
-            <b>${TONES[k].name}</b>
-          </button>`).join('')}
-        </div>
+        <div class="options n${L.options.length}">${opts}</div>
         <p class="listen-feedback" data-el="fb" aria-live="polite"></p>
         <div class="buttons"><button class="btn" type="button" data-act="nextItem" hidden>${i + 1 < n ? T.nextItem : T.next}</button></div>
-      </div>`, { color: this.step.tone ? TONES[this.step.tone].color : 'var(--jade)' });
+      </div>`);
     const stages = {};
-    for (const k of this.optionTones) stages[k] = createToneStage(this.$(`[data-stage="${k}"]`), k, { width: 160, height: 74, labels: false });
+    if (L.mode === 'tone') for (const k of L.options) stages[k] = createToneStage(this.$(`[data-stage="${k}"]`), k, { width: 160, height: 74, labels: false });
     this.answered = false;
     this.bind({
-      replay: () => this.playClipWith(clip, this.answered ? stages[clip.tone] : null),
+      replay: () => this.playClipWith(item.clip, this.answered && L.mode === 'tone' ? stages[item.answer] : null),
       nextItem: () => {
-        if (this.itemIdx + 1 < this.items.length) { this.itemIdx++; this.renderItem(); } else this.renderListenResult();
+        if (this.itemIdx + 1 < L.items.length) { this.itemIdx++; this.renderItem(); } else this.renderListenResult();
       },
     });
     this.root.querySelectorAll('.option').forEach((b) => {
-      b.onclick = () => this.answer(Number(b.dataset.tone), clip, stages);
+      b.onclick = () => this.answer(L.mode === 'tone' ? Number(b.dataset.k) : b.dataset.k, item, stages);
     });
     const tok = this.token;
-    this.timer = setTimeout(() => { if (tok === this.token) this.playClipWith(clip, null); }, 350);
+    this.timer = setTimeout(() => { if (tok === this.token) this.playClipWith(item.clip, null); }, 350);
   }
 
-  async answer(choice, clip, stages) {
+  async answer(choice, item, stages) {
     if (this.answered) return;
     this.answered = true;
-    const ok = choice === clip.tone;
+    const L = this.listen;
+    const ok = choice === item.answer;
     if (ok) this.listenRight++;
-    this.listenTotals.right += ok ? 1 : 0;
-    this.listenTotals.total += 1;
+    this.totals.listenRight += ok ? 1 : 0;
+    this.totals.listenAll += 1;
     this.root.querySelectorAll('.option').forEach((b) => {
-      const k = Number(b.dataset.tone);
+      const k = L.mode === 'tone' ? Number(b.dataset.k) : b.dataset.k;
       b.disabled = true;
-      if (k === clip.tone) b.classList.add('correct');
+      if (k === item.answer) b.classList.add('correct');
       if (k === choice && !ok) b.classList.add('wrong');
     });
-    const lab = clipLabel(clip);
-    this.$('[data-el=reveal]').innerHTML = `<b>${lab.hanzi ? `${lab.hanzi} ` : ''}${lab.pinyin}</b>`;
+    const lab = clipLabel(item.clip);
+    const F = L.mode === 'final' ? SOUND[item.answer] : null;
+    // Finals lessons come before tones: show the final (and its yi/wu/yu spelling), no tone marks
+    this.$('[data-el=reveal]').innerHTML = F
+      ? `<b>${F.letter}${F.syl !== F.letter ? `（${F.syl}）` : ''}</b>`
+      : `<b>${lab.hanzi ? `${lab.hanzi} ` : ''}${lab.pinyin}</b>`;
     const fb = this.$('[data-el=fb]');
     fb.className = `listen-feedback ${ok ? 'good' : 'warn'}`;
-    fb.textContent = ok ? `${T.right} ${TONE_MOVES[clip.tone]}` : `${T.wrongWas(TONES[clip.tone].name)}${TONE_MOVES[clip.tone]}`;
+    const why = L.mode === 'tone' ? TONE_MOVES[item.answer] : this.listen.why ? this.listen.why(item.answer) : SOUND[item.answer].rhyme;
+    const name = L.mode === 'tone' ? TONES[item.answer].name : SOUND[item.answer].letter;
+    fb.textContent = ok ? `${T.right} ${why}` : `${T.wrongWas(name)}${why}`;
     // Congruent feedback: replay the same sound while its contour is drawn
     const tok = this.token;
     await wait(250);
     if (tok !== this.token) return;
-    await this.playClipWith(clip, stages[clip.tone]);
+    await this.playClipWith(item.clip, L.mode === 'tone' ? stages[item.answer] : null);
     if (tok !== this.token) return;
     const n = this.$('[data-act=nextItem]');
     if (n) n.hidden = false;
   }
 
   renderListenResult() {
-    const a = this.listenRight, n = this.items.length;
+    const a = this.listenRight, n = this.listen.items.length;
     const good = a / n >= LISTEN_PASS;
+    const tips = this.step.compare ? COMPARE_TIPS[this.step.compare] : null;
     this.frame(`
       <div class="listen-result">
         <p class="score-line">${T.scoreLine(a, n)}</p>
         <p class="score-note ${good ? 'good' : ''}">${good ? T.scoreGood : T.scoreLow}</p>
+        ${tips ? `<ul class="final-tips">${tips.map((t) => `<li><b>${t.pair}</b>${t.text}</li>`).join('')}</ul>` : ''}
         <div class="buttons center">
           ${good ? `<button class="btn big" type="button" data-act="next">${T.next}</button>
                     <button class="btn ghost" type="button" data-act="more">${T.moreSet}</button>`
@@ -346,10 +672,10 @@ export class Lesson {
                     <button class="btn ghost" type="button" data-act="next">${T.goOn}</button>`}
         </div>
       </div>`);
-    this.bind({ next: () => this.nextPhase(), more: () => this.renderListen(true) });
+    this.bind({ next: () => this.nextPhase(), more: () => this.renderListen() });
   }
 
-  // ======================= 说一说 =======================
+  // ======================= 说一说（一个字） =======================
 
   renderSpeak() {
     const k = this.step.tone, t = TONES[k], L = LESSON_TONES[k];
@@ -365,19 +691,39 @@ export class Lesson {
           <div class="tianzige"><span class="hanzi">${word.hanzi}</span></div>
           <div class="practice-info">
             <div class="pinyin">${word.pinyin}</div>
-            <div class="tone-name">${t.name} · ${L.rule}</div>
+            <div class="tone-name">${t.name} · ${L.rhyme}</div>
             <div class="mini-stage" data-el="stage"></div>
           </div>
         </div>
         <p class="gesture small">${T.sayGesture}${L.gesture.replace('手势：', '')}</p>
+        ${this.micBlock()}
         ${this.graphBlock()}
         ${this.feedbackBlock()}
         <div class="buttons" data-el="actions"></div>
       </div>`);
     this.stage = createToneStage(this.$('[data-el=stage]'), k, { width: 200, height: 80, labels: false });
     this.mountGraph(k);
-    this.setFeedback(T.sayThis, '', '');
-    this.setSpeakActions('listening');
+    this.setFeedback(T.sayThis, this.micHint(), '');
+    this.setActions('listening');
+  }
+
+  /** The microphone switch shown wherever the learner speaks (state is shared app-wide). */
+  micBlock() {
+    const on = this.opt.isMicOn();
+    return `<button type="button" class="mic-toggle ${on ? 'on' : ''}" aria-pressed="${on}">
+      <span class="mic-dot" aria-hidden="true"></span><span class="mic-label">${on ? T.micOn : T.micOff}</span></button>`;
+  }
+
+  micHint() { return this.opt.isMicOn() ? '' : T.micOffHint; }
+
+  /** Called by the app when the microphone is switched on or off. */
+  onMicChange(on) {
+    this.segmenter.reset();
+    const p = this.$('[data-el=problem]');
+    const m = this.$('[data-el=main]');
+    if (!p || !m || m.classList.contains('good')) return;
+    if (!on) { p.textContent = T.micOffHint; this.$('[data-el=fix]').textContent = ''; }
+    else if (p.textContent === T.micOffHint) p.textContent = '';
   }
 
   graphBlock() {
@@ -412,21 +758,23 @@ export class Lesson {
     this.$('[data-el=fix]').textContent = fix;
   }
 
-  setSpeakActions(mode) {
+  setActions(mode) {
     const box = this.$('[data-el=actions]');
     if (!box) return;
     const b = [];
     if (mode === 'passed') {
       b.push(`<button class="btn" type="button" data-act="next">${T.next}</button>`);
-      b.push(`<button class="btn ghost" type="button" data-act="more">${T.practiceMore}</button>`);
+      if (this.state === 'passed' && this.phase === 'speak') b.push(`<button class="btn ghost" type="button" data-act="more">${T.practiceMore}</button>`);
+    } else if (mode === 'seqDone') {
+      // buttons are set by renderSeqResult
     } else {
       b.push(`<button class="btn ghost" type="button" data-act="model">${T.listenModel}</button>`);
       if (this.opt.isDemo()) {
         b.push('<button class="btn" type="button" data-act="demo-right">示范正确发音</button>');
         b.push('<button class="btn ghost" type="button" data-act="demo-wrong">示范错误发音</button>');
       }
-      if (this.attempts >= 2 && this.phase === 'speak') b.push(`<button class="btn ghost" type="button" data-act="change">${T.changeWord}</button>`);
-      if (this.attempts >= SKIP_AFTER) b.push(`<button class="btn text" type="button" data-act="skip">${T.skipStep}</button>`);
+      if (this.phase === 'speak' && this.attempts >= 2) b.push(`<button class="btn ghost" type="button" data-act="change">${T.changeWord}</button>`);
+      if (this.phase === 'speak' && this.attempts >= SKIP_AFTER) b.push(`<button class="btn text" type="button" data-act="skip">${T.skipStep}</button>`);
     }
     box.innerHTML = b.join('');
     const tgt = this.speakTarget;
@@ -441,42 +789,87 @@ export class Lesson {
     });
   }
 
-  // ======================= 说一说（二声·三声） =======================
+  // ======================= 读一读（一排音节） =======================
 
-  renderPairs() {
-    this.pairQueue = this.step.pairs.flat();
-    this.pairPos = 0;
-    this.attempts = 0;
-    this.renderPairWord();
+  seqWords() {
+    return this.step.words.map((w) => ({ ...w, shown: w.pinyin }));
   }
 
-  renderPairWord() {
-    const pairIdx = Math.floor(this.pairPos / 2);
-    const pair = this.step.pairs[pairIdx];
-    const w = this.pairQueue[this.pairPos];
+  renderSeq() {
+    this.seq = { words: this.seqWords(), pos: 0, marks: [], tries: 0 };
+    this.seq.need = this.step.need || Math.ceil(this.seq.words.length * 0.75);
+    this.renderSeqWord();
+  }
+
+  renderSeqWord() {
+    const S = this.seq, w = S.words[S.pos];
     this.speakTarget = { word: w, tone: w.tone };
-    this.state = 'pairs';
+    this.state = 'seq';
+    const s = this.step;
+    const prompt = s.kind === 'check' ? T.seqCheck : s.kind === 'contrast' ? T.seqPairs : T.seqPrompt;
+    const chips = S.words.map((x, i) => {
+      const cls = i < S.pos ? (S.marks[i] ? 'ok' : 'miss') : i === S.pos ? 'current' : '';
+      const pic = x.img && IMAGES[x.img] ? `<img src="${IMAGES[x.img]}" alt="">` : '';
+      return `<div class="seq-chip ${cls}" style="--tc:${TONES[x.tone].color}">
+        ${pic}
+        <span class="sc-main">${x.hanzi || x.shown}</span>
+        <span class="sc-sub">${x.pinyin}</span>
+        <span class="sc-mark">${i < S.pos ? (S.marks[i] ? '✓' : '✗') : ''}</span>
+      </div>`;
+    }).join('');
     this.frame(`
-      <div class="speak">
-        <p class="practice-head">${T.pairsPrompt}</p>
-        <div class="pair-row">${pair.map((p, i) => {
-          const pos = pairIdx * 2 + i;
-          const cls = pos < this.pairPos ? 'done' : pos === this.pairPos ? 'current' : '';
-          return `<div class="pair-word ${cls}" style="--tc:${TONES[p.tone].color}">
-            <span class="pw-hanzi">${p.hanzi}</span><span class="pw-pinyin">${p.pinyin}</span>
-            ${toneGlyphSVG(p.tone, { width: 70, height: 36, stroke: 4 })}
-            <span class="pw-name">${TONES[p.tone].name}</span>
-          </div>`;
-        }).join('')}</div>
-        <div class="mini-stage center" data-el="stage"></div>
+      <div class="speak seq">
+        <p class="practice-head">${prompt}${s.kind === 'check' ? ` <span class="rule-chip">${T.seqCheckRule}</span>` : ''}</p>
+        <div class="seq-row n${S.words.length}">${chips}</div>
+        <div class="seq-now">
+          <div class="mini-stage" data-el="stage"></div>
+          ${this.micBlock()}
+          <p class="seq-line">${TONES[w.tone].name} · ${LESSON_TONES[w.tone].rhyme}</p>
+        </div>
         ${this.graphBlock()}
         ${this.feedbackBlock()}
         <div class="buttons" data-el="actions"></div>
       </div>`, { color: TONES[w.tone].color });
     this.stage = createToneStage(this.$('[data-el=stage]'), w.tone, { width: 200, height: 80, labels: false });
     this.mountGraph(w.tone);
-    this.setFeedback(`${w.hanzi} ${w.pinyin}`, '', '');
-    this.setSpeakActions('listening');
+    this.setFeedback(`${w.hanzi ? `${w.hanzi} ` : ''}${w.shown}`, this.micHint(), '');
+    this.setActions('listening');
+  }
+
+  seqAdvance(ok) {
+    const S = this.seq;
+    S.marks[S.pos] = ok;
+    this.totals.seqRight += ok ? 1 : 0;
+    this.totals.seqAll += 1;
+    S.pos++;
+    S.tries = 0;
+    this.state = 'wait';
+    const tok = this.token;
+    this.timer = setTimeout(() => {
+      if (tok !== this.token) return;
+      if (S.pos < S.words.length) this.renderSeqWord();
+      else this.renderSeqResult();
+    }, ok ? 800 : 1600);
+  }
+
+  renderSeqResult() {
+    const S = this.seq;
+    const right = S.marks.filter(Boolean).length;
+    const pass = right >= S.need;
+    if (!pass) this.results[this.step.id] = 'skip';
+    const rows = S.words.map((x, i) => `<div class="seq-chip ${S.marks[i] ? 'ok' : 'miss'}" style="--tc:${TONES[x.tone].color}">
+      <span class="sc-main">${x.hanzi || x.shown}</span><span class="sc-sub">${x.pinyin}</span><span class="sc-mark">${S.marks[i] ? '✓' : '✗'}</span></div>`).join('');
+    this.frame(`
+      <div class="listen-result">
+        <p class="score-line">${T.seqResult(right, S.words.length)}</p>
+        <p class="score-note ${pass ? 'good' : ''}">${pass ? T.seqPass : T.scoreLow}</p>
+        <div class="seq-row n${S.words.length}">${rows}</div>
+        <div class="buttons center">
+          ${pass ? `<button class="btn big" type="button" data-act="next">${T.next}</button><button class="btn ghost" type="button" data-act="again">${T.seqRetry}</button>`
+                 : `<button class="btn big" type="button" data-act="again">${T.seqRetry}</button><button class="btn ghost" type="button" data-act="next">${T.goOn}</button>`}
+        </div>
+      </div>`, { color: 'var(--jade)' });
+    this.bind({ next: () => this.nextPhase(), again: () => { delete this.results[this.step.id]; this.renderSeq(); } });
   }
 
   // ======================= done =======================
@@ -484,37 +877,61 @@ export class Lesson {
   renderDone() {
     this.cleanup();
     this.state = 'done';
-    this.stepIdx = LESSON_STEPS.length;
-    const skipped = LESSON_STEPS.filter((s) => s.tone && this.results[s.id] !== 'pass').map((s) => s.label);
-    const { right, total } = this.listenTotals;
+    this.stepIdx = this.lesson.steps.length;
+    const L = this.lesson;
+    const idx = LESSONS.indexOf(L);
+    const next = LESSONS[idx + 1];
+    const skipped = L.steps.filter((s) => this.results[s.id] === 'skip').map((s) => s.label);
+    const { listenRight, listenAll, seqRight, seqAll } = this.totals;
+    const fishId = LESSON_FISH[L.id];
+    const got = this.opt.onComplete ? this.opt.onComplete(L.id) : null;
+    const isNew = !!(got && got.isNew);
+    const sp = fishId && speciesById(fishId);
+    const practice = L.id === 'tones' || L.id === 'review' ? `
+      <div class="practice-card">
+        <img src="${IMAGES.practice}" alt="">
+        <div>
+          <h3>${DAILY_PRACTICE.title}</h3>
+          <ol>${DAILY_PRACTICE.steps.map((s) => `<li><b>${s.name}</b>${s.text}</li>`).join('')}</ol>
+          <p class="homework">${DAILY_PRACTICE.homework}</p>
+          <p class="motto">${DAILY_PRACTICE.motto}</p>
+        </div>
+      </div>` : '';
     this.root.innerHTML = `
       <div class="lesson-shell">
-        ${this.stepper(LESSON_STEPS.length)}
+        ${this.crumb()}
+        ${this.stepper(L.steps.length)}
         <section class="lesson-done">
-          <h2>${T.doneTitle}</h2>
-          <p class="lead">${T.doneLead}</p>
-          ${total ? `<p class="sub">${T.doneListen(right, total)}</p>` : ''}
+          <h2>${T.doneTitle(L.title)}</h2>
+          ${sp ? `<div class="done-card"><button type="button" class="card-btn" data-card="${fishId}">${cardHTML(fishId, { w: 150, mini: true, n: got ? got.n : 1 })}</button>
+            <p class="new-fish ${isNew ? 'is-new' : ''}">${isNew ? `新鱼卡！你得到了<b>${sp.name}</b>（${RARITY[sp.rarity].name}），它游进了你的鱼缸。` : `又得到一张<b>${sp.name}</b>卡（${RARITY[sp.rarity].name}），现在有 ${got ? got.n : 1} 张。`}</p></div>` : ''}
+          ${listenAll ? `<p class="sub">${T.doneListen(listenRight, listenAll)}</p>` : ''}
+          ${seqAll ? `<p class="sub">${T.doneSpeak(seqRight, seqAll)}</p>` : ''}
           ${skipped.length ? `<p class="sub">${T.doneSkipped(skipped.join('、'))}</p>` : ''}
-          <div class="done-row">${[1, 4, 2, 3].map((k) => `
-            <div class="done-item ${this.results[`t${k}`] === 'pass' ? 'pass' : ''}" style="--tc:${TONES[k].color}">
-              ${toneGlyphSVG(k, { width: 80, height: 42, stroke: 5 })}
-              <b>${TONES[k].name}</b><span>${LESSON_TONES[k].rule}</span>
-            </div>`).join('')}
-          </div>
+          ${practice}
           <div class="buttons center">
-            <button class="btn big" type="button" data-act="game">${T.startGame}</button>
+            ${next ? `<button class="btn big" type="button" data-act="nextLesson">${T.nextLesson(next.title)}</button>` : ''}
+            <button class="btn ${next ? 'ghost' : 'big'}" type="button" data-act="game">${T.startGame}</button>
             <button class="btn ghost" type="button" data-act="again">${T.again}</button>
+            <button class="btn ghost" type="button" data-act="tank">看看我的鱼缸</button>
           </div>
         </section>
       </div>`;
-    this.bind({ game: () => this.opt.onStartGame(), again: () => this.start() });
-    this.opt.onComplete && this.opt.onComplete();
+    this.bindCrumb();
+    this.bind({
+      nextLesson: () => this.opt.onOpenLesson(next.id),
+      game: () => this.opt.onStartGame(),
+      again: () => this.open(L),
+      tank: () => this.opt.onOpenTank(),
+    });
+    const cb = this.root.querySelector('.done-card [data-card]');
+    if (cb) cb.onclick = () => openCard(fishId, { isNew });
   }
 
   // ======================= microphone =======================
 
   onFrame(r, t) {
-    if (!(this.state === 'speak' || this.state === 'pairs') || t < this.muteUntil) return;
+    if (!(this.state === 'speak' || this.state === 'seq') || t < this.muteUntil) return;
     const ev = this.segmenter.push(t, r);
     if (!ev) return;
     if (ev.type === 'start') this.setFeedback('正在听……', '', '');
@@ -532,27 +949,34 @@ export class Lesson {
     recordAttempt({ where: 'lesson', target: k, frames, verdict });
     if (verdict.contour) this.graph.setContour(verdict.contour, true);
 
-    if (verdict.status === 'correct') {
-      if (this.state === 'pairs') {
-        this.pairPos++;
-        this.attempts = 0;
-        if (this.pairPos >= this.pairQueue.length) {
-          this.state = 'passed';
-          this.setFeedback(T.pairDone, '', '', 'good');
-          this.setSpeakActions('passed');
-          this.$('[data-act=more]') && this.$('[data-act=more]').remove();
-        } else {
-          this.state = 'wait';
-          this.setFeedback(T.passed, '', '', 'good');
-          const tok = this.token;
-          this.timer = setTimeout(() => { if (tok === this.token) this.renderPairWord(); }, 900);
-        }
+    if (this.state === 'seq') {
+      if (verdict.status === 'correct') {
+        this.setFeedback(T.passed, '', '', 'good');
+        this.seqAdvance(true);
         return;
       }
+      if (verdict.status === 'wrong') this.seq.tries++;
+      const hint = pronunciationHint(verdict, k);
+      const heard = verdict.status === 'wrong' ? heardToneName(verdict) : null;
+      const problem = (heard && heard !== TONES[k].name ? T.soundsLike(heard) : '') + hint.problem;
+      if (this.seq.tries >= SEQ_TRIES) {
+        this.setFeedback(T.movedOn, problem, hint.fix, 'warn');
+        this.seqAdvance(false);
+        return;
+      }
+      this.setFeedback(verdict.status === 'unclear' ? '请再说一次' : '再试一次', problem, hint.fix, 'warn');
+      if (verdict.status === 'wrong') {
+        const tok = this.token;
+        this.timer = setTimeout(() => { if (tok === this.token) this.playWord(word, k, this.stage); }, 700);
+      }
+      return;
+    }
+
+    if (verdict.status === 'correct') {
       this.state = 'passed';
       this.results[this.step.id] = 'pass';
       this.setFeedback(T.passed, T.passedDetail(TONES[k].name), '', 'good');
-      this.setSpeakActions('passed');
+      this.setActions('passed');
       return;
     }
 
@@ -562,7 +986,7 @@ export class Lesson {
     const main = verdict.status === 'unclear' ? '请再说一次' : '再试一次';
     const problem = (heard && heard !== TONES[k].name ? T.soundsLike(heard) : '') + hint.problem;
     this.setFeedback(main, problem, hint.fix, 'warn');
-    this.setSpeakActions('listening');
+    this.setActions('listening');
     // Immediate, congruent correction: replay the model while its contour is drawn
     if (verdict.status === 'wrong') {
       const tok = this.token;

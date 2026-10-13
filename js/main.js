@@ -1,4 +1,4 @@
-// Entry point: wires audio, analysis, lesson, scene, UI and the main loop.
+// Entry point: wires audio, analysis, screens (首页 → 拼音课堂 / 声调钓鱼), lessons, game and the main loop.
 
 import { CONFIG } from './config.js';
 import { AudioEngine } from './audio/microphone.js';
@@ -10,9 +10,22 @@ import { Game } from './game/gameState.js';
 import { PitchGraph } from './ui/pitchGraph.js';
 import { UI } from './ui/ui.js';
 import { Lesson } from './lesson/lesson.js';
+import { lessonById, needsMic } from './lesson/catalog.js';
+import { S } from './data/strings.js';
+import { renderCatalog, lessonProgress } from './ui/catalogView.js';
+import { toneGlyphSVG } from './ui/toneGlyph.js';
+import { fishSVG, fishRow } from './ui/fishIcon.js';
+import { clipsForWord } from './audio/clips.js';
 import { lastAttempt, diagnosticsJSON } from './diagnostics.js';
 import { TONES } from './data/tones.js';
 import { playClip, clipsForTone } from './audio/clips.js';
+import { ListenGame } from './games/listenGame.js';
+import { OddGame } from './games/oddGame.js';
+import { renderGames, renderTank, stopTank } from './games/hubViews.js';
+import { syncLessons, award, draw, ownedCount, totalCards } from './collection.js';
+import { SPECIES, speciesSVG } from './ui/species.js';
+import { cardToast } from './ui/cards.js';
+import { LESSON_FISH } from './lesson/catalog.js';
 
 const ui = new UI();
 const engine = new AudioEngine();
@@ -21,13 +34,18 @@ const graph = new PitchGraph(document.getElementById('pitchGraph'), { stepSt: CO
 const $ = (id) => document.getElementById(id);
 
 const withCtx = (fn) => () => { if (engine.ctx) fn(engine.ctx); };
+let micOn = false;          // the learner's on/off switch (off until they press it)
+let listenUntil = 0;        // demo voice: analyse even with the switch off
 const game = new Game({
   ui, scene, graph,
+  isMicOn: () => micOn,
+  // Every fish caught is a card; a combo (连胜) raises the odds of the rare ones
+  onCatch: (combo) => cardToast(draw(1 + 0.25 * Math.min(Math.max(combo - 1, 0), 6))),
   sounds: { whoosh: withCtx(playWhoosh), splash: withCtx(playSplash), success: withCtx(playSuccess), trash: withCtx(playTrash) },
 });
 
 let tracker = null;
-let mode = 'title'; // 'title' | 'lesson' | 'game'
+let mode = 'home'; // 'home' | 'catalog' | 'lesson' | 'title' | 'game' | 'games' | 'mini' | 'tank'
 let demoMode = false;
 let selectedLevel = 1;
 
@@ -38,7 +56,9 @@ const store = {
 };
 const prefs = Object.assign({ strictness: 'standard', sensitivity: 'medium' }, store.get('tone-fishing-prefs', {}));
 const savePrefs = () => store.set('tone-fishing-prefs', prefs);
-let lessonDone = !!store.get('tone-fishing-lesson-done', false);
+const lessonsDone = Object.assign({}, store.get('pinyin-lessons-done', {}));
+if (store.get('tone-fishing-lesson-done', false)) lessonsDone.tones = true; // earlier version
+syncLessons(lessonsDone); // fish for lessons finished before the fish tank existed
 game.strictness = prefs.strictness;
 
 ui.bindSeg(ui.el.segStrict, prefs.strictness, (v) => { prefs.strictness = v; game.strictness = v; savePrefs(); });
@@ -61,8 +81,9 @@ function demoSpeak(target, correct) {
   }
   const clips = clipsForTone(tone, { okOnly: true });
   const clip = clips[Math.floor(Math.random() * clips.length)];
+  listenUntil = engine.now + 3; // the demo voice is heard even with the switch off
   return playClip(ctx, clip, { analysisNode: engine.input })
-    .then(({ ended }) => ended)
+    .then(({ duration, ended }) => { listenUntil = engine.now + duration + 0.6; return ended; })
     .catch(() => {
       const voices = [110, 145, 190, 235];
       speakTone(ctx, tone, { baseHz: voices[Math.floor(Math.random() * voices.length)], analysisNode: engine.input });
@@ -74,22 +95,156 @@ function demoSpeak(target, correct) {
 const lesson = new Lesson($('lessonView'), engine, {
   getStrictness: () => prefs.strictness,
   isDemo: () => demoMode,
+  isMicOn: () => micOn,
   demoSpeak,
-  onStartGame: () => startGame(),
-  onComplete: () => { lessonDone = true; store.set('tone-fishing-lesson-done', true); updateFirstNote(); },
+  onStartGame: () => openGame(),
+  onBackToList: () => openCatalog(),
+  onOpenLesson: (id) => openLesson(id),
+  onOpenTank: () => openTank(),
+  onComplete: (id) => {
+    lessonsDone[id] = true;
+    store.set('pinyin-lessons-done', lessonsDone);
+    return award(LESSON_FISH[id]); // { id, isNew, n }
+  },
 });
 
 // ---------- screens ----------
+const VIEWS = { home: 'homeView', catalog: 'catalogView', lesson: 'lessonView', game: 'stageView', games: 'gamesView', mini: 'miniView', tank: 'tankView' };
+const CHIP = { catalog: '拼音课堂', lesson: '拼音课堂', games: '小游戏', mini: '小游戏', tank: '我的鱼缸' };
 function showView(next) {
-  mode = next;
-  $('stageView').hidden = next === 'lesson';
-  $('lessonView').hidden = next !== 'lesson';
-  document.querySelectorAll('.game-only').forEach((e) => { e.hidden = next === 'lesson'; });
-  ui.el.levelChip.textContent = next === 'lesson' ? '声调课堂' : ui.el.levelChip.dataset.level || '第一关';
+  mode = next === 'game' ? 'title' : next;
+  for (const [k, id] of Object.entries(VIEWS)) $(id).hidden = k !== next;
+  document.querySelectorAll('.game-only').forEach((e) => { e.hidden = next !== 'game'; });
+  $('homeBtn').hidden = next === 'home';
+  $('micMeter').hidden = !(next === 'game' || next === 'lesson');
+  const chip = ui.el.levelChip;
+  chip.hidden = next === 'home';
+  if (CHIP[next]) chip.textContent = CHIP[next];
+  else if (next === 'game') chip.textContent = chip.dataset.level || '声调钓鱼';
+  window.scrollTo(0, 0);
 }
 
-function updateFirstNote() { $('firstNote').hidden = lessonDone; }
-updateFirstNote();
+function renderHome() {
+  const p = lessonProgress(lessonsDone);
+  $('homeProgress').innerHTML = `${fishRow(p.done, p.all, 20)}<span>${p.done ? `已完成 ${p.done} / ${p.all} 课` : `共 ${p.all} 课`}</span>`;
+  $('homeFish').innerHTML = fishSVG({ size: 34 });
+  $('homeTankCount').textContent = ownedCount() ? `已经收集 ${ownedCount()} / ${SPECIES.length} 种鱼，共 ${totalCards()} 张鱼卡` : `钓鱼、做游戏、上课，收集 ${SPECIES.length} 种鱼卡`;
+  $('homeTankFish').innerHTML = ['goldfish', 'clown', 'sturgeon'].map((id) => speciesSVG(id, { size: 52 })).join('');
+  $('homeToneGlyphs').innerHTML = [1, 2, 3, 4].map((k) => toneGlyphSVG(k, { width: 54, height: 30, stroke: 4, staff: false })).join('');
+}
+
+/** Stop everything that plays or listens before changing screens. */
+function leaveAll() {
+  if (micOn) setMic(false);
+  game.stop();
+  lesson.stop();
+  listenGame.stop();
+  oddGame.stop();
+  stopTank();
+}
+
+function goHome() {
+  leaveAll();
+  ui.showOverlay('titleOverlay', false);
+  ui.showOverlay('settingsOverlay', false);
+  renderHome();
+  showView('home');
+}
+
+function openCatalog() {
+  leaveAll();
+  ui.showOverlay('titleOverlay', false);
+  renderCatalog($('catalogView'), { done: lessonsDone, onOpen: (id) => openLesson(id), onHome: goHome });
+  showView('catalog');
+}
+
+function openLesson(id) {
+  const def = lessonById(id);
+  const go = () => {
+    game.stop();
+    showView('lesson');
+    lesson.open(def);
+  };
+  // Lessons without speaking (a o e, i u ü) only play sounds: no microphone needed
+  if (needsMic(def)) withMic(go);
+  else { engine.ensureContext(); ensureTracker(); go(); }
+}
+
+// ---------- microphone switch ----------
+// Off by default: classroom noise is ignored until the learner presses the switch.
+function setMic(on) {
+  micOn = on;
+  engine.setMicEnabled(on);
+  game.segmenter.reset();
+  lesson.onMicChange(on);
+  document.querySelectorAll('.mic-toggle').forEach((b) => {
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+    b.querySelector('.mic-label').textContent = on ? S.micOn : S.micOff;
+  });
+  if (mode === 'game' && game.phase === 'listening' && ui.el.fbMain.textContent === S.sayIt) {
+    ui.setFeedback(S.sayIt, on ? '' : S.micOffHint);
+  }
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('.mic-toggle');
+  if (b) setMic(!micOn);
+});
+
+// ---------- 小游戏 + 我的鱼缸 ----------
+const miniOpt = {
+  ctx: () => engine.ensureContext(),
+  onBack: () => openGames(),
+  onCard: (luck, o = {}) => { const g = draw(luck, o); cardToast(g, o.label ? { label: o.label } : {}); return g; },
+};
+const listenGame = new ListenGame($('miniView'), miniOpt);
+const oddGame = new OddGame($('miniView'), miniOpt);
+
+function openGames() {
+  leaveAll();
+  ui.showOverlay('titleOverlay', false);
+  renderGames($('gamesView'), {
+    onFishing: () => openGame(),
+    onListen: (lvl) => { leaveAll(); showView('mini'); listenGame.open(lvl); },
+    onOdd: (lvl) => { leaveAll(); showView('mini'); oddGame.open(lvl); },
+    onTank: () => openTank(),
+  });
+  showView('games');
+}
+
+function openTank() {
+  leaveAll();
+  showView('tank');
+  renderTank($('tankView'), { onGames: () => openGames(), onLessons: () => openCatalog() });
+}
+
+/** Game start screen: level choice over the live lake. */
+function openGame() {
+  leaveAll();
+  showView('game');
+  ui.setMode('busy');
+  renderLevels();
+  $('firstNote').hidden = !!lessonsDone.tones;
+  ui.showOverlay('titleOverlay', true);
+}
+
+$('goLessons').onclick = () => openCatalog();
+// 鱼 yú / 雨 yǔ: the site's name is a 2nd-vs-3rd tone pair — play both
+$('yuPun').onclick = async () => {
+  const ctx = engine.ensureContext();
+  for (const [h, t] of [['鱼', 2], ['雨', 3]]) {
+    const c = clipsForWord(h, 'yu', t).find((x) => x.hanzi === h) || clipsForWord(h, 'yu', t)[0];
+    if (!c) continue;
+    try { const { ended } = await playClip(ctx, c); await ended; } catch (e) { /* ignore */ }
+    await new Promise((r) => setTimeout(r, 350));
+  }
+};
+$('goGame').onclick = () => openGames();
+$('goTank').onclick = () => openTank();
+$('brandHome').onclick = () => goHome();
+$('titleBack').onclick = () => openGames();
+renderHome();
+showView('home');
 
 const renderLevels = () => ui.renderLevels(selectedLevel, (lvl) => { selectedLevel = lvl; renderLevels(); });
 renderLevels();
@@ -121,6 +276,7 @@ async function withMic(next) {
   ui.showOverlay('micOverlay', true);
   const result = await engine.startMic();
   if (result === 'ok') {
+    engine.setMicEnabled(micOn); // permission granted, but stay muted until the switch is pressed
     ui.showOverlay('micOverlay', false);
     setDemo(false);
     ensureTracker();
@@ -130,12 +286,12 @@ async function withMic(next) {
     ui.micState(result);
   }
 }
-ui.el.micRetryBtn.onclick = () => withMic(afterMic || startGame);
+ui.el.micRetryBtn.onclick = () => withMic(afterMic || goHome);
 ui.el.micDemoBtn.onclick = () => {
   ui.showOverlay('micOverlay', false);
   setDemo(true);
   ensureTracker();
-  const next = afterMic || startGame;
+  const next = afterMic || goHome;
   afterMic = null;
   next();
 };
@@ -145,42 +301,23 @@ function setDemo(on) {
   ui.setDemo(on);
 }
 
-function startLesson() {
-  ui.showOverlay('titleOverlay', false);
-  withMic(() => {
-    game.stop();
-    showView('lesson');
-    lesson.start();
-  });
-}
-
 function startGame() {
   ui.showOverlay('titleOverlay', false);
   withMic(() => {
     lesson.stop();
     showView('game');
+    mode = 'game';
     ui.el.levelChip.dataset.level = '';
     game.startLevel(selectedLevel);
     ui.el.levelChip.dataset.level = ui.el.levelChip.textContent;
   });
 }
 
-ui.el.startBtn.onclick = () => (lessonDone ? startGame() : startLesson());
-$('lessonBtn').onclick = () => startLesson();
+ui.el.startBtn.onclick = () => startGame();
 
-function backToTitle() {
-  game.stop();
-  lesson.stop();
-  showView('game');
-  mode = 'title';
-  ui.setMode('busy');
-  renderLevels();
-  ui.showOverlay('titleOverlay', true);
-}
-
-// Always-visible way back to the title screen (lesson and game)
-$('homeBtn').onclick = () => backToTitle();
-$('micBackBtn').onclick = () => { afterMic = null; ui.showOverlay('micOverlay', false); backToTitle(); };
+// Always-visible way back to the home page
+$('homeBtn').onclick = () => goHome();
+$('micBackBtn').onclick = () => { afterMic = null; ui.showOverlay('micOverlay', false); goHome(); };
 
 // ---------- in-game buttons ----------
 ui.el.listenBtn.onclick = () => {
@@ -206,7 +343,7 @@ function renderDiag() {
 }
 ui.el.settingsBtn.onclick = () => { renderDiag(); ui.showOverlay('settingsOverlay', true); };
 ui.el.settingsDone.onclick = () => ui.showOverlay('settingsOverlay', false);
-ui.el.settingsBack.onclick = () => { ui.showOverlay('settingsOverlay', false); backToTitle(); };
+ui.el.settingsBack.onclick = () => { ui.showOverlay('settingsOverlay', false); goHome(); };
 $('diagCopy').onclick = async () => {
   const text = diagnosticsJSON({ prefs, sampleRate: engine.sampleRate, userAgent: navigator.userAgent });
   const area = $('diagArea');
@@ -227,6 +364,7 @@ $('diagCopy').onclick = async () => {
 let lastFrame = null;
 function analyse(buf, hop, t) {
   if (!(mode === 'game' || mode === 'lesson') || !tracker) return;
+  if (!micOn && t > listenUntil) { lastFrame = null; return; } // switch off: ignore all sound
   const r = tracker.analyze(buf, hop);
   lastFrame = r;
   if (mode === 'game') game.onFrame(r, t);
@@ -250,10 +388,11 @@ function loop(now) {
       analyse(buf, adt, t);
     }
   }
-  if (lastFrame && (mode === 'game' || mode === 'lesson')) {
-    ui.meter(lastFrame.gate > 0 ? lastFrame.rms / (lastFrame.gate * 4) : 0, lastFrame.voiced);
+  if (mode === 'game' || mode === 'lesson') {
+    if (lastFrame) ui.meter(lastFrame.gate > 0 ? lastFrame.rms / (lastFrame.gate * 4) : 0, lastFrame.voiced);
+    else ui.meter(0, false);
   }
-  if (mode !== 'lesson') scene.frame(dt);
+  if (mode === 'game' || mode === 'title') scene.frame(dt);
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

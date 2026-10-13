@@ -1,10 +1,17 @@
-# 声调钓鱼 (Tone Fishing)
+# 鱼课堂 — 拼音课堂 + 小游戏
+
+鱼课堂 (yú kètáng) is a nod to 雨课堂 (yǔ kètáng), the classroom platform used in our
+courses; 鱼 yú / 雨 yǔ is itself a 2nd/3rd-tone pair, and the home page plays both.
 
 A browser game for practising Mandarin tones. It starts with a short lesson
 (声调课堂) that teaches the four tones one at a time; then the player reads characters
 aloud, the game tracks the pitch contour (F0) of their voice, compares its shape with
 the target tone, charges the fishing rod in real time, and casts. Correct tone → fish.
 Wrong tone → trash, with a concrete hint about what to change.
+
+Besides the tone game there are nine pinyin lessons (单韵母, 声调, 声母, 复韵母,
+复习), two listening games that need no microphone (听声捞鱼, 找不同), and a fish
+collection (我的鱼缸): every finished lesson and each game earns a fish.
 
 All player-facing text is Chinese. Everything runs locally in the browser: no backend,
 no recording, no upload.
@@ -15,7 +22,8 @@ no recording, no upload.
 index.html              page structure (Chinese UI text)
 style.css               layout and look
 js/
-  main.js               wiring, screens (title → lesson → game), main loop
+  main.js               wiring, screens (home → lessons / games / tank), main loop
+  collection.js         我的鱼缸: card counts, weighted random draws (localStorage)
   config.js             ALL tunable thresholds
   diagnostics.js        last 12 attempts as pitch numbers (设置 → 声音诊断)
   audio/
@@ -27,6 +35,10 @@ js/
     speech.js           browser Mandarin voice fallback for words without a recording
     clips.js            native-speaker recordings: decode, play, speaker rotation, listening sets
     sfx.js              synthesised sound effects
+  games/
+    listenGame.js       听声捞鱼: hear a syllable, net the fish with that tone
+    oddGame.js          找不同: three syllables, find the one with a different tone
+    hubViews.js         小游戏 list and 我的鱼缸 view
   game/
     gameState.js        round flow (listen → charge → verdict → cast → result)
     power.js            live power-bar logic
@@ -34,12 +46,22 @@ js/
     targetGenerator.js  word choice + random fish/trash placement
     scoring.js          score and combo
   lesson/
-    lesson.js           声调课堂 flow: steps × phases (看一看 / 听一听 / 说一说)
-    lessonData.js       lesson text, step order, gestures, example words
+    catalog.js          the nine lessons, their steps, and the fish each earns
+    lesson.js           lesson runner: steps × phases (看一看 / 听一听 / 说一说 / 读一读 / 比一比)
+    lessonData.js       tone content (from the slides), shared lesson text
+    finalsData.js       单韵母 a o e (slides), i u ü, 复韵母 ai ei ao ou
+    initialsData.js     声母: 口诀, how to read, place of articulation, 送气/不送气
     hints.js            contour features → one sentence about what to change
   ui/
     ui.js               DOM updates
     toneAnim.js         contour drawn in step with audio + moving hand marker
+    catalogView.js      拼音课堂 lesson list
+    mouth.js            mouth-shape faces for the six finals (+ glide pairs for ai ei ao ou)
+    species.js          the 39 collectable fish: rarity, pinyin, facts, SVG
+    fishArt.js          drawings of the fish added with the card system
+    cards.js            trading-card view, tilt/holo, big-card overlay, 获得卡片 toast
+    pond.js             water strip where fish swim and face the way they go
+    fishIcon.js         the site's small koi mark
     pitchGraph.js       目标声调 vs 你的发音 graph
     toneGlyph.js        small SVG tone curves
   data/
@@ -48,7 +70,9 @@ js/
     strings.js          every Chinese UI string
     audioBank.js        generated: native recordings (base64 MP3)
     pinyin.js           numbered → tone-marked pinyin
+    images.js           generated: slide pictures (base64 JPEG)
 assets/audio/           the same recordings as files + CREDITS.md
+assets/img/             pictures from the class slides
 tests/                  offline tests (Node 18+); real-voice tests need tests/fetch-real-data.py
 tools/build.mjs         bundles everything into one HTML file
 dist/                   built single-file versions
@@ -106,10 +130,101 @@ stray sub-harmonic frames (≈50 Hz) at syllable edges, low-frequency rumble bei
 treated as voice, the end of falling tones being trimmed away, and a noise gate
 that rose above quiet speech.
 
-## 声调课堂 (the lesson)
+## Site structure
 
-First press of 开始游戏 runs the lesson; afterwards it is on the title screen as
-声调课堂. The design follows a literature review on teaching Mandarin tones to
+```
+首页 (home)
+├── 拼音课堂 (lesson list) ── pick any lesson
+│   ├── 第一课 单韵母 a o e      a · o · e · 听一听   (no tones, no microphone)
+│   ├── 第二课 单韵母 i u ü      i · u · ü · 听一听   (no tones, no microphone)
+│   ├── 第三课 四个声调          第一声 · 第四声 · 第二声 · 第三声 · 过关
+│   ├── 第四课 二声和三声        比一比 · 听和读
+│   ├── 第五课 声母 b p m f d t n l   b p m f · d t n l · 有气无气 · 听一听
+│   ├── 第六课 声母 g k h j q x       g k h · j q x · 有气无气 · 听一听
+│   ├── 第七课 声母 z c s zh ch sh r  z c s · zh ch sh r · 有气无气 · 听一听
+│   ├── 第八课 复韵母 ai ei ao ou     ai · ei · ao · ou · 听一听
+│   └── 第九课 综合练习          听韵母 · 听声调 · 过关
+├── 小游戏 (games)
+│   ├── 声调钓鱼             say the tone (microphone)
+│   ├── 听声捞鱼             一声和四声 / 二声和三声 / 四个声调, 10 rounds
+│   └── 找不同               同一个音节 / 不同的音节, 8 rounds
+└── 我的鱼缸 (fish tank)       earned fish swim here; locked ones show how to get them
+```
+
+The 声母 and 复韵母 lessons have no speaking part and no tones (all recordings are
+first tone), like the 单韵母 lessons.
+
+**Fish cards (我的鱼缸).** 39 fish, each a collectable card with a rarity:
+青铜 (bronze, 11), 白银 (silver, 10), 黄金 (gold, 10), 翡翠 (jade, 5), 钻石 (diamond, 3).
+Every card shows the Chinese name, its pinyin coloured by tone, habitat, size, a
+short fact and how many times it has been caught.
+
+- Lessons: each lesson gives its own fish (only obtainable there), one more card
+  every time it is finished.
+- 声调钓鱼: every fish caught draws a card. A combo (连胜) multiplies the chance of
+  黄金/翡翠/钻石 (up to ×2.5).
+- 听声捞鱼 / 找不同: every right answer draws a card; the harder level (四个声调 /
+  不同的音节) has ×1.6 luck; a perfect game adds a bonus card of 黄金 or better.
+- Base odds in the games: 青铜 55% · 白银 27% · 黄金 12% · 翡翠 4.5% · 钻石 1.5%
+  (`RARITY` in `js/ui/species.js`, `draw()` in `js/collection.js`).
+
+Cards tilt toward the pointer; silver, gold and jade cards have a moving sheen,
+diamond cards a rainbow holo foil and sparkles that follow the pointer. Tapping a
+card (in the tank, a toast, a result screen) opens it large. The tank view filters
+by rarity and swims the rarest fish you own. Progress is stored in the browser
+only; saves from the earlier one-of-each version are carried over.
+
+**Microphone switch.** Every speaking part (the lessons' 说一说/读一读 and the game)
+has a 打开麦克风 switch. It starts off, so classroom noise is ignored until a
+student presses it; while off the microphone track is muted and nothing is
+analysed. Leaving a lesson or the game turns it off again. The finals lessons
+(a o e, i u ü) have no speaking part and never ask for the microphone. In 示范模式
+the demo voice is analysed even with the switch off.
+
+The top bar's 返回首页 (and the 鱼课堂 logo) always leads home; inside a lesson,
+返回课程列表 leads back to the list. Finished lessons are marked 已完成 (stored in
+the browser only).
+
+### Lesson content sources
+
+- **单韵母 a o e** and the tone wording (口诀 一声平、二声扬、三声拐弯、四声降, the
+  gestures, tips, example words 妈天/麻鱼/马好/骂大, the 2nd/3rd comparison, the
+  每天 5 分钟练法 and the 过关 rule "四个词里读对三个") come from the class slides
+  汉语拼音 第一课 / 汉语四声调 微课 (第四组). The pictures in `assets/img/` (a/o/e mouth
+  shapes, 妈麻马骂 meanings, practice) are taken from the same slides. The car
+  pictures were left out: the 3rd-tone car does not show a dip-and-rise, and a
+  picture that does not match the sound works against learning (congruency).
+- **单韵母 i u ü** is new, written in the same style: standard 口诀 (牙齿对齐 i i i,
+  嘴巴突出 u u u, 嘴吹口哨 ü ü ü), mouth instructions, the yi/wu/yu spelling rule,
+  four-tone lines with example characters, and i–ü / u–ü comparisons. Their mouth
+  pictures are drawn in code (`js/ui/mouth.js`).
+
+- **声母** and **复韵母** are new. 声母 are grouped by place of articulation (嘴唇音,
+  舌尖音, 舌根音, 舌面音, 平舌音, 翘舌音), each with a 口诀, a mouth instruction, a
+  picture cue and the helper vowel used to read it (bo po mo fo, de te ne le, …).
+  The aspirated/unaspirated pairs (b–p, d–t, g–k, j–q, z–c, zh–ch) are shown as the
+  classic paper-strip experiment: a strip in front of a face that barely moves for
+  不送气 and is blown away for 送气 — aspiration is the contrast Turkish speakers
+  are least used to hearing as meaningful. The j q x + ü spelling rule (ju qu xu) and
+  the 平舌/翘舌 contrast appear as tips. 复韵母 show the two mouth shapes they glide
+  through (a → i, e → i, a → o, o → u).
+
+### Phases inside a lesson
+
+| Step kind | Phases |
+|---|---|
+| a single final | 看一看: mouth picture, 口诀, mouth tip, 跟读 (hear it once or three times, repeat after it). No tones: they are taught separately in 四个声调 |
+| final quiz | 听一听: which final did you hear? (first-tone recordings, several voices) |
+| a tone | 看一看 → 听一听 → 说一说 (one word, hints on misses) |
+| 比一比 | 2nd and 3rd tone side by side, with gestures and the class task |
+| 过关 | read 妈 麻 马 骂, three of four to pass |
+| a group of 声母 | 看一看: letters with 口诀, how each is read; tap one for the mouth tip; 按顺序听一遍 |
+| 有气无气 | 比一比 (paper strip, weak vs strong) → 听一听 which initial it was |
+| 声母 quiz | 听一听: which initial did you hear? |
+
+## Research basis of the lessons
+
+The design follows a literature review on teaching Mandarin tones to
 adult speakers of non-tonal languages (Turkish in particular). How each finding
 shows up in the lesson:
 
@@ -128,10 +243,21 @@ shows up in the lesson:
 Phases per tone: 看一看 → 听一听 → 说一说. 说一说 needs one correct word to
 continue; after 2 misses 换一个字 appears, after 3 跳过这一步.
 
-Native recordings live in `js/data/audioBank.js` (144 clips, ~500 KB), built by
+Native recordings live in `js/data/audioBank.js` (216 clips, ~760 KB), built by
 `node tools/build-audio.mjs ../realdata` from the test recordings. Credits and licences:
 `assets/audio/CREDITS.md` (speakers A and C: CC BY-SA, speaker B: public domain).
-In 示范模式 the demo buttons play these recordings into the detector.
+In 示范模式 the demo buttons play these recordings into the detector. The 声母 and
+复韵母 syllables (first tone only) come from the same two syllable sets; fetch them
+with `git checkout` in those repos (list in `tools/build-audio.mjs`).
+
+### Listening games
+
+Both games use plain-syllable recordings that exist in all four tones (a, o, e, ma,
+ba, da, yi, wu, yu, shi, …) and pick the speaker at random, so the voice never gives
+the answer away. 找不同 picks the 2nd/3rd pair twice as often as any other pair.
+In 听声捞鱼 fish carry the tone-marked pinyin and the contour in the tone's colour;
+after each answer the clip is replayed while its contour is drawn. A fish stops
+swimming under the mouse so it is easy to click.
 
 The same pronunciation hints appear in the game when a cast fails.
 `node tests/hints.test.mjs` prints which hint each wrong-tone pairing produces.

@@ -21,14 +21,17 @@ const outDir = path.join(root, 'assets/audio');
 fs.mkdirSync(outDir, { recursive: true });
 
 // Speakers: A = Chen Wang (syllables), B = public-domain pinyin set, C = Yue Tan (characters)
-const SYLLABLES = ['ma', 'ba', 'da', 'yi', 'wu', 'yu', 'shi', 'hao', 'tang', 'guo', 'bao', 'shu', 'gao', 'tian', 'cha', 'qu'];
+const SYLLABLES = ['a', 'o', 'e', 'ma', 'ba', 'da', 'yi', 'wu', 'yu', 'shi', 'hao', 'tang', 'guo', 'bao', 'shu', 'gao', 'tian', 'cha', 'qu'];
+// First tone only: compound finals and the syllables used to read the initials (bo po mo fo …)
+// (fetch with: git -C <repo> checkout HEAD -- <file>; see tests/fetch-real-data.py for the repos)
+const FIRST_ONLY = ['ai', 'ei', 'ao', 'ou', 'bo', 'po', 'mo', 'fo', 'de', 'te', 'ne', 'le', 'ge', 'ke', 'he', 'ji', 'qi', 'xi', 'zhi', 'chi', 'ri', 'zi', 'ci', 'si'];
 const CHARS = {
-  1: ['天', '书', '高'],
-  2: ['麻', '人', '茶', '鱼'],
+  1: ['天', '书', '高', '阿', '一'],
+  2: ['麻', '人', '茶', '鱼', '鹅'],
   3: ['马', '好', '水', '五', '雨'],
-  4: ['骂', '大', '去', '是'],
+  4: ['骂', '大', '去', '是', '饿'],
 };
-const CHAR_SYL = { 天: 'tian', 书: 'shu', 高: 'gao', 麻: 'ma', 人: 'ren', 茶: 'cha', 鱼: 'yu', 马: 'ma', 好: 'hao', 水: 'shui', 五: 'wu', 雨: 'yu', 骂: 'ma', 大: 'da', 去: 'qu', 是: 'shi' };
+const CHAR_SYL = { 天: 'tian', 书: 'shu', 高: 'gao', 麻: 'ma', 人: 'ren', 茶: 'cha', 鱼: 'yu', 马: 'ma', 好: 'hao', 水: 'shui', 五: 'wu', 雨: 'yu', 骂: 'ma', 大: 'da', 去: 'qu', 是: 'shi', 阿: 'a', 一: 'yi', 鹅: 'e', 饿: 'e' };
 
 const list = [];
 for (const s of SYLLABLES) {
@@ -38,6 +41,12 @@ for (const s of SYLLABLES) {
     if (fs.existsSync(a)) list.push({ id: `A-${s}${t}`, sp: 'A', syl: s, tone: t, hanzi: '', src: a });
     if (fs.existsSync(b)) list.push({ id: `B-${s}${t}`, sp: 'B', syl: s, tone: t, hanzi: '', src: b });
   }
+}
+for (const s of FIRST_ONLY) {
+  const a = path.join(data, `audio-cmn/64k/syllabs/cmn-${s}1.mp3`);
+  const b = path.join(data, `mp3-chinese-pinyin-sound/mp3/${s}1.mp3`);
+  if (fs.existsSync(a)) list.push({ id: `A-${s}1`, sp: 'A', syl: s, tone: 1, hanzi: '', src: a });
+  if (fs.existsSync(b)) list.push({ id: `B-${s}1`, sp: 'B', syl: s, tone: 1, hanzi: '', src: b });
 }
 for (const [t, cs] of Object.entries(CHARS)) {
   for (const c of cs) {

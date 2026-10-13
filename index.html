@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>声调钓鱼</title>
+<title>鱼课堂</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;800&family=Noto+Serif+SC:wght@700&family=ZCOOL+XiaoWei&display=swap">
@@ -14,21 +14,79 @@
 <div id="app">
   <header class="hud">
     <div class="brand">
-      <span class="seal" aria-hidden="true">声</span>
-      <h1>声调钓鱼</h1>
-      <span class="level-chip" id="levelChip">第一关</span>
+      <button class="brand-home" id="brandHome" type="button" aria-label="返回首页"><span class="seal" aria-hidden="true">鱼</span><h1>鱼课堂</h1></button>
+      <span class="level-chip" id="levelChip" hidden>第一关</span>
       <span class="badge" id="demoBadge" hidden>示范模式</span>
     </div>
     <div class="hud-stats">
       <div class="mic-meter" id="micMeter" aria-label="麦克风"><i></i><i></i><i></i><i></i><i></i></div>
       <div class="stat game-only"><span class="stat-label">得分</span><span class="stat-value" id="score">0</span></div>
       <div class="stat game-only"><span class="stat-label">连胜</span><span class="stat-value" id="combo">0</span></div>
-      <button class="btn ghost small" id="homeBtn" type="button">返回首页</button>
+      <button class="btn ghost small" id="homeBtn" type="button" hidden>返回首页</button>
       <button class="btn ghost small" id="settingsBtn" type="button">设置</button>
     </div>
   </header>
 
-  <main class="stage" id="stageView">
+  <main class="home" id="homeView">
+    <section class="home-hero">
+      <p class="home-kicker">汉语拼音 · 声母 · 韵母 · 声调</p>
+      <h2 class="home-title">鱼课堂</h2>
+      <div class="home-swim" aria-hidden="true">
+        <svg viewBox="0 0 600 40" preserveAspectRatio="none"><path d="M0 24 Q37 12 75 24 T150 24 T225 24 T300 24 T375 24 T450 24 T525 24 T600 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <span class="swimmer" id="homeFish"></span>
+      </div>
+      <p class="home-sub">先在课堂里学口型和声调，再到湖边玩小游戏、用声音钓鱼。</p>
+      <button class="yu-pun" id="yuPun" type="button"><b>鱼</b> yú <span>·</span> <b>雨</b> yǔ <small>听得出来吗？</small></button>
+    </section>
+    <div class="home-cards">
+      <button class="home-card lessons" id="goLessons" type="button">
+        <span class="hc-art" aria-hidden="true">
+          <span class="hc-letters"><i>a</i><i>o</i><i>e</i><i>i</i><i>u</i><i>ü</i></span>
+          <span class="hc-tones" id="homeToneGlyphs"></span>
+        </span>
+        <span class="hc-body">
+          <span class="hc-kicker">课堂</span>
+          <span class="hc-title">拼音课堂</span>
+          <span class="hc-desc">单韵母、四个声调、声母、复韵母。想学哪一课，就选哪一课。</span>
+          <span class="hc-progress" id="homeProgress"></span>
+          <span class="btn big hc-btn">进入课堂</span>
+        </span>
+      </button>
+      <button class="home-card game" id="goGame" type="button">
+        <span class="hc-art lake-art" aria-hidden="true">
+          <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice">
+            <rect width="320" height="62" fill="#cfe3df"/>
+            <path d="M0 62 Q40 30 80 48 T160 40 T240 46 T320 38 V62 Z" fill="#a9c4be"/>
+            <rect y="62" width="320" height="88" fill="#3f8580"/>
+            <g stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"><path d="M30 92h30M210 84h40M120 128h36M250 120h28"/></g>
+            <path d="M58 150 L58 100 L96 100 L96 150" fill="#8a6a4a"/>
+            <path d="M84 98 Q150 20 214 70" fill="none" stroke="#5a3b22" stroke-width="3"/>
+            <path d="M214 70 L214 104" stroke="rgba(30,30,30,.55)" stroke-width="1.2"/>
+            <g transform="translate(214 112)"><ellipse rx="22" ry="9" fill="#e2582f"/><path d="M-20 0 l-12 -8 v16z" fill="#e2582f"/><circle cx="12" cy="-2" r="2.2" fill="#1b1b1b"/></g>
+          </svg>
+        </span>
+        <span class="hc-body">
+          <span class="hc-kicker">游戏</span>
+          <span class="hc-title">小游戏</span>
+          <span class="hc-desc">声调钓鱼：用声音钓鱼。听声捞鱼、找不同：不用麦克风，练耳朵。</span>
+          <span class="btn big hc-btn">去玩游戏</span>
+        </span>
+      </button>
+    </div>
+    <button class="home-tank" id="goTank" type="button">
+      <span class="ht-fish" id="homeTankFish"></span>
+      <span class="ht-text"><b>我的鱼缸</b><small id="homeTankCount"></small></span>
+      <span class="ht-go">去看看</span>
+    </button>
+    <p class="privacy">你的声音仅用于实时声调分析，不会上传到服务器。</p>
+  </main>
+
+  <main class="catalog" id="catalogView" hidden></main>
+  <main class="catalog" id="gamesView" hidden></main>
+  <main class="catalog" id="tankView" hidden></main>
+  <main class="lesson" id="miniView" hidden></main>
+
+  <main class="stage" id="stageView" hidden>
     <section class="panel">
       <div class="card">
         <div class="tianzige"><span class="hanzi" id="hanzi">马</span></div>
@@ -55,6 +113,7 @@
 
       <div class="controls">
         <div class="chances" id="chances" aria-hidden="true"></div>
+        <button type="button" class="mic-toggle" id="gameMic" aria-pressed="false"><span class="mic-dot" aria-hidden="true"></span><span class="mic-label">按一下，打开麦克风</span></button>
         <div class="buttons">
           <button class="btn" id="demoRightBtn" type="button" hidden>示范正确发音</button>
           <button class="btn ghost" id="demoWrongBtn" type="button" hidden>示范错误发音</button>
@@ -79,7 +138,7 @@
 
   <main class="lesson" id="lessonView" hidden></main>
 
-  <div class="overlay" id="titleOverlay">
+  <div class="overlay" id="titleOverlay" hidden>
     <div class="sheet title-sheet">
       <div class="title-head">
         <span class="seal big" aria-hidden="true">声</span>
@@ -93,9 +152,9 @@
       <div class="levels" id="levels"></div>
       <div class="buttons center">
         <button class="btn big" id="startBtn" type="button">开始游戏</button>
-        <button class="btn ghost big" id="lessonBtn" type="button">声调课堂</button>
+        <button class="btn ghost big" id="titleBack" type="button">返回小游戏</button>
       </div>
-      <p class="first-note" id="firstNote">第一次玩会先上一节简短的声调课。</p>
+      <p class="first-note" id="firstNote">还没学过声调？可以先去拼音课堂学“四个声调”。</p>
       <p class="privacy">你的声音仅用于实时声调分析，不会上传到服务器。</p>
     </div>
   </div>

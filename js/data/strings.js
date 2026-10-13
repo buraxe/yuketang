@@ -24,6 +24,9 @@ export const S = {
   low: '低',
 
   sayIt: '请读出这个字',
+  micOffHint: '先打开麦克风，再读。',
+  micOn: '正在听……（按一下关闭麦克风）',
+  micOff: '按一下，打开麦克风',
   listening: '正在听……',
   veryClose: '非常接近！',
   good: '很好，保持住！',

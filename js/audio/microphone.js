@@ -121,6 +121,11 @@ export class AudioEngine {
     return 'ok';
   }
 
+  /** Mute or unmute the microphone without giving up the permission. */
+  setMicEnabled(on) {
+    if (this.stream) this.stream.getAudioTracks().forEach((t) => { t.enabled = on; });
+  }
+
   stopMic() {
     if (this.micSource) this.micSource.disconnect();
     if (this.stream) this.stream.getTracks().forEach((t) => t.stop());

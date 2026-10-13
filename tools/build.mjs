@@ -65,7 +65,7 @@ ${script}
 `;
 fs.writeFileSync(path.join(root, 'dist/tone-fishing.html'), full);
 
-const artifact = `<title>声调钓鱼</title>
+const artifact = `<title>鱼课堂</title>
 ${fonts}
 <style>
 ${css}

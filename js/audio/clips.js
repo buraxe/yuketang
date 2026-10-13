@@ -98,6 +98,25 @@ export function listeningSet(tones, n) {
   return items;
 }
 
+/** Clips of one syllable (optionally one tone), e.g. 'a' or 'yi'. */
+export function clipsForSyl(syl, tone = null) {
+  return AUDIO_BANK.filter((c) => c.syl === syl && (tone == null || c.tone === tone));
+}
+
+/**
+ * Listening set for finals: n items, balanced over `keys`, random tones and voices.
+ * sylOf maps a final ('ü') to how its recordings are named ('yu').
+ */
+export function finalsSet(keys, sylOf, n, tone = null) {
+  const want = [];
+  for (let i = 0; i < n; i++) want.push(keys[i % keys.length]);
+  for (let i = want.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [want[i], want[j]] = [want[j], want[i]];
+  }
+  return want.map((k) => ({ clip: pickVaried(clipsForSyl(sylOf(k), tone)), answer: k }));
+}
+
 /** Minimal-pair listening: same syllable and speaker, 2nd vs 3rd tone. */
 export function contrastSet(n) {
   const pairs = [];
@@ -115,4 +134,21 @@ export function contrastSet(n) {
     [items[i], items[j]] = [items[j], items[i]];
   }
   return items;
+}
+
+/** Syllables recorded in all four tones (plain syllables, not characters): for the listening games. */
+export function fourToneSyllables() {
+  const by = new Map();
+  for (const c of AUDIO_BANK) {
+    if (c.hanzi) continue;
+    if (!by.has(c.syl)) by.set(c.syl, new Set());
+    by.get(c.syl).add(c.tone);
+  }
+  return [...by].filter(([, t]) => t.size === 4).map(([s]) => s);
+}
+
+/** One random clip of a plain syllable in a tone (any speaker). */
+export function randomClip(syl, tone) {
+  const pool = AUDIO_BANK.filter((c) => !c.hanzi && c.syl === syl && c.tone === tone);
+  return pool[Math.floor(Math.random() * pool.length)] || null;
 }

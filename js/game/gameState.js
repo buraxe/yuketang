@@ -15,7 +15,9 @@ import { recordAttempt } from '../diagnostics.js';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export class Game {
-  constructor({ ui, scene, graph, sounds }) {
+  constructor({ ui, scene, graph, sounds, isMicOn = () => true, onCatch = null }) {
+    this.isMicOn = isMicOn;
+    this.onCatch = onCatch; // called on every fish caught (used by the fish collection)
     this.ui = ui;
     this.scene = scene;
     this.graph = graph;
@@ -60,7 +62,7 @@ export class Game {
     this.ui.setItem(this.round.item, this.round.tone);
     this.ui.setPower(0);
     this.ui.setChances(0, CONFIG.game.attemptsPerRound);
-    this.ui.setFeedback(S.sayIt, '');
+    this.ui.setFeedback(S.sayIt, this.isMicOn() ? '' : S.micOffHint);
     this.ui.hideBanner();
     this.ui.setMode('listening');
     this.phase = 'listening';
@@ -169,6 +171,7 @@ export class Game {
     this.ui.setPower(0);
     this.power = 0;
     this.ui.banner(S.caught, 'good', 1800);
+    if (this.onCatch) this.onCatch(this.scoring.combo);
     this.ui.setFeedback(S.caught, `${S.toneCorrect}${this.scoring.combo >= 3 ? S.great : ''}　+${points}`, 'good');
     this.phase = 'result';
     this.ui.setMode('success');
