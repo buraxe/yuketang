@@ -11,7 +11,7 @@ Bu depo iki ilişkili tarayıcı uygulamasını bir arada tutar:
 
 - **Tek dosya, kurulum yok:** `yu ketang/鱼课堂 · 鱼老师 AI 智能体.html` dosyasını çift tıkla. Yanındaki `yu-data.js` aynı klasörde olmalı.
 - **tone-fishing tek dosya:** `tone-fishing/dist/tone-fishing.html` dosyasını çift tıkla.
-- **GitHub Pages:** kök `index.html`, `tone-fishing/dist/tone-fishing.html` dosyasına yönlendirir; repoyu Pages ile yayınlarsan adres çalışmaya devam eder.
+- **GitHub Pages:** kök `index.html`, `yu ketang/鱼课堂 · 鱼老师 AI 智能体.html` dosyasına yönlendirir; siteye girince doğrudan 鱼老师 AI 智能体 açılır. `tone-fishing/dist/tone-fishing.html` ayrıca doğrudan açılabilir.
 - **Geliştirme:** `tone-fishing/README.md` ve `yu ketang/README.md` içindeki komutlar.
 
 ## Yeniden üretim
@@ -43,4 +43,4 @@ node --test tests/hanzi-match.test.mjs tests/hanzi-data.test.mjs tests/hanzi-nin
 
 - Her iki uygulama da `file://` üzerinden çalışır; sunucu gerekmez.
 - API anahtarları yalnızca tarayıcının `localStorage`'ında tutulur; depoya yazılmaz.
-- Eski yedekler (`yu ketang/og files/`) ve yinelenen `dist/artifact.html` sürüm kontrolüne dahil edilmez.
+- Eski yedek dosyaları ve yinelenen `dist/artifact.html` silindi.

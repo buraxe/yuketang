@@ -9,9 +9,5 @@ __pycache__/
 node_modules/
 *.log
 
-# Old backups and duplicate builds
-yu ketang/og files/
-tone-fishing/dist/artifact.html
-
 # Local-only voice test data (see tone-fishing/README.md)
 realdata/
