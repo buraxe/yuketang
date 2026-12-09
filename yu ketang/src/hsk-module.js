@@ -1,0 +1,2315 @@
+// ---------- 鱼老师 · AI 智能体 (offline + Gemini + Claude) ----------
+const hskModule = (() => {
+  const DATA = (window.YU_DATA && Array.isArray(window.YU_DATA.v)) ? window.YU_DATA : { v: [], g: [], lessons: [], meta: {} };
+  const VOCAB = DATA.v;
+  const GRAMMAR = DATA.g;
+  const LESSONS = Array.isArray(DATA.lessons) ? DATA.lessons : [];
+  const HAS_DATA = VOCAB.length > 0;
+  // Stroke geometry comes from HSK TCG (hanzi-writer-data, Arphic Public License).
+  const STROKE = (typeof window !== 'undefined' && Array.isArray(window.STROKE_CHARS)) ? window.STROKE_CHARS : [];
+  const STROKE_BY_CHAR = new Map(STROKE.map((x) => [x.char, x]));
+
+  const KEY = 'yu-hsk';
+  const GEMINI_DEFAULT = 'gemini-3.8-flash';
+  const API_PRESETS = {
+    openai: { label: 'OpenAI', base: 'https://api.openai.com/v1', model: 'gpt-4.1-mini', style: 'openai' },
+    deepseek: { label: 'DeepSeek', base: 'https://api.deepseek.com/v1', model: 'deepseek-chat', style: 'openai' },
+    groq: { label: 'Groq', base: 'https://api.groq.com/openai/v1', model: 'llama-3.3-70b-versatile', style: 'openai' },
+    openrouter: { label: 'OpenRouter', base: 'https://openrouter.ai/api/v1', model: 'google/gemini-3.5-flash', style: 'openai' },
+    mistral: { label: 'Mistral', base: 'https://api.mistral.ai/v1', model: 'mistral-small-latest', style: 'openai' },
+    alibaba: { label: 'Alibaba / Qwen', base: 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1', model: 'qwen-plus', style: 'openai' },
+    ollama: { label: 'Ollama (yerel)', base: 'http://localhost:11434/v1', model: 'llama3.2', style: 'openai' },
+    anthropic: { label: 'Anthropic', base: 'https://api.anthropic.com/v1', model: 'claude-sonnet-4-5', style: 'anthropic' },
+    custom: { label: '自定义', base: '', model: '', style: 'openai' },
+  };
+  const DEF = () => ({
+    level: 1, lang: 'tr', wrong: [], done: [], provider: 'offline',
+    geminiKey: '', geminiModel: GEMINI_DEFAULT,
+    apiStyle: 'openai', apiPreset: 'openai', apiKey: '',
+    apiBase: 'https://api.openai.com/v1', apiModel: 'gpt-4.1-mini',
+  });
+  const P = (() => { try { return Object.assign(DEF(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return DEF(); } })();
+  // Retired model ids (and the old rolling alias) return 404 for new keys.
+  if (!P.geminiModel || /^gemini-(1\.5|2\.0|2\.5)-/i.test(P.geminiModel) || /^gemini-flash(-lite)?-latest$/i.test(P.geminiModel)) P.geminiModel = GEMINI_DEFAULT;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { /* storage unavailable */ } };
+  const LANG = { tr: 'Türkçe', en: 'English', zh: '中文' };
+  // Language is shared with the rest of the site through `yu-lang`: adopt the
+  // value saved by the general settings panel when the app loads.
+  try {
+    const sharedLang = localStorage.getItem('yu-lang') || localStorage.getItem('tone-fishing-lang');
+    if (sharedLang && LANG[sharedLang]) P.lang = sharedLang;
+  } catch (e) { /* storage unavailable */ }
+  const UI = {
+    tr: {
+      lead: 'HSK 1–3 kelime ve gramer. Varsayılan olarak çevrimdışı motor çalışır, internet gerekmez; Gemini veya başka bir API de bağlayabilirsin. Doğru cevap balık kartı kazandırır, yanlışlar otomatik kaydedilir.',
+      level: 'Seviye', lang: 'Açıklama dili', engine: 'AI motoru',
+      lessonsBtn: 'Kelime Dersleri', lessonsSub: 'ders · kelime + diyalog',
+      grammarBtn: 'Gramer Kursu', grammarSub: 'nokta · açıklama + örnek',
+      bankBtn: 'Sözlük', bankSub: 'kelime · arama',
+      vocabBtn: 'Kelime Alıştırması', vocabSub: 'Kelime · 5 soru',
+      grammarQuizBtn: 'Gramer Alıştırması', grammarQuizSub: 'Gramer · 5 soru',
+      chatBtn: '鱼老师\'ye Sor', chatSub: 'Soru sor · cümle düzelt',
+      wrongBook: 'Yanlış defteri', noWrong: 'Henüz yanlış yok.', clearWrong: 'Yanlışları temizle', copyPrompt: 'Agent istemini kopyala', aiSettings: 'AI Ayarları',
+      lessonsTitle: 'Kelime Dersleri',
+      lessonsLead: 'Her ders: kelime → gramer → diyalog → kısa alıştırma. Dersleri sırayla bitir; her ders sonunda balık kartı kazanırsın.',
+      words: 'Kelimeler', grammar: 'Gramer', dialog: 'Diyalog',
+      practice: 'Bu dersi çalış', markDone: 'Tamamlandı işaretle', completed: 'Tamamlandı ✓', backLessons: 'Derslere dön', lessons: 'Ders listesi',
+      goal: 'Ders hedefi', autoNote: 'Bu bir ek kelime dersidir: önce kelimelere bak, sonra alıştırma yap. Gramer noktaları yine HSK seviyesine göre sıralanır.',
+      course: 'Ders', done: 'Tamamlandı',
+      bankTitle: 'Sözlük', bankLead: 'Bir kelimeye dokun, sesli okunsun.', bankSearch: '中文 / pinyin / Türkçe ara…', clear: 'Temizle', wordCount: 'kelime',
+      grammarTitle: 'Gramer Kursu', grammarLead: 'Kalıbı, Türkçe açıklamayı ve örnekleri oku. 🔊 ile cümleyi dinleyebilirsin.',
+      metaWords: 'kelime', metaGrammar: 'gramer', metaDialog: 'diyalog', metaExtra: 'ek',
+      hanziBtn: 'Hanzi Öğretimi', hanziSub: 'vuruş animasyonu · sunum',
+      hanziTitle: 'Hanzi Öğretimi · Vuruş Sırası', hanziLead: 'Bir karaktere dokun: fırça darbeleri sırayla kendiliğinden yazılır. Sunum için büyük ekran, tekrar ve hız düğmeleri var.',
+      hanziSearch: '汉字 / pinyin / anlam ara…', hanziAll: 'Tümü', hanziBack: 'Karakterler',
+      hanziReplay: 'Vuruşları tekrar oynat', hanziPause: 'Duraklat', hanziPrev: 'Önceki', hanziNext: 'Sonraki',
+      hanziFull: 'Tam ekran', hanziSpeed: 'Hız', hanziStrokes: 'vuruş', hanziNoData: 'Bu karakter için henüz vuruş verisi yok.',
+      hanziEmpty: 'Karakter bulunamadı.',
+      hzCourseBtn: 'Hanzi Dersi', hzCourseSub: 'tarih · altı yazı türü · sunum',
+      hzCourseTitle: 'Hanzi Dersi · Genel Sunum', hzCourseLead: 'Hanzi tarihi, altı yazı türü (六书), temel vuruşlar, vuruş sırası kuralları, yapı ve radikaller (部首). 12 slayt; ok tuşları veya düğmelerle ilerle.',
+      hzStart: 'Hanzi dersini başlat', hzCourseBack: 'Hanzi Öğretimi', hzDemoHint: 'Bir karaktere dokun: vuruşlar kendiliğinden yazılır.',
+      hzPrevSlide: '← Önceki', hzNextSlide: 'Sonraki →', hzSlideOf: 'slayt', hzFull: 'Tam ekran', hzExitFull: 'Tam ekrandan çık',
+    },
+    en: {
+      lead: 'HSK 1–3 vocabulary and grammar. The offline engine works without a network; you can also connect Gemini or another API. Correct answers earn fish cards, and mistakes are saved automatically.',
+      level: 'Level', lang: 'Explanation language', engine: 'AI engine',
+      lessonsBtn: 'Vocabulary Lessons', lessonsSub: 'lessons · words + dialogue',
+      grammarBtn: 'Grammar Course', grammarSub: 'points · explanation + examples',
+      bankBtn: 'Word Bank', bankSub: 'words · search',
+      vocabBtn: 'Vocabulary Practice', vocabSub: 'Vocabulary · 5 questions',
+      grammarQuizBtn: 'Grammar Practice', grammarQuizSub: 'Grammar · 5 questions',
+      chatBtn: 'Ask Teacher Yu', chatSub: 'Ask · correction',
+      wrongBook: 'Mistake notebook', noWrong: 'No mistakes yet.', clearWrong: 'Clear mistakes', copyPrompt: 'Copy agent prompt', aiSettings: 'AI settings',
+      lessonsTitle: 'Vocabulary Lessons',
+      lessonsLead: 'Each lesson: vocabulary → grammar → dialogue → short practice. Finish lessons in order; each completed lesson earns a fish card.',
+      words: 'Vocabulary', grammar: 'Grammar', dialog: 'Dialogue',
+      practice: 'Practice this lesson', markDone: 'Mark complete', completed: 'Completed ✓', backLessons: 'Back to lessons', lessons: 'Lesson list',
+      goal: 'Lesson goal', autoNote: 'This is an extra-vocabulary lesson: review the words, then practice. Grammar points still follow the HSK level.',
+      course: 'Lesson', done: 'Completed',
+      bankTitle: 'Word Bank', bankLead: 'Tap a word to hear it.', bankSearch: 'Search Chinese / pinyin / English…', clear: 'Clear', wordCount: 'words',
+      grammarTitle: 'Grammar Course', grammarLead: 'Read the pattern, the explanation and the examples. Tap 🔊 to listen.',
+      metaWords: 'words', metaGrammar: 'grammar', metaDialog: 'dialogue', metaExtra: 'extra',
+      hanziBtn: 'Hanzi Teaching', hanziSub: 'stroke order · presentation',
+      hanziTitle: 'Hanzi Teaching · Stroke Order', hanziLead: 'Tap a character: the strokes write themselves in order. Presentation controls: big screen, replay, pause and speed.',
+      hanziSearch: 'Search character / pinyin / meaning…', hanziAll: 'All', hanziBack: 'Characters',
+      hanziReplay: 'Replay strokes', hanziPause: 'Pause', hanziPrev: 'Previous', hanziNext: 'Next',
+      hanziFull: 'Full screen', hanziSpeed: 'Speed', hanziStrokes: 'strokes', hanziNoData: 'No stroke data for this character yet.',
+      hanziEmpty: 'No character found.',
+      hzCourseBtn: 'Hanzi Course', hzCourseSub: 'history · 六书 · presentation',
+      hzCourseTitle: 'Hanzi Course · Presentation', hzCourseLead: 'The history of hanzi, the six script types, basic strokes, stroke-order rules, structure and radicals. 12 slides; use the arrow keys or the buttons.',
+      hzStart: 'Start the Hanzi course', hzCourseBack: 'Hanzi Teaching', hzDemoHint: 'Tap a character: its strokes write themselves.',
+      hzPrevSlide: '← Previous', hzNextSlide: 'Next →', hzSlideOf: 'slide', hzFull: 'Full screen', hzExitFull: 'Exit full screen',
+    },
+    zh: {
+      lead: 'HSK 1–3 词语和语法。默认使用离线引擎，不需要网络；也可以接入 Gemini 或其他 API。答对一题得一张鱼卡，错题会自动记录。',
+      level: '等级', lang: '解释语言', engine: 'AI 引擎',
+      lessonsBtn: '词语课程', lessonsSub: '课 · 生词 + 对话',
+      grammarBtn: '语法课程', grammarSub: '个语法点 · 解释 + 例句',
+      bankBtn: '词库', bankSub: '个词 · 搜索',
+      vocabBtn: '词语练习', vocabSub: '词语 · 5 题',
+      grammarQuizBtn: '语法练习', grammarQuizSub: '语法 · 5 题',
+      chatBtn: '问问鱼老师', chatSub: '提问 · 改句',
+      wrongBook: '错题本', noWrong: '还没有错题。', clearWrong: '清空错题', copyPrompt: '复制智能体提示词', aiSettings: 'AI 设置',
+      lessonsTitle: '词语课程',
+      lessonsLead: '每课：生词 → 语法 → 对话 → 小练习。按顺序完成课程，每课结束可以获得鱼卡。',
+      words: '生词', grammar: '语法', dialog: '对话',
+      practice: '做本课练习', markDone: '标记完成', completed: '已完成 ✓', backLessons: '返回课程', lessons: '课程列表',
+      goal: '本课目标', autoNote: '这是扩展词汇课：先看词，再做练习。语法点仍按 HSK 等级排列。',
+      course: '课程', done: '已完成',
+      bankTitle: '词库', bankLead: '点一个词，听发音。', bankSearch: '中文 / 拼音 / 释义搜索…', clear: '清空', wordCount: '个词',
+      grammarTitle: '语法课程', grammarLead: '读句型、解释和例句。点 🔊 听句子。',
+      metaWords: '词', metaGrammar: '语法', metaDialog: '对话', metaExtra: '扩展',
+      hanziBtn: '汉字教学', hanziSub: '笔顺动画 · 演示',
+      hanziTitle: '汉字教学 · 笔顺', hanziLead: '点一个字，笔画会按顺序自动写出来。演示时可以全屏、重播、暂停和调速度。',
+      hanziSearch: '搜汉字 / 拼音 / 释义…', hanziAll: '全部', hanziBack: '字表',
+      hanziReplay: '重播笔顺', hanziPause: '暂停', hanziPrev: '上一个', hanziNext: '下一个',
+      hanziFull: '全屏', hanziSpeed: '速度', hanziStrokes: '笔', hanziNoData: '这个字暂时没有笔顺数据。',
+      hanziEmpty: '没有找到这个字。',
+      hzCourseBtn: '汉字课', hzCourseSub: '历史 · 六书 · 演示',
+      hzCourseTitle: '汉字课 · 演示', hzCourseLead: '汉字的历史、六书、基本笔画、笔顺规则、结构和部首。12 张幻灯片，用方向键或按钮翻页。',
+      hzStart: '开始汉字课', hzCourseBack: '汉字教学', hzDemoHint: '点一个字：笔顺会自动写出来。',
+      hzPrevSlide: '← 上一张', hzNextSlide: '下一张 →', hzSlideOf: '张', hzFull: '全屏', hzExitFull: '退出全屏',
+    },
+  };
+  const T = (k) => (UI[P.lang] && UI[P.lang][k]) || UI.tr[k] || k;
+  const L = (tr, en, zh) => (P.lang === 'en' ? en : P.lang === 'zh' ? zh : tr);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const shuf = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const randItem = (a) => a[Math.floor(Math.random() * a.length)];
+  const uniq = (a) => [...new Set(a)];
+  const hasClaude = () => !!(window.claude && typeof window.claude.use === 'function');
+
+  const PERSONA = '你是“鱼老师”，一个陪外国学生学汉语的 AI 智能体，只教 HSK 1–3 级范围内的词汇和语法。规则：1) 严格控制在学生所选 HSK 等级以内，超纲的词必须加拼音和解释；2) 解释语言按学生设置；3) 先肯定、再纠错，纠错只指出最重要的一处；4) 每次回答不超过 4 句，最后给一个小问题让学生继续练习；5) 不确定时直接说不确定，不要编造。';
+  const persona = () => `${PERSONA}\n学生等级：HSK ${P.level}。解释语言：${LANG[P.lang]}。`;
+
+  // ---------- indexes ----------
+  const normPy = (s) => String(s || '').toLowerCase()
+    .replace(/[āáǎà]/g, 'a').replace(/[ēéěè]/g, 'e')
+    .replace(/[īíǐì]/g, 'i').replace(/[ōóǒò]/g, 'o')
+    .replace(/[ūúǔù]/g, 'u').replace(/[ǖǘǚǜü]/g, 'v')
+    .replace(/[0-9]/g, '').replace(/[^a-z]/g, '');
+  const tokens = (s) => String(s || '').toLowerCase().split(/[^a-zçğıöşü]+/).filter((t) => t.length >= 2);
+  const push = (map, k, v) => { if (!k) return; if (!map.has(k)) map.set(k, []); map.get(k).push(v); };
+  const uniqBy = (arr, fn) => { const seen = new Set(); const out = []; for (const x of arr) { const k = fn(x); if (!seen.has(k)) { seen.add(k); out.push(x); } } return out; };
+
+  const byWord = new Map();
+  const byPy = new Map();
+  const byGloss = new Map();
+  const byClf = new Map();
+  const byLevel = { 1: [], 2: [], 3: [] };
+  for (const e of VOCAB) {
+    byWord.set(e.s, e);
+    if (e.p) { push(byPy, normPy(e.p), e); if (e.n) push(byPy, normPy(e.n), e); }
+    for (const t of tokens(e.tr)) push(byGloss, t, e);
+    for (const t of tokens(e.m)) push(byGloss, t, e);
+    for (const c of String(e.c || '').split(',')) if (c) push(byClf, c, e);
+    if (byLevel[e.l]) byLevel[e.l].push(e);
+  }
+
+  // Character → the best vocabulary entry for pinyin/meaning. Single-character
+  // words win; otherwise the first word containing the character supplies context.
+  const CHAR_INFO = new Map();
+  // Split a word's pinyin into one syllable per character when possible, so a
+  // character taken from 妈妈 shows “mā”, not the whole word “mā ma”.
+  const charPy = (e, ch) => {
+    const word = String(e.s || '');
+    const parts = String(e.p || '').trim().split(/\s+/).filter(Boolean);
+    const i = word.indexOf(ch);
+    return (parts.length === word.length && i >= 0 && parts[i]) ? parts[i] : (e.p || '');
+  };
+  for (const e of VOCAB) {
+    if (String(e.s || '').length === 1) CHAR_INFO.set(e.s, Object.assign({}, e));
+  }
+  for (const e of VOCAB) {
+    for (const ch of String(e.s || '')) {
+      if (!CHAR_INFO.has(ch) && /[\u4e00-\u9fff]/.test(ch)) CHAR_INFO.set(ch, Object.assign({}, e, { p: charPy(e, ch) }));
+    }
+  }
+  // Teaching-only characters (not in the HSK 1–3 word list).
+  const EXTRA_CHARS = {
+    '永': { s: '永', p: 'yǒng', tr: 'sonsuz; ebedî', m: 'forever; perpetual', l: 0 },
+  };
+  for (const [ch, e] of Object.entries(EXTRA_CHARS)) if (!CHAR_INFO.has(ch)) CHAR_INFO.set(ch, e);
+
+  // ---------- 汉字课 · general presentation ----------
+  const L3 = (tr, en, zh) => ({ tr, en, zh });
+  const HZ_COURSE = [
+    {
+      demo: '字',
+      kicker: L3('01 · Giriş', '01 · Introduction', '01 · 入门'),
+      title: L3('Hanzi nedir?', 'What is a hanzi?', '汉字是什么？'),
+      lead: L3(
+        'Hanzi bir alfabe harfi değil; anlam taşıyan ve tek heceyle okunan yazı birimidir. 字 karakteri “çocuk” 子 ile “çatı” 宀 bileşiminden gelir.',
+        'A hanzi is not an alphabet letter: it is a meaning-bearing unit read as one syllable. 字 combines 子 (child) under 宀 (roof).',
+        '汉字不是字母，而是表意的书写单位，一般一个汉字读一个音节。“字”由“宀”（屋顶）和“子”（孩子）组成。'),
+      bullets: {
+        tr: ['Çince yazı morfem tabanlıdır: her karakter çoğu zaman bir hece + bir anlam taşır.', 'Bu uygulamanın HSK 1–3 kelime listesinde 653 farklı karakter vardır.', 'Aynı karakter kelimeden kelimeye aynı anlam çekirdeğini korur: 学 → 学生, 学习, 学校.'],
+        en: ['Chinese writing is morpheme-based: one character usually carries one syllable and one meaning.', 'The HSK 1–3 word list in this app contains 653 different characters.', 'The same character keeps a core meaning across words: 学 → 学生, 学习, 学校.'],
+        zh: ['汉字是表意单位：一个字通常一个音节、一个意思。', '本应用的 HSK 1–3 词表共有 653 个不同的汉字。', '同一个字在不同词里保持核心意思：学 → 学生、学习、学校。'],
+      },
+      points: [
+        { zh: '字', p: 'zì', tr: 'karakter', en: 'character' },
+        { zh: '词', p: 'cí', tr: 'kelime', en: 'word' },
+        { zh: '语', p: 'yǔ', tr: 'dil', en: 'language' },
+      ],
+    },
+    {
+      demo: '日',
+      kicker: L3('02 · Tarih', '02 · History', '02 · 历史'),
+      title: L3('汉字的来历', 'Where hanzi come from', '汉字的来历'),
+      lead: L3(
+        'En eski Çince yazılar yaklaşık 3.200 yıl önceki 甲骨文 (fal kemikleri yazısı). Rivayete göre 仓颉 karakterleri icat etti; gerçekte yazı yüzyıllar içinde yavaş yavaş gelişti.',
+        'The oldest Chinese writing is 甲骨文 (oracle-bone script), about 3,200 years old. Legend credits 仓颉 with inventing characters; in reality the script evolved gradually over centuries.',
+        '最早的汉字是约三千二百年前的甲骨文。传说仓颉造字，实际上汉字是长期逐渐发展出来的。'),
+      timeline: [
+        { zh: '甲骨文', tr: 'Fal kemikleri', en: 'Oracle bones', note: L3('Kabuk ve kemiklere kazındı; resimsel.', 'Scratched on shells and bones; pictographic.', '刻在龟甲兽骨上，象形性强。') },
+        { zh: '金文', tr: 'Bronz yazı', en: 'Bronze script', note: L3('Bronz kaplara döküldü; daha yuvarlak.', 'Cast into bronze vessels; rounder.', '铸在青铜器上，线条更圆润。') },
+        { zh: '小篆', tr: 'Küçük mühür', en: 'Small seal', note: L3('Qin hanedanı standardı.', 'Qin dynasty standard.', '秦朝统一文字的标准。') },
+        { zh: '隶书', tr: 'Klerikal', en: 'Clerical', note: L3('Fırça hızlandı; çizgiler düzleşti.', 'Brush writing sped up; lines flattened.', '书写加快，笔画变平直。') },
+        { zh: '楷书', tr: 'Düzenli yazı', en: 'Regular script', note: L3('Bugünkü temel biçim.', 'The basis of modern forms.', '今天通行的楷体基础。') },
+      ],
+      bullets: {
+        tr: ['Her aşamada çizgiler sadeleşti, ama anlam çekirdeği korundu.', 'Aynı karakterin farklı yazı stilleri, aynı kelimeyi temsil eder.'],
+        en: ['Each stage simplified the lines while keeping the core meaning.', 'Different script styles of one character represent the same word.'],
+        zh: ['每个阶段都在简化线条，但核心意思保留下来。', '同一个字的不同字体，代表的是同一个词。'],
+      },
+    },
+    {
+      demo: '山',
+      kicker: L3('03 · 象形', '03 · Pictographs', '03 · 象形'),
+      title: L3('Resimden yazıya', 'From drawing to writing', '从图画到文字'),
+      lead: L3(
+        'İlk karakterler doğadaki şeylerin basit çizimleriydi. Zamanla çizgiler sadeleşti; bugün hâlâ resmin izini görebilirsin.',
+        'The first characters were simple drawings of things in the world. Over time the lines were simplified, but you can still see the picture.',
+        '最早的汉字是具体事物的简单图画。后来线条简化了，但今天仍能看出图画的影子。'),
+      pictos: ['日', '月', '山', '水', '人', '火', '木', '鱼'],
+      bullets: {
+        tr: ['日 güneş, 月 ay, 山 dağ, 水 su.', '人 insan, 火 ateş, 木 ağaç, 鱼 balık.', 'Bu gruptaki karakterler 象形 (piktogram) olarak başladı.'],
+        en: ['日 sun, 月 moon, 山 mountain, 水 water.', '人 person, 火 fire, 木 tree, 鱼 fish.', 'These characters began as 象形 (pictographs).'],
+        zh: ['日、月、山、水都是自然事物的象形。', '人、火、木、鱼也能看出原来的图画。', '这一类字叫“象形字”。'],
+      },
+    },
+    {
+      demo: '明',
+      kicker: L3('04 · 六书', '04 · Six scripts', '04 · 六书'),
+      title: L3('六书：altı yazı türü', 'The six script types', '六书：六种造字法'),
+      lead: L3(
+        'Geleneksel sınıflandırma. İlk dördü yeni karakter üretir; son ikisi mevcut karakterlerin anlam ve kullanımını genişletir.',
+        'The traditional classification. The first four create new characters; the last two extend meaning and usage.',
+        '传统的汉字分类。前四种能造新字，后两种主要扩展已有字的用法。'),
+      points: [
+        { zh: '象形', p: 'xiàngxíng', tr: 'Piktogram', en: 'Pictograph', ex: '日 月 山 水' },
+        { zh: '指事', p: 'zhǐshì', tr: 'İşaret', en: 'Indicative', ex: '上 下 本 末' },
+        { zh: '会意', p: 'huìyì', tr: 'Bileşik anlam', en: 'Compound ideograph', ex: '明 休 林 森' },
+        { zh: '形声', p: 'xíngshēng', tr: 'Ses + anlam', en: 'Phono-semantic', ex: '妈 清 湖 们' },
+        { zh: '转注', p: 'zhuǎnzhù', tr: 'Anlam kayması', en: 'Derivative', ex: '老 考' },
+        { zh: '假借', p: 'jiǎjiè', tr: 'Ödünç yazım', en: 'Loan', ex: '令 长' },
+      ],
+      bullets: {
+        tr: ['En yaygın tür 形声: bir parça anlamı, bir parça okunuşu verir.', '明 = 日 + 月: “aydınlık”, güneş ve ay birlikte.'],
+        en: ['The most common type is 形声: one part gives meaning, one hints at sound.', '明 = 日 + 月: “bright”, sun and moon together.'],
+        zh: ['最常见的是形声字：一部分表意，一部分表音。', '明 = 日 + 月，日月同辉，表示“明亮”。'],
+      },
+    },
+    {
+      demo: '永',
+      kicker: L3('05 · 笔画', '05 · Strokes', '05 · 笔画'),
+      title: L3('基本笔画：永字八法', 'Basic strokes: 永字八法', '基本笔画：永字八法'),
+      lead: L3(
+        'Sekiz temel fırça hareketi. 永 karakteri bu hareketlerin çoğunu bir arada gösterdiği için yazı alıştırmalarında kullanılır.',
+        'Eight basic brush movements. 永 is used for handwriting practice because it demonstrates most of them together.',
+        '八种基本运笔方法。“永”字一个字就包含了大部分笔画，所以常用来练字。'),
+      points: [
+        { zh: '横', p: 'héng', tr: 'yatay', en: 'horizontal', ex: '一' },
+        { zh: '竖', p: 'shù', tr: 'dikey', en: 'vertical', ex: '丨' },
+        { zh: '撇', p: 'piě', tr: 'sola çekme', en: 'left-falling', ex: '丿' },
+        { zh: '点', p: 'diǎn', tr: 'nokta', en: 'dot', ex: '丶' },
+        { zh: '捺', p: 'nà', tr: 'sağa bastırma', en: 'right-falling', ex: '㇏' },
+        { zh: '提', p: 'tí', tr: 'yukarı kaldırma', en: 'rising', ex: '㇀' },
+        { zh: '折', p: 'zhé', tr: 'kırılma', en: 'turn', ex: '𠃍' },
+        { zh: '钩', p: 'gōu', tr: 'kanca', en: 'hook', ex: '亅' },
+      ],
+      bullets: {
+        tr: ['Her vuruşun başı, yönü ve sonu vardır.', 'Yavaş yaz, sonra hızlan: doğru hareket hızla birleşir.'],
+        en: ['Every stroke has a start, a direction and an end.', 'Write slowly first, then speed up: correct movement becomes fast.'],
+        zh: ['每一笔都有起笔、方向和收笔。', '先慢后快：动作对了，速度自然会上去。'],
+      },
+    },
+    {
+      demo: '十',
+      kicker: L3('06 · 笔顺 1', '06 · Stroke order 1', '06 · 笔顺 1'),
+      title: L3('笔顺规则 1', 'Stroke-order rules 1', '笔顺规则 1'),
+      lead: L3('Doğru sıra yazıyı hızlandırır ve karakteri tanınır kılar. En sık kullanılan dört kural:', 'Correct order makes writing faster and characters recognisable. The four most common rules:', '正确的笔顺让书写更快、字形更清楚。最常用的四条规则：'),
+      points: [
+        { zh: '三', p: 'sān', tr: '从上到下: üstten alta', en: 'Top to bottom', ex: '三' },
+        { zh: '川', p: 'chuān', tr: '从左到右: soldan sağa', en: 'Left to right', ex: '川' },
+        { zh: '十', p: 'shí', tr: '先横后竖', en: 'Horizontal, then vertical', ex: '十' },
+        { zh: '人', p: 'rén', tr: '先撇后捺', en: 'Left-falling, then right-falling', ex: '人' },
+      ],
+      bullets: {
+        tr: ['Kuralı karakterin tamamına uygula; parçaları da aynı sırayla yaz.', 'Yanlış sıra karakteri bozmasa da akıcılığı ve hatırlamayı zayıflatır.'],
+        en: ['Apply the rule to the whole character and to each component.', 'A wrong order may still look similar, but it weakens fluency and memory.'],
+        zh: ['整字和每个部件都按同样的顺序写。', '笔顺错了字形可能差不多，但书写和记忆会变差。'],
+      },
+    },
+    {
+      demo: '国',
+      kicker: L3('07 · 笔顺 2', '07 · Stroke order 2', '07 · 笔顺 2'),
+      title: L3('笔顺规则 2', 'Stroke-order rules 2', '笔顺规则 2'),
+      lead: L3('Çerçeveli ve simetrik karakterlerde sıra değişir. Önce dış, sonra iç; en son kapat.', 'Framed and symmetrical characters follow a different order: outside first, inside next, close last.', '包围结构和对称结构的顺序不同：先外后内，最后封口。'),
+      points: [
+        { zh: '月', p: 'yuè', tr: '先外后内', en: 'Outside, then inside', ex: '月' },
+        { zh: '小', p: 'xiǎo', tr: '先中间后两边', en: 'Middle, then sides', ex: '小' },
+        { zh: '国', p: 'guó', tr: '先里头后封口', en: 'Inside, then close', ex: '国' },
+        { zh: '犬', p: 'quǎn', tr: '点在最后', en: 'Dot last', ex: '犬' },
+      ],
+      bullets: {
+        tr: ['国: önce 冂 çerçevesi, sonra 玉, en son alt çizgi.', '月: önce sol dikey ve üst, sonra iç çizgiler.'],
+        en: ['国: first the 冂 frame, then 玉, then the bottom line closes it.', '月: first the left vertical and top, then the inner lines.'],
+        zh: ['国：先写冂，再写玉，最后封口。', '月：先写左边的竖和上边，再写里面的横。'],
+      },
+    },
+    {
+      demo: '你',
+      kicker: L3('08 · 结构', '08 · Structure', '08 · 结构'),
+      title: L3('汉字结构', 'Character structure', '汉字结构'),
+      lead: L3('Karakteri parçalara ayırmak ezberi ve yazımı kolaylaştırır. Altı yaygın yapı:', 'Breaking a character into parts makes it easier to remember and write. Six common structures:', '把汉字拆成部件，更容易记和写。六种常见结构：'),
+      points: [
+        { zh: '独体', tr: 'tek parça', en: 'single body', ex: '人 山 水' },
+        { zh: '左右', tr: 'sol-sağ', en: 'left-right', ex: '你 好 明' },
+        { zh: '上下', tr: 'üst-alt', en: 'top-bottom', ex: '字 学 男' },
+        { zh: '包围', tr: 'çevreleyen', en: 'enclosure', ex: '国 园 回' },
+        { zh: '半包围', tr: 'yarı çevre', en: 'semi-enclosure', ex: '这 问 风' },
+        { zh: '品字', tr: 'üçlü', en: 'triple', ex: '森 品 晶' },
+      ],
+      bullets: {
+        tr: ['你 = 亻 + 尔; 好 = 女 + 子.', '学 = ⺍ + 冖 + 子: üst, örtü ve alt parça.'],
+        en: ['你 = 亻 + 尔; 好 = 女 + 子.', '学 = ⺍ + 冖 + 子: top, cover and bottom.'],
+        zh: ['你 = 亻 + 尔；好 = 女 + 子。', '学 = ⺍ + 冖 + 子：上、盖、下三部分。'],
+      },
+    },
+    {
+      demo: '河',
+      kicker: L3('09 · 部首', '09 · Radicals', '09 · 部首'),
+      title: L3('部首：anlam anahtarı', 'Radicals: meaning keys', '部首：意义的钥匙'),
+      lead: L3('部首 çoğu zaman anlam hakkında ipucu verir; sözlükte karakteri bulmak için de kullanılır.', 'A radical often hints at meaning and is also used to look characters up in a dictionary.', '部首常常提示意思，也是字典查字的重要工具。'),
+      points: [
+        { zh: '氵', tr: 'su', en: 'water', ex: '河 海 洗' },
+        { zh: '亻', tr: 'insan', en: 'person', ex: '你 他 们' },
+        { zh: '口', tr: 'ağız', en: 'mouth', ex: '吃 喝 叫' },
+        { zh: '心', tr: 'kalp', en: 'heart', ex: '想 忙 忘' },
+        { zh: '艹', tr: 'bitki', en: 'plant', ex: '茶 花 菜' },
+        { zh: '木', tr: 'ağaç', en: 'wood', ex: '林 桌 椅' },
+        { zh: '讠', tr: 'söz', en: 'speech', ex: '说 话 请' },
+      ],
+      bullets: {
+        tr: ['氵 olan karakterler genelde su, sıvı veya yıkamayla ilgilidir.', '讠 olan karakterler genelde konuşma ve dille ilgilidir.'],
+        en: ['Characters with 氵 usually relate to water, liquid or washing.', 'Characters with 讠 usually relate to speech and language.'],
+        zh: ['带“氵”的字多和水、液体、洗涤有关。', '带“讠”的字多和说话、语言有关。'],
+      },
+    },
+    {
+      demo: '妈',
+      kicker: L3('10 · 形声', '10 · Phono-semantic', '10 · 形声'),
+      title: L3('形声字：anlam + ses', 'Phono-semantic: meaning + sound', '形声字：形旁 + 声旁'),
+      lead: L3('Çince karakterlerin büyük çoğunluğu 形声字. Bir bileşen anlamı, diğeri okunuşa yakın sesi verir.', 'Most Chinese characters are 形声字. One component gives meaning, the other hints at the sound.', '大多数汉字是形声字：一个部件表意，另一个部件提示读音。'),
+      points: [
+        { zh: '妈', p: 'mā', tr: 'anne = 女 + 马', en: 'mother = 女 + 马', ex: '女 anlam + 马 ses' },
+        { zh: '清', p: 'qīng', tr: 'temiz = 氵 + 青', en: 'clear = 氵 + 青', ex: 'su + qing sesi' },
+        { zh: '湖', p: 'hú', tr: 'göl = 氵 + 胡', en: 'lake = 氵 + 胡', ex: 'su + hu sesi' },
+        { zh: '们', p: 'men', tr: 'çoğul = 亻 + 门', en: 'plural = 亻 + 门', ex: 'insan + men sesi' },
+      ],
+      bullets: {
+        tr: ['Ses her zaman tam aynı değildir; tarihsel ses değişimini hesaba kat.', 'Anlam parçası karakterin hangi anlam alanına ait olduğunu gösterir.'],
+        en: ['The sound is not always identical; historical sound change matters.', 'The meaning part shows the semantic field of the character.'],
+        zh: ['声旁不一定和今音完全相同，要注意历史音变。', '形旁提示这个字属于哪个意思范围。'],
+      },
+    },
+    {
+      demo: '大',
+      kicker: L3('11 · Pratik', '11 · Practice', '11 · 练习'),
+      title: L3('一起写：temel karakterler', 'Let’s write: basic characters', '一起写：基础汉字'),
+      lead: L3('Bir karaktere dokun, büyük ekranda 笔顺 kendiliğinden yazılsın. Sunumda sırayla gösterebilirsin.', 'Tap a character and its stroke order writes itself on the big screen. Use it step by step in class.', '点一个字，大屏上会自动写出笔顺。上课时可以按顺序演示。'),
+      points: [
+        { zh: '一', p: 'yī', tr: 'bir', en: 'one' }, { zh: '二', p: 'èr', tr: 'iki', en: 'two' },
+        { zh: '三', p: 'sān', tr: 'üç', en: 'three' }, { zh: '人', p: 'rén', tr: 'insan', en: 'person' },
+        { zh: '大', p: 'dà', tr: 'büyük', en: 'big' }, { zh: '天', p: 'tiān', tr: 'gökyüzü', en: 'sky' },
+        { zh: '山', p: 'shān', tr: 'dağ', en: 'mountain' }, { zh: '水', p: 'shuǐ', tr: 'su', en: 'water' },
+        { zh: '火', p: 'huǒ', tr: 'ateş', en: 'fire' }, { zh: '日', p: 'rì', tr: 'güneş', en: 'sun' },
+        { zh: '月', p: 'yuè', tr: 'ay', en: 'moon' }, { zh: '学', p: 'xué', tr: 'öğrenmek', en: 'study' },
+      ],
+      bullets: {
+        tr: ['Öğrenciler havaya veya masaya parmakla yazsın.', 'Sonra deftere geçsinler; her karakteri üç kez yazsınlar.'],
+        en: ['Students write in the air or on the desk with a finger.', 'Then write in the notebook, three times per character.'],
+        zh: ['先让学生在空中或桌上用手指写。', '再写到本子上，每个字写三遍。'],
+      },
+    },
+    {
+      demo: '学',
+      kicker: L3('12 · Özet', '12 · Summary', '12 · 总结'),
+      title: L3('Nasıl çalışmalı?', 'How to study', '怎么学？'),
+      lead: L3('Karakter öğrenmek ezber değil, parçaları ve mantığı görmektir. Küçük ve düzenli tekrar en etkilisidir.', 'Learning characters is not rote memorisation: see the parts and the logic. Small, regular repetition works best.', '学汉字不是死记硬背，而是看部件和规律。少量、经常复习最有效。'),
+      bullets: {
+        tr: ['Her gün 5 karakter: oku, anlamını söyle, havaya yaz.', 'Önce iskeleti tanı: 部首 ve bileşenler.', '笔顺 kurallarını uygula; yavaş ve doğru yaz.', 'Karakteri kelime içinde öğren: 学 → 学生, 学习, 学校.', 'HSK 1–3 için ~600 karakter yeterli bir çekirdek.'],
+        en: ['Five characters a day: read, say the meaning, write in the air.', 'Learn the skeleton first: radicals and components.', 'Apply the stroke-order rules; write slowly and correctly.', 'Learn characters inside words: 学 → 学生, 学习, 学校.', 'About 600 characters form a solid core for HSK 1–3.'],
+        zh: ['每天五个字：读、说意思、空写。', '先认骨架：部首和部件。', '按笔顺规则写，先慢后快。', '把字放在词里学：学 → 学生、学习、学校。', 'HSK 1–3 掌握约 600 个汉字就够了。'],
+      },
+      points: [
+        { zh: '学', p: 'xué', tr: 'öğrenmek', en: 'study' },
+        { zh: '生', p: 'shēng', tr: 'öğrenci', en: 'student' },
+        { zh: '习', p: 'xí', tr: 'alıştırma', en: 'practice' },
+      ],
+    },
+  ];
+  const HZ_PICTO = {
+    '日': '<circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="4" fill="currentColor"/>',
+    '月': '<path d="M64 16 C42 24 34 44 40 62 C46 79 62 84 76 75 C58 73 48 61 48 47 C48 33 55 23 64 16 Z"/>',
+    '山': '<path d="M14 80 L38 32 L50 54 L64 24 L86 80 Z"/>',
+    '水': '<path d="M50 14 C43 32 43 52 50 86 M50 30 C36 40 29 54 25 70 M50 44 C64 52 71 66 75 78"/>',
+    '人': '<path d="M50 14 C46 38 40 58 22 84 M50 24 C56 44 65 63 80 84"/>',
+    '火': '<path d="M50 10 C42 30 33 42 33 56 C33 70 41 80 50 84 C59 80 67 70 67 56 C67 42 58 30 50 10 Z M50 40 C46 52 44 60 44 68"/>',
+    '木': '<path d="M50 12 V86 M50 34 L24 58 M50 34 L76 58 M50 56 L26 84 M50 56 L74 84"/>',
+    '鱼': '<path d="M16 50 C32 28 60 26 76 50 C60 74 32 72 16 50 Z M76 50 L90 36 L90 64 Z"/><circle cx="36" cy="45" r="3" fill="currentColor"/>',
+  };
+
+  const G_BY_ID = new Map(GRAMMAR.map((g) => [g.id, g]));
+  const lessonWords = (l) => (l && l.words ? l.words : []).map((s) => byWord.get(s)).filter(Boolean);
+  const lessonGrammar = (l) => (l && l.g ? l.g : []).map((id) => G_BY_ID.get(id)).filter(Boolean);
+  const isDone = (id) => (P.done || []).includes(id);
+
+  // Language-aware content helpers (lessons / bank / grammar course).
+  function glossOf(e) {
+    if (!e) return '';
+    if (P.lang === 'en') return e.m || e.tr || '';
+    if (P.lang === 'zh') return `HSK ${e.l} 级${e.c ? ` · 量词：${e.c}` : ''}`;
+    return e.tr || e.m || '';
+  }
+  function lessonSub(l) {
+    if (!l) return '';
+    if (P.lang === 'en') return l.en || l.tr || '';
+    if (P.lang === 'zh') return '';
+    return l.tr || '';
+  }
+  function lessonGoalText(l) {
+    if (!l) return '';
+    if (P.lang === 'en') return l.goalEn || l.goal || '';
+    if (P.lang === 'zh') return `本课目标：学习「${l.zh}」相关的词语和语法。`;
+    return l.goal || '';
+  }
+  function grammarText(g) {
+    if (!g) return '';
+    if (P.lang === 'en') return g.en || g.tr || '';
+    if (P.lang === 'zh') return '';
+    return g.tr || '';
+  }
+  function grammarPattern(g) {
+    if (!g) return '';
+    if (P.lang === 'en') return g.patternEn || g.pattern || '';
+    if (P.lang === 'zh') return '';
+    return g.pattern || '';
+  }
+  function grammarTitle(g) {
+    if (!g) return '';
+    if (P.lang === 'en') return g.zhEn || g.zh || '';
+    return g.zh || '';
+  }
+  function grammarPitfall(g) {
+    if (!g) return '';
+    if (P.lang === 'en') return (g.pitfallsEn && g.pitfallsEn[0]) || '';
+    if (P.lang !== 'tr' || !g.pitfalls || !g.pitfalls.length) return '';
+    return g.pitfalls[0];
+  }
+  function exampleText(x) {
+    if (!x) return '';
+    if (P.lang === 'en') return x.en || x.tr || '';
+    return P.lang === 'tr' ? (x.tr || '') : '';
+  }
+  function dialogText(x) {
+    if (P.lang === 'en') return (x && x.en) || '';
+    if (P.lang === 'zh') return '';
+    return (x && x.tr) || '';
+  }
+  function lessonMeta(l) {
+    const words = lessonWords(l).length;
+    const gs = lessonGrammar(l).length;
+    const sep = P.lang === 'zh' ? ' · ' : ' · ';
+    const tail = l.auto ? T('metaExtra') : T('metaDialog');
+    return `${words} ${T('metaWords')}${sep}${gs} ${T('metaGrammar')}${sep}${tail}`;
+  }
+
+  let zhVoice = null;
+  function speakZh(text) {
+    if (!text || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    try {
+      const synth = window.speechSynthesis;
+      synth.cancel();
+      if (!zhVoice) zhVoice = synth.getVoices().find((v) => /zh|Chinese|Mandarin/i.test(v.lang + ' ' + v.name)) || null;
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'zh-CN';
+      u.rate = 0.82;
+      if (zhVoice) u.voice = zhVoice;
+      synth.speak(u);
+    } catch (e) { /* speech unavailable */ }
+  }
+
+  const GRAMMAR_KEYS = ['把', '被', '了', '过', '着', '的', '得', '地', '比', '是', '有', '在', '吗', '呢', '吧', '都', '也', '和', '因为', '所以', '虽然', '但是', '如果', '就', '才', '再', '又', '越来越', '越', '连', '除了', '只有', '只要', '不但', '而且', '正在', '已经', '刚', '会', '能', '可以', '要', '别', '从', '到', '离', '跟', '给', '对', '每', '一边', '先', '然后', '为', '为了', '关于', '对于', '根据', '其实', '最好', '次', '遍', '趟', '起来', '下去', '出来', '过来', '完', '见', '懂'];
+
+  function grammarMatches(text) {
+    const out = [];
+    for (const g of GRAMMAR) {
+      const runs = g.zh.match(/[\u4e00-\u9fff]+/g) || [];
+      let score = 0;
+      for (const r of runs) {
+        if (text.includes(r)) score = Math.max(score, r.length * 2);
+        else if (r.length >= 2 && text.includes(r[0])) score = Math.max(score, 1);
+      }
+      if (score) out.push({ g, score });
+    }
+    out.sort((a, b) => b.score - a.score || a.g.l - b.g.l);
+    return out.map((x) => x.g);
+  }
+
+  function hanWords(text) {
+    const found = [];
+    const runs = String(text).match(/[\u4e00-\u9fff]+/g) || [];
+    for (const run of runs) {
+      let i = 0;
+      while (i < run.length) {
+        let matched = null;
+        for (let len = Math.min(6, run.length - i); len >= 1; len--) {
+          const sub = run.slice(i, i + len);
+          if (byWord.has(sub)) { matched = sub; break; }
+        }
+        if (matched) { found.push(byWord.get(matched)); i += matched.length; }
+        else i += 1;
+      }
+    }
+    return uniqBy(found, (e) => e.s);
+  }
+
+  function pinyinWords(text) {
+    const out = [];
+    for (const t of String(text).split(/[\s,.;:!?，。；：！？、]+/)) {
+      const k = normPy(t);
+      if (k && byPy.has(k)) out.push(...byPy.get(k));
+    }
+    const joined = normPy(text);
+    if (joined && byPy.has(joined)) out.push(...byPy.get(joined));
+    return uniqBy(out, (e) => e.s);
+  }
+
+  const STOP = new Set(['ne', 'nedir', 'demek', 'anlam', 'anlami', 'anlamı', 'nasil', 'nasıl', 'denir', 'cince', 'çince', 'mi', 'mı', 'mu', 'mü', 'bir', 'bu', 'su', 'şu', 'o', 've', 'ile', 'icin', 'için', 'var', 'yok', 'what', 'meaning', 'mean', 'means', 'does', 'do', 'in', 'chinese', 'how', 'say', 'the', 'a', 'an', 'is', 'are', 'of', 'to', 'for', 'and', 'word', 'this', 'that']);
+  function glossWords(text) {
+    const out = [];
+    const phrase = String(text).toLowerCase().trim();
+    if (byGloss.has(phrase)) out.push(...byGloss.get(phrase));
+    for (const t of tokens(text)) if (!STOP.has(t) && byGloss.has(t)) out.push(...byGloss.get(t));
+    return uniqBy(out, (e) => e.s);
+  }
+
+  // ---------- offline brain ----------
+  const MEASURES = ['个', '本', '只', '条', '张', '杯', '件', '双', '间', '位', '名', '口', '块', '辆', '台', '部', '家', '种', '次', '遍', '趟', '层', '段', '封', '句', '声', '页', '斤', '公斤', '米', '岁', '点', '分', '元', '毛', '角', '瓶', '盘', '碗', '把', '支', '根', '棵', '座', '场', '篇', '首', '幅', '朵', '群'];
+
+  function wordCard(e, lang) {
+    if (lang === 'en') {
+      return `「${e.s}」 ${e.p} — ${e.m || '—'}  (HSK ${e.l})${e.c ? ` · classifier: ${e.c}` : ''}${e.pos ? ` · ${e.pos}` : ''}`;
+    }
+    if (lang === 'zh') {
+      return `「${e.s}」 ${e.p}，HSK ${e.l} 级词语。${e.c ? ` 量词：${e.c}。` : ''}`;
+    }
+    return `「${e.s}」 ${e.p} — ${e.tr || e.m || '—'}  (HSK ${e.l})${e.c ? ` · ölçü: ${e.c}` : ''}${e.pos ? ` · tür: ${e.pos}` : ''}`;
+  }
+
+  function wordCards(list, lang) {
+    const cards = list.map((e) => wordCard(e, lang));
+    if (cards.length > 1) {
+      const head = lang === 'en' ? 'I found several matches:' : lang === 'zh' ? '找到几个：' : 'Birkaç eşleşme buldum:';
+      return head + '\n\n' + cards.join('\n\n');
+    }
+    return cards[0] || '';
+  }
+
+  function grammarCard(g, lang) {
+    const ex = (g.examples || []).slice(0, 2);
+    if (lang === 'en') {
+      return `【${grammarTitle(g)}】 HSK ${g.l}\nPattern: ${g.patternEn || g.pattern}\n${g.en || g.tr}\n` +
+        ex.map((x) => `• ${x.zh}  ${x.py}`).join('\n') +
+        ((g.pitfallsEn && g.pitfallsEn.length) ? `\nNote: ${g.pitfallsEn[0]}` : '');
+    }
+    if (lang === 'zh') {
+      return `【${g.zh}】 HSK ${g.l}\n` +
+        ex.map((x) => `• ${x.zh}  ${x.py}`).join('\n');
+    }
+    return `【${g.zh}】 HSK ${g.l}\nKalıp: ${g.pattern}\n${g.tr}\n` +
+      ex.map((x) => `• ${x.zh}  ${x.py}\n  — ${x.tr}`).join('\n') +
+      ((g.pitfalls && g.pitfalls.length) ? `\nDikkat: ${g.pitfalls[0]}` : '');
+  }
+
+  function correctSentence(input) {
+    let out = String(input).trim();
+    const notes = [];
+    if (/比[^，。！？]*?(很|太|最)/.test(out)) {
+      out = out.replace(/(比[^，。！？]*?)(很|太|最)/g, '$1');
+      notes.push('「比」 karşılaştırma cümlesinde 很/太/最 kullanılmaz.');
+    }
+    if (/没[^，。！？]*了/.test(out)) {
+      out = out.replace(/(没[^，。！？]*)了/g, '$1');
+      notes.push('Olumsuz geçmişte 没 ile 了 birlikte kullanılmaz.');
+    }
+    if (out.includes('不有')) { out = out.replace(/不有/g, '没有'); notes.push('「有」 olumsuzu 没有 olur, 不有 değil.'); }
+    if (/是(很|太|非常|特别)/.test(out)) {
+      out = out.replace(/是(很|太|非常|特别)/g, '$1');
+      notes.push('Sıfat yükleminde 是 kullanılmaz.');
+    }
+    if (/[跑走说做写吃喝看听]的(很|不|快|慢|好|早|晚)/.test(out)) {
+      out = out.replace(/([跑走说做写吃喝看听])的/g, '$1得');
+      notes.push('Fiilden sonra derece tamamlayıcısı 得 gelir.');
+    }
+    if (/(慢慢|高兴|认真|努力|安静|清楚|热情)的([走跑说做写看听])/.test(out)) {
+      out = out.replace(/(慢慢|高兴|认真|努力|安静|清楚|热情)的/g, '$1地');
+      notes.push('Fiilden önce zarf eki 地 kullanılır.');
+    }
+    if (/太[^，。！？]{1,6}$/.test(out) && !out.endsWith('了')) {
+      out += '了';
+      notes.push('「太 + sıfat + 了」 kalıbında 了 gerekir.');
+    }
+    if (out.includes('虽然') && !out.includes('但是') && !out.includes('但')) {
+      notes.push('虽然 genelde 但是 ile birlikte kullanılır.');
+    }
+    if (out.includes('如果') && !out.includes('就')) {
+      notes.push('如果 cümlesinde sonuç genelde 就 ile bağlanır.');
+    }
+    const m = out.match(/([一二两三四五六七八九十百千万几]+)([个本只条张杯件双间位名口块辆台部家种次遍趟层段封句声页斤公斤米岁点分元毛角瓶盘碗把支根棵座场篇首幅朵群])([\u4e00-\u9fff]{1,3})/);
+    if (m) {
+      const num = m[1], clf = m[2], noun = m[3];
+      const e = byWord.get(noun);
+      if (e && e.c) {
+        const cs = String(e.c).split(',').filter(Boolean);
+        if (cs.length && !cs.includes(clf)) {
+          out = out.replace(num + clf + noun, num + cs[0] + noun);
+          notes.push(`「${noun}」 için ölçü sözcüğü ${cs[0]} olmalı.`);
+        }
+      }
+    }
+    if (/买[^，。！？]*东西很多/.test(out)) {
+      out = out.replace(/买[^，。！？]*东西很多/g, '买了很多东西');
+      notes.push('「很多」 nesnenin önüne gelir: 买了很多东西.');
+    }
+    if (out.includes('很很')) { out = out.replace(/很很/g, '很'); notes.push('İki 很 üst üste kullanılmaz.'); }
+    if (out.includes('把') && /把[^，。！？]*[放拿写吃喝看做买开送给][。！？]?$/.test(out)) {
+      notes.push('把 cümlesinde fiilden sonra 了/在/到/完/好 gibi bir tamamlayıcı gerekir.');
+    }
+    return { out, notes: uniq(notes) };
+  }
+
+  function answer(text, ctx) {
+    const lang = (ctx && ctx.lang) || 'tr';
+    const level = (ctx && ctx.level) || 1;
+    const raw = String(text || '').trim();
+    if (!raw) return lang === 'en' ? 'Type a word or a sentence.' : lang === 'zh' ? '请输入一个词或句子。' : 'Bir kelime veya cümle yaz.';
+
+    const low = raw.toLowerCase();
+    const gm = grammarMatches(raw);
+
+    if (raw.length <= 14 && /^(merhaba|selam|hey|hello|hi|你好|您好|早上好|晚上好|晚安|teşekkür|tesekkur|sağ ol|sagol|thank|谢谢)(?![a-zçğıöşü])/i.test(low)) {
+      return lang === 'en'
+        ? 'Hello! I am Teacher Yu. Ask me about an HSK 1–3 word or grammar point, or say “quiz me”.'
+        : lang === 'zh'
+          ? '你好！我是鱼老师。你可以问我 HSK 1–3 的词语或语法，也可以说“出题”。'
+          : 'Merhaba! Ben 鱼老师. HSK 1–3 kelime veya gramer sorabilirsin; “bana soru sor” da diyebilirsin.';
+    }
+    if (/soru|test|sınav|sinav|quiz|alıştırma|alistirma|çalış|calis|出题|练习/.test(low)) {
+      return lang === 'en' ? 'Sure! Tap “Vocabulary” or “Grammar” above to start a 5-question round.'
+        : lang === 'zh' ? '好，点上面的“词语练习”或“语法练习”开始 5 道题。'
+          : 'Tabii! Yukarıdaki “词语练习” veya “语法练习” ile 5 soruluk bir tur başlat.';
+    }
+    if (/düzelt|duzelt|doğru mu|dogru mu|yanlış|yanlis|correct|fix|检查|纠正|对吗|改/.test(low)) {
+      const r = correctSentence(raw);
+      if (lang === 'en') {
+        return r.notes.length
+          ? `Correction: ${r.out}\nWhy: ${r.notes.join(' ')}\n(Offline check — limited to common patterns.)`
+          : `Your sentence looks fine to me. (Offline check — limited to common patterns.)`;
+      }
+      if (lang === 'zh') {
+        return r.notes.length ? `修改：${r.out}\n原因：${r.notes.join(' ')}（离线检查，范围有限。）` : '这句话看起来没问题。（离线检查，范围有限。）';
+      }
+      return r.notes.length
+        ? `Düzeltme: ${r.out}\nNeden: ${r.notes.join(' ')}\n(Çevrimdışı kontrol — yaygın kalıplarla sınırlı.)`
+        : 'Cümlen bana doğru göründü. (Çevrimdışı kontrol — yaygın kalıplarla sınırlı.)';
+    }
+    if (/pinyin|okunu|nasıl okunur|nasil okunur|telaffuz|怎么读|拼音/.test(low)) {
+      const list = hanWords(raw).concat(pinyinWords(raw), glossWords(raw));
+      const u = uniqBy(list, (e) => e.s);
+      if (u.length) return wordCards(u.slice(0, 3), lang);
+      return lang === 'en' ? 'I could not find that word in the HSK 1–3 bank.' : lang === 'zh' ? '在 HSK 1–3 词库里没找到。' : 'Bu kelimeyi HSK 1–3 bankasında bulamadım.';
+    }
+    if (/ne demek|anlam|meaning|什么意思|是什么意思|nedir|ne anlama/.test(low)) {
+      const hw0 = hanWords(raw);
+      const list = hw0.length ? hw0 : glossWords(raw).concat(pinyinWords(raw));
+      const u = uniqBy(list, (e) => e.s);
+      if (u.length) {
+        let out = wordCards(u.slice(0, 3), lang);
+        if (gm.length && !hw0.length && lang !== 'zh') out += '\n\n' + grammarCard(gm[0], lang);
+        return out;
+      }
+      return lang === 'en' ? 'I could not find that in the HSK 1–3 bank. Try the Chinese word or a simpler Turkish word.' : lang === 'zh' ? '在 HSK 1–3 词库里没找到。试试中文词或更简单的说法。' : 'Bunu HSK 1–3 bankasında bulamadım. Çince kelimeyi veya daha basit bir Türkçe kelimeyi dene.';
+    }
+    if (/çince|cinge|nasıl denir|nasil denir|ne denir|how do you say|怎么说|翻译|translate/.test(low)) {
+      const list = glossWords(raw).concat(hanWords(raw), pinyinWords(raw));
+      const u = uniqBy(list, (e) => e.s);
+      if (u.length) return wordCards(u.slice(0, 3), lang);
+      return lang === 'en' ? 'I could not find a Chinese equivalent in the HSK 1–3 bank.' : lang === 'zh' ? '在 HSK 1–3 词库里没找到对应的词。' : 'HSK 1–3 bankasında karşılığını bulamadım.';
+    }
+    if (/ölçü|olcu|classifier|量词|tane|sayı sözcüğü/.test(low)) {
+      const list = hanWords(raw).concat(glossWords(raw));
+      const u = uniqBy(list, (e) => e.s).filter((e) => e.c);
+      if (u.length) {
+        return u.slice(0, 3).map((e) => `${lang === 'en' ? 'Classifier for' : lang === 'zh' ? '量词：' : 'Ölçü sözcüğü:'} 「${e.s}」 → ${e.c}`).join('\n');
+      }
+      return lang === 'en' ? `Common classifiers: ${MEASURES.slice(0, 12).join(' ')}` : lang === 'zh' ? `常用量词：${MEASURES.slice(0, 12).join(' ')}` : `Yaygın ölçü sözcükleri: ${MEASURES.slice(0, 12).join(' ')}`;
+    }
+    if (/cümle|cumle|örnek|ornek|example|造句|句子/.test(low)) {
+      if (gm.length) return grammarCard(gm[0], lang);
+      const list = hanWords(raw).concat(glossWords(raw));
+      const target = list[0];
+      if (target) {
+        const hits = [];
+        for (const g of GRAMMAR) for (const ex of (g.examples || [])) if (ex.zh.includes(target.s)) hits.push(ex);
+        if (hits.length) return hits.slice(0, 2).map((x) => `${x.zh}\n${x.py}\n— ${x.tr}`).join('\n\n');
+        return wordCard(target, lang) + (lang === 'en' ? '\n(No ready example for this word in the offline bank.)' : lang === 'zh' ? '\n（离线词库暂无这个词的例句。）' : '\n(Bu kelime için çevrimdışı bankada hazır örnek yok.)');
+      }
+      return lang === 'en' ? 'Tell me a word or grammar point, e.g. “把 example”.' : lang === 'zh' ? '告诉我一个词或语法点，比如“把 例句”。' : 'Bir kelime veya gramer noktası söyle, örn. “把 örnek”.';
+    }
+    const hanCount = (raw.match(/[\u4e00-\u9fff]/g) || []).length;
+    const sentenceLike = hanCount >= 4 && (/[。！？，、；]/.test(raw) || hanCount >= 6);
+    if (sentenceLike) {
+      const r = correctSentence(raw);
+      if (r.notes.length) {
+        if (lang === 'en') return `Correction: ${r.out}\nWhy: ${r.notes.join(' ')}\n(Offline check — limited to common patterns.)`;
+        if (lang === 'zh') return `修改：${r.out}\n原因：${r.notes.join(' ')}（离线检查，范围有限。）`;
+        return `Düzeltme: ${r.out}\nNeden: ${r.notes.join(' ')}\n(Çevrimdışı kontrol — yaygın kalıplarla sınırlı.)`;
+      }
+      const tip = gm.length ? '\n\n' + grammarCard(gm[0], lang) : '';
+      if (lang === 'en') return `Your sentence looks fine to me. (Offline check — limited to common patterns.)${tip}`;
+      if (lang === 'zh') return `这句话看起来没问题。（离线检查，范围有限。）${tip}`;
+      return `Cümlen bana doğru göründü. (Çevrimdışı kontrol — yaygın kalıplarla sınırlı.)${tip}`;
+    }
+
+    if (gm.length && (/nasıl kullan|nasil kullan|kullanım|kullanim|grammar|dilbilgisi|句型|用法|kalıp|kalip/.test(low) || /[\u4e00-\u9fff]/.test(raw))) {
+      return grammarCard(gm[0], lang);
+    }
+
+    const hw = hanWords(raw);
+    if (hw.length) return wordCards(hw.slice(0, 3), lang);
+    const pw = pinyinWords(raw);
+    if (pw.length) return wordCards(pw.slice(0, 3), lang);
+    const gw = glossWords(raw);
+    if (gw.length) return wordCards(gw.slice(0, 3), lang);
+    if (gm.length) return grammarCard(gm[0], lang);
+
+    const sample = shuf(byLevel[level] || []).slice(0, 3).map((e) => wordCard(e, lang)).join('\n\n');
+    if (lang === 'en') return `I could not find that in the offline bank. Try: “苹果 meaning”, “把 usage”, “apple in Chinese”, or “quiz me”.\n\n${sample}`;
+    if (lang === 'zh') return `离线词库里没找到。试试：“苹果 什么意思”“把 怎么用”“苹果 中文怎么说”“出题”。\n\n${sample}`;
+    return `Bunu çevrimdışı bankada bulamadım. Şunları dene: “苹果 ne demek”, “把 nasıl kullanılır”, “elma Çince nasıl denir”, “bana soru sor”.\n\n${sample}`;
+  }
+
+  function optsFor(correct, pool, n = 3) {
+    const out = [correct];
+    for (const x of shuf(pool)) {
+      if (out.length >= n + 1) break;
+      if (x && !out.includes(x)) out.push(x);
+    }
+    return shuf(out);
+  }
+
+  function makeVocabItem(e, type, level) {
+    const others = (byLevel[level] || []).filter((x) => x.s !== e.s);
+    const gloss = glossOf(e);
+    if (type === 'meaning') {
+      // Chinese mode has no Chinese gloss bank; use pinyin / character / classifier instead.
+      if (P.lang === 'zh') return null;
+      const correct = gloss;
+      if (!correct) return null;
+      const pool = uniq(others.map((x) => glossOf(x)).filter(Boolean));
+      const opts = optsFor(correct, pool);
+      if (opts.length < 4) return null;
+      return {
+        stem: `「${e.s}」 = ____`, py: e.p, correct, point: e.s,
+        why: `${e.s} ${e.p} — ${correct}`,
+        whyFor: { tr: `${e.s} ${e.p} — ${e.tr || e.m}`, en: `${e.s} ${e.p} — ${e.m || e.tr}`, zh: `「${e.s}」读作 ${e.p}。` },
+        opts,
+      };
+    }
+    if (type === 'pinyin') {
+      if (!e.p) return null;
+      const pool = uniq(others.map((x) => x.p).filter(Boolean));
+      const opts = optsFor(e.p, pool);
+      if (opts.length < 4) return null;
+      return {
+        stem: `「${e.s}」的拼音是 ____。`, py: '', correct: e.p, point: e.s,
+        why: `${e.s} ${e.p} — ${gloss}`,
+        whyFor: { tr: `${e.s} ${e.p} — ${e.tr || e.m}`, en: `${e.s} ${e.p} — ${e.m || e.tr}`, zh: `「${e.s}」的拼音是 ${e.p}。` },
+        opts,
+      };
+    }
+    if (type === 'char') {
+      if (P.lang === 'zh') {
+        const opts = optsFor(e.s, others.map((x) => x.s));
+        if (opts.length < 4) return null;
+        return {
+          stem: `「${e.p}」 = ____`, py: '', correct: e.s, point: e.s,
+          why: `「${e.p}」是「${e.s}」。`,
+          whyFor: { tr: `${e.s} ${e.p}`, en: `${e.s} ${e.p}`, zh: `「${e.p}」是「${e.s}」。` },
+          opts,
+        };
+      }
+      const clue = gloss;
+      if (!clue) return null;
+      const pool = uniq(others.map((x) => x.s).filter(Boolean));
+      const opts = optsFor(e.s, pool);
+      if (opts.length < 4) return null;
+      return {
+        stem: `${clue} = ____`, py: e.p, correct: e.s, point: e.s,
+        why: `${e.s} ${e.p} — ${clue}`,
+        whyFor: { tr: `${e.s} ${e.p} — ${e.tr || e.m}`, en: `${e.s} ${e.p} — ${e.m || e.tr}`, zh: `「${e.s}」读作 ${e.p}。` },
+        opts,
+      };
+    }
+    if (type === 'clf') {
+      const cs = String(e.c || '').split(',').filter(Boolean);
+      if (!cs.length) return null;
+      const opts = optsFor(cs[0], MEASURES.filter((m) => m !== cs[0]));
+      if (opts.length < 4) return null;
+      const whyTr = `「${e.s}」 için ölçü sözcüğü ${cs[0]}.`;
+      const whyEn = `The classifier for 「${e.s}」 is ${cs[0]}.`;
+      const whyZh = `「${e.s}」的量词是「${cs[0]}」。`;
+      return {
+        stem: `一 ____ ${e.s}`, py: '', correct: cs[0], point: e.s,
+        why: P.lang === 'en' ? whyEn : P.lang === 'zh' ? whyZh : whyTr,
+        whyFor: { tr: whyTr, en: whyEn, zh: whyZh },
+        opts,
+      };
+    }
+    return null;
+  }
+
+  function quiz(kind, level, n = 5) {
+    const items = [];
+    if (kind === 'grammar') {
+      const flat = [];
+      for (const g of GRAMMAR) if (g.l === level && Array.isArray(g.quiz)) for (const q of g.quiz) flat.push({ g, q });
+      for (const { g, q } of shuf(flat).slice(0, n)) {
+        const opts = optsFor(q.correct, q.wrong || []);
+        if (opts.length >= 4) items.push({
+          stem: q.stem, py: '', correct: q.correct, point: grammarTitle(g),
+          why: q.why, whyFor: { tr: q.why, en: q.whyEn || g.en || q.why, zh: `考查语法点：${g.zh}` }, opts,
+        });
+      }
+    } else {
+      const pool = (byLevel[level] || []).filter((e) => e.tr || e.m);
+      const weak = new Set(P.wrong.filter((w) => w.lv === level).map((w) => w.point));
+      const ordered = shuf(pool).sort((a, b) => (weak.has(b.s) ? 1 : 0) - (weak.has(a.s) ? 1 : 0));
+      const types = P.lang === 'zh' ? ['pinyin', 'char', 'clf'] : ['meaning', 'pinyin', 'char', 'clf'];
+      let guard = 0;
+      for (const e of ordered) {
+        if (items.length >= n || guard++ > 400) break;
+        const item = makeVocabItem(e, randItem(types), level);
+        if (item) items.push(item);
+      }
+    }
+    return items.slice(0, n);
+  }
+
+  // ---------- AI providers ----------
+  let sampleFn;
+  async function getSample() {
+    if (sampleFn !== undefined) return sampleFn;
+    try { sampleFn = (hasClaude() && (await window.claude.use('sample'))) || null; } catch (e) { sampleFn = null; }
+    return sampleFn;
+  }
+
+  function geminiUrl(model, stream) {
+    const clean = String(model || GEMINI_DEFAULT).trim().replace(/^models\//i, '');
+    const m = encodeURIComponent(clean || GEMINI_DEFAULT);
+    return `https://generativelanguage.googleapis.com/v1beta/models/${m}:${stream ? 'streamGenerateContent?alt=sse&' : 'generateContent?'}key=${encodeURIComponent(P.geminiKey)}`;
+  }
+
+  async function httpError(res) {
+    let msg = 'HTTP ' + res.status;
+    try {
+      const j = await res.json();
+      if (j && j.error && j.error.message) msg = j.error.message;
+    } catch (e) { /* not json */ }
+    const err = new Error(msg);
+    err.status = res.status;
+    return err;
+  }
+
+  async function geminiCall(model, body, signal) {
+    const res = await fetch(geminiUrl(model, false), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal,
+    });
+    if (!res.ok) throw await httpError(res);
+    const data = await res.json();
+    const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+    const text = parts.map((p) => p.text || '').join('').trim();
+    if (!text) throw new Error('Model boş yanıt döndürdü.');
+    return text;
+  }
+
+  async function geminiModels() {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000&key=${encodeURIComponent(P.geminiKey)}`;
+    const res = await fetch(url);
+    if (!res.ok) throw await httpError(res);
+    const data = await res.json();
+    return (data.models || [])
+      .filter((m) => (m.supportedGenerationMethods || []).includes('generateContent'))
+      .map((m) => String(m.name || '').replace(/^models\//, ''))
+      .filter(Boolean);
+  }
+
+  const RETIRED = /^gemini-(1\.5|2\.0|2\.5)-/i;
+  const MODEL_FALLBACKS = [GEMINI_DEFAULT, 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-latest'];
+  const isModelError = (e) => e && (e.status === 404 || /not found|no longer available|not supported for generateContent|is not found for API version/i.test(e.message || ''));
+
+  // Try the configured model, then known-good ids, then whatever the key actually lists.
+  async function geminiRun(buildBody, signal, jsonMode) {
+    const tried = [];
+    const attempt = async (model) => {
+      tried.push(model);
+      try {
+        return { model, text: await geminiCall(model, buildBody(model, jsonMode), signal) };
+      } catch (e) {
+        if (jsonMode && e.status === 400 && /responseMimeType|response_mime_type|unknown name|invalid json/i.test(e.message || '')) {
+          return { model, text: await geminiCall(model, buildBody(model, false), signal) };
+        }
+        throw e;
+      }
+    };
+    let lastErr = null;
+    for (const m of uniq([P.geminiModel, ...MODEL_FALLBACKS].filter((m) => m && !RETIRED.test(m)))) {
+      try {
+        const out = await attempt(m);
+        if (m !== P.geminiModel) { P.geminiModel = m; save(); }
+        return out;
+      } catch (e) {
+        lastErr = e;
+        if (!isModelError(e) || (signal && signal.aborted)) throw e;
+      }
+    }
+    let list = [];
+    try { list = await geminiModels(); } catch (e) { lastErr = lastErr || e; }
+    const usable = list.filter((m) => !RETIRED.test(m) && /flash/i.test(m) && !/image|tts|audio|live|embedding|robotics|computer|deep-research|veo|lyria|aqa|transcribe/i.test(m));
+    for (const m of usable) {
+      if (tried.includes(m)) continue;
+      try {
+        const out = await attempt(m);
+        P.geminiModel = m; save();
+        return out;
+      } catch (e) {
+        lastErr = e;
+        if (!isModelError(e)) throw e;
+      }
+    }
+    if (lastErr && !lastErr.tried) lastErr.tried = tried;
+    throw lastErr || new Error('Uygun Gemini modeli bulunamadı.');
+  }
+
+  async function geminiChat(messages, signal) {
+    const build = (model, jsonMode) => ({
+      systemInstruction: { parts: [{ text: persona() }] },
+      contents: messages.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })),
+      generationConfig: { maxOutputTokens: 2048 },
+    });
+    const out = await geminiRun(build, signal, false);
+    return out.text;
+  }
+
+  function parseJsonLoose(text) {
+    const raw = String(text || '').trim();
+    const candidates = [];
+    // Prefer a fenced JSON block when the model wraps its answer in Markdown.
+    const fence = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fence) candidates.push(fence[1].trim());
+    candidates.push(raw);
+    for (const c of candidates) {
+      try { return JSON.parse(c); } catch (e) { /* scan below */ }
+      // Find the first complete JSON object/array, ignoring braces inside strings.
+      for (let start = 0; start < c.length; start++) {
+        const first = c[start];
+        if (first !== '{' && first !== '[') continue;
+        let depth = 0, inStr = false, escape = false;
+        for (let i = start; i < c.length; i++) {
+          const ch = c[i];
+          if (inStr) {
+            if (escape) escape = false;
+            else if (ch === '\\') escape = true;
+            else if (ch === '"') inStr = false;
+            continue;
+          }
+          if (ch === '"') { inStr = true; continue; }
+          if (ch === '{' || ch === '[') depth++;
+          else if (ch === '}' || ch === ']') {
+            depth--;
+            if (depth === 0) {
+              try { return JSON.parse(c.slice(start, i + 1)); } catch (e) { /* try next start */ }
+              break;
+            }
+          }
+        }
+      }
+    }
+    throw new Error('Model geçerli JSON döndürmedi.');
+  }
+
+  async function geminiJson(prompt, signal) {
+    const build = (model, jsonMode) => ({
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: jsonMode ? { maxOutputTokens: 3000, responseMimeType: 'application/json' } : { maxOutputTokens: 3000 },
+    });
+    const out = await geminiRun(build, signal, true);
+    return parseJsonLoose(out.text);
+  }
+
+  function providerReady() {
+    if (P.provider === 'gemini') return !!P.geminiKey;
+    if (P.provider === 'openai') return !!(P.apiBase && P.apiModel) && (!!P.apiKey || /localhost|127\.0\.0\.1/i.test(P.apiBase));
+    if (P.provider === 'anthropic') return !!(P.apiKey && P.apiBase && P.apiModel);
+    if (P.provider === 'claude') return hasClaude();
+    return false;
+  }
+
+  function apiBaseUrl() {
+    let b = String(P.apiBase || '').trim().replace(/\/+$/, '');
+    // People often paste the full endpoint from the provider docs. Keep the
+    // version root so apiUrl() does not append /chat/completions twice.
+    b = b.replace(/\/chat\/completions$/i, '').replace(/\/messages$/i, '');
+    return b.replace(/\/+$/, '');
+  }
+  function apiUrl(path) {
+    return apiBaseUrl() + (path.startsWith('/') ? path : '/' + path);
+  }
+  function apiHeaders() {
+    const h = { 'Content-Type': 'application/json', Accept: 'application/json' };
+    if (P.apiStyle === 'anthropic') {
+      h['x-api-key'] = P.apiKey;
+      h['anthropic-version'] = '2023-06-01';
+      h['anthropic-dangerous-direct-browser-access'] = 'true';
+    } else if (P.apiKey) {
+      h.Authorization = 'Bearer ' + P.apiKey;
+    }
+    return h;
+  }
+  const isDashScope = () => /dashscope|aliyuncs/i.test(P.apiBase || '');
+  const isQwenThinking = () => /qwen3|thinking/i.test(P.apiModel || '');
+  function messageText(msg) {
+    if (!msg) return '';
+    const c = msg.content;
+    if (typeof c === 'string') return c;
+    if (Array.isArray(c)) return c.map((p) => (typeof p === 'string' ? p : (p && (p.text || p.content)) || '')).join('');
+    if (c && typeof c === 'object') return c.text || c.content || '';
+    return '';
+  }
+
+  async function openaiChat(messages, signal, jsonMode) {
+    const msgs = [{ role: 'system', content: persona() }, ...messages.map((m) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content }))];
+    const bodyFor = (withFormat, tokens, disableThinking) => {
+      const body = {
+        model: P.apiModel,
+        messages: msgs,
+        max_tokens: tokens,
+        temperature: 0.7,
+        stream: false,
+      };
+      if (jsonMode && withFormat) body.response_format = { type: 'json_object' };
+      // Qwen3 thinking models spend the token budget on reasoning and can
+      // return an empty content field. Quiz JSON must be non-thinking.
+      if (isDashScope() && disableThinking) body.enable_thinking = false;
+      return body;
+    };
+    const call = async (body) => {
+      const res = await fetch(apiUrl('/chat/completions'), { method: 'POST', headers: apiHeaders(), body: JSON.stringify(body), signal });
+      if (!res.ok) throw await httpError(res);
+      return res.json();
+    };
+    const read = (data) => {
+      const choice = data && data.choices && data.choices[0];
+      return { text: messageText(choice && choice.message), finish: choice && choice.finish_reason };
+    };
+    let body = bodyFor(jsonMode, jsonMode ? 4096 : 2048, jsonMode && isQwenThinking());
+    let data;
+    try {
+      data = await call(body);
+    } catch (e) {
+      // Alibaba/DashScope and some OpenAI-compatible servers reject
+      // response_format or enable_thinking for certain models. Retry once
+      // without those extras before giving up.
+      if (jsonMode && e && e.status >= 400 && e.status < 500) {
+        body = bodyFor(false, 4096, false);
+        data = await call(body);
+      } else {
+        throw e;
+      }
+    }
+    let out = read(data);
+    if (!out.text || out.finish === 'length') {
+      // One more attempt with a larger budget, no response_format and no
+      // hidden reasoning. Keep the first answer if the retry fails.
+      try {
+        const retry = await call(bodyFor(false, jsonMode ? 8192 : 4096, isDashScope()));
+        const out2 = read(retry);
+        if (out2.text && (!out.text || out2.text.length >= out.text.length)) out = out2;
+      } catch (e) { /* keep the first answer */ }
+    }
+    if (!out.text) throw new Error('Model boş yanıt döndürdü.');
+    return String(out.text).trim();
+  }
+
+  async function anthropicChat(messages, signal) {
+    const body = {
+      model: P.apiModel,
+      max_tokens: 2048,
+      system: persona(),
+      messages: messages.map((m) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content })),
+    };
+    const res = await fetch(apiUrl('/messages'), { method: 'POST', headers: apiHeaders(), body: JSON.stringify(body), signal });
+    if (!res.ok) throw await httpError(res);
+    const data = await res.json();
+    const text = (data.content || []).map((x) => x.text || '').join('').trim();
+    if (!text) throw new Error('Model boş yanıt döndürdü.');
+    return text;
+  }
+
+  async function apiChat(messages, signal, jsonMode) {
+    if (!P.apiBase || !P.apiModel) throw new Error('API Base URL ve model adı gerekli.');
+    if (P.apiStyle === 'anthropic') return anthropicChat(messages, signal);
+    return openaiChat(messages, signal, jsonMode);
+  }
+
+  async function apiModels() {
+    const res = await fetch(apiUrl('/models'), { headers: apiHeaders() });
+    if (!res.ok) throw await httpError(res);
+    const data = await res.json();
+    const arr = Array.isArray(data) ? data : (data.data || data.models || []);
+    return arr.map((m) => (typeof m === 'string' ? m : (m.id || m.name || '')))
+      .map((s) => String(s).replace(/^models\//, '')).filter(Boolean);
+  }
+
+  async function jsonAI(prompt, signal) {
+    if (P.provider === 'gemini') return geminiJson(prompt, signal);
+    if ((P.provider === 'openai' || P.provider === 'anthropic') && providerReady()) {
+      const text = await apiChat([{ role: 'user', content: prompt }], signal, true);
+      try {
+        return parseJsonLoose(text);
+      } catch (e) {
+        // Some models add prose or a second JSON object. Ask once more with a
+        // stricter reminder before falling back to the offline bank.
+        const retry = `${prompt}\n\n重要：只输出一个合法的 JSON 对象。不要 Markdown，不要解释，不要重复。`;
+        const again = await apiChat([{ role: 'user', content: retry }], signal, true);
+        return parseJsonLoose(again);
+      }
+    }
+    return null;
+  }
+
+  async function chatAI(messages, { signal, onText }) {
+    if (P.provider === 'gemini' && P.geminiKey) {
+      const text = await geminiChat(messages, signal);
+      if (onText) onText({ text });
+      return { text };
+    }
+    if ((P.provider === 'openai' || P.provider === 'anthropic') && providerReady()) {
+      const text = await apiChat(messages, signal, false);
+      if (onText) onText({ text });
+      return { text };
+    }
+    if (P.provider === 'claude' && hasClaude()) {
+      const s = await getSample();
+      if (s) return await s(messages, { signal, modelTier: 'quick', cache: false, onText });
+    }
+    const last = messages[messages.length - 1] || { content: '' };
+    const text = answer(last.content, { level: P.level, lang: P.lang });
+    if (onText) onText({ text });
+    return { text };
+  }
+
+  const clean = (d) => {
+    const arr = Array.isArray(d) ? d : (d && Array.isArray(d.items) ? d.items : []);
+    const out = [];
+    for (const x of arr) {
+      if (!x || typeof x.stem !== 'string') continue;
+      let stem = x.stem.replace(/_{2,}/g, '____').trim();
+      if (!stem.includes('____')) continue;
+      const parts = stem.split('____');
+      if (parts.length > 2) stem = parts[0] + '____' + parts.slice(1).join('');
+      const correct = x.correct == null ? '' : String(x.correct).trim();
+      const wrong = (Array.isArray(x.wrong) ? x.wrong : [])
+        .map((w) => String(w == null ? '' : w).trim()).filter(Boolean);
+      if (!correct || wrong.length < 3) continue;
+      const opts = [correct, ...wrong.slice(0, 3)];
+      if (new Set(opts).size !== 4) continue;
+      out.push({
+        stem,
+        py: String(x.py || '').trim(),
+        correct,
+        point: String(x.point || correct).trim(),
+        why: String(x.why || '').trim(),
+        opts: shuf(opts),
+      });
+      if (out.length >= 5) break;
+    }
+    return out;
+  };
+
+  const qPrompt = (kind) => {
+    const weak = P.wrong.filter((w) => w.lv === P.level).slice(-6).map((w) => w.point).join('、');
+    return `${persona()}\n任务：为 HSK ${P.level} 级学生出 5 道${kind === 'vocab' ? '词语题（考词义或用法）' : '语法题（考一个语法点）'}，形式是句子填空的单选题。${weak ? `学生最近做错了：${weak}。请把其中一两个放进新题里复习。` : ''}\n只输出 JSON，不要代码块和多余文字：{"items":[{"point":"考点（词或语法点）","stem":"只含一个 ____ 的自然汉语句子","py":"整句拼音（带声调）","correct":"正确选项","wrong":["错误选项1","错误选项2","错误选项3"],"why":"用${LANG[P.lang]}解释，最多 2 句"}]}\n要求：三个错误选项放进空格后必须确实错误；不要出现 HSK ${P.level} 级以外的生词。`;
+  };
+
+  // ---------- UI ----------
+  let root = null, ctl = null, run = null, busy = false;
+  let hanziQuery = '', hanziLevel = 0, hanziChar = null, hzTimer = null, hanziSpeed = 1;
+  let hzSlide = 0, hzDeckOpen = false;
+  let view = 'menu', lastLesson = null;
+  const chat = [];
+  function stop() { if (ctl) { ctl.abort(); ctl = null; } busy = false; hzPause(); hanziChar = null; hzDeckOpen = false; }
+
+  function providerChips() {
+    const labels = {
+      offline: L('Çevrimdışı', 'Offline', '离线引擎'),
+      gemini: 'Gemini',
+      openai: L('OpenAI uyumlu', 'OpenAI-compatible', 'OpenAI 兼容'),
+      anthropic: 'Anthropic',
+      claude: 'Claude',
+    };
+    const list = ['offline', 'gemini', 'openai', 'anthropic'];
+    if (hasClaude()) list.push('claude');
+    return list.map((k) => `<button class="ai-chip" data-prov="${k}" aria-pressed="${P.provider === k}">${labels[k]}</button>`).join('');
+  }
+
+  function statusText() {
+    if (!HAS_DATA) return L('Veri yüklenmedi: yu-data.js dosyasının bu sayfayla aynı klasörde olduğundan emin ol.', 'Word data not loaded: keep yu-data.js in the same folder.', '词库未加载：请确认 yu-data.js 和本页在同一个文件夹。');
+    if (P.provider === 'gemini') {
+      if (P.geminiKey) return L('Gemini yapılandırıldı. Çevrimdışı banka yine yedek olarak kullanılır.', 'Gemini is configured. The offline bank is still the fallback.', 'Gemini 已配置。离线词库仍会作为兜底。');
+      return L('Gemini API Key henüz yok; çevrimdışı motor kullanılacak.', 'No Gemini API key yet; the offline engine will be used.', 'Gemini 还没有 API Key，会自动使用离线引擎。');
+    }
+    if (P.provider === 'openai') {
+      if (providerReady()) return L(`API hazır · ${P.apiModel}`, `API ready · ${P.apiModel}`, `API 已就绪 · ${P.apiModel}`);
+      return L('API Key / Base URL / model doldurulmadı; o zamana kadar çevrimdışı motor kullanılır.', 'Fill in API key, Base URL and model; the offline engine will be used until then.', 'API Key / Base URL / 模型还没填好，会先用离线引擎。');
+    }
+    if (P.provider === 'anthropic') {
+      if (providerReady()) return L(`Anthropic hazır · ${P.apiModel}`, `Anthropic ready · ${P.apiModel}`, `Anthropic 已就绪 · ${P.apiModel}`);
+      return L('Anthropic Key ve model doldurulmadı; çevrimdışı motor kullanılır.', 'Fill in the Anthropic key and model; the offline engine will be used until then.', 'Anthropic Key 和模型还没填好，会先用离线引擎。');
+    }
+    if (P.provider === 'claude') return hasClaude() ? 'Claude ✓' : L('Claude bu ortamda yok; çevrimdışı motor kullanılacak.', 'Claude is not available here; using the offline engine.', '当前环境没有 Claude，会自动使用离线引擎。');
+    return L(
+      `Çevrimdışı motor · ${DATA.meta && DATA.meta.words ? DATA.meta.words : VOCAB.length} HSK 1–3 + ${GRAMMAR.length} gramer`,
+      `Offline engine · ${DATA.meta && DATA.meta.words ? DATA.meta.words : VOCAB.length} HSK 1–3 + ${GRAMMAR.length} grammar`,
+      `离线引擎 · ${DATA.meta && DATA.meta.words ? DATA.meta.words : VOCAB.length} HSK 1–3 + ${GRAMMAR.length} 语法`
+    );
+  }
+
+  function settingsPanel() {
+    const saveLabel = L('Kaydet', 'Save', '保存');
+    const modelsLabel = L('Modelleri getir', 'Get models', '获取可用模型');
+    const testLabel = L('Bağlantıyı test et', 'Test connection', '测试连接');
+    if (P.provider === 'gemini') {
+      return `<div class="ai-set">
+        <label>Gemini API Key</label>
+        <div class="ai-mini"><input id="aiKey" type="password" value="${esc(P.geminiKey)}" placeholder="AIza..." autocomplete="off"><button class="btn ghost small" data-act="savekey" type="button">${saveLabel}</button></div>
+        <label>Model</label>
+        <div class="ai-mini"><input id="aiModel" value="${esc(P.geminiModel)}" placeholder="${GEMINI_DEFAULT}" autocomplete="off"><button class="btn ghost small" data-act="savemodel" type="button">${saveLabel}</button><button class="btn ghost small" data-act="listmodels" type="button">${modelsLabel}</button></div>
+        <div class="ai-row" id="aiModels"></div>
+        <div class="ai-row"><button class="btn ghost small" data-act="test" type="button">${testLabel}</button><span class="ai-status" id="aiTest"></span></div>
+        <p class="ai-lead">${L(
+          'Key yalnızca bu tarayıcıda localStorage içinde saklanır. Google AI Studio ücretsiz Key verir. Varsayılan model gemini-3.8-flash; 404 alırsa otomatik olarak kullanılabilir modele geçer.',
+          'The key is stored only in this browser localStorage. Google AI Studio offers a free key. The default model is gemini-3.8-flash; on 404 it switches to an available model automatically.',
+          'Key 只保存在本机 localStorage。Google AI Studio 可以免费申请。默认模型是 gemini-3.8-flash；遇到 404 会自动切换到可用模型。'
+        )}</p>
+      </div>`;
+    }
+    if (P.provider === 'openai') {
+      return `<div class="ai-set">
+        <label>${L('API sağlayıcı / hazır ayar', 'API provider / preset', 'API 提供方 / 预设')}</label>
+        <div class="ai-row">${Object.entries(API_PRESETS).map(([k, v]) => `<button class="ai-chip" data-apipreset="${k}" aria-pressed="${P.apiPreset === k}" type="button">${esc(k === 'custom' ? L('Özel', 'Custom', '自定义') : v.label)}</button>`).join('')}</div>
+        <label>API Key</label>
+        <div class="ai-mini"><input id="aiApiKey" type="password" value="${esc(P.apiKey)}" placeholder="sk-..." autocomplete="off"><button class="btn ghost small" data-act="apisave" type="button">${saveLabel}</button></div>
+        <label>Base URL</label>
+        <div class="ai-mini"><input id="aiApiBase" value="${esc(P.apiBase)}" placeholder="https://api.openai.com/v1" autocomplete="off"><button class="btn ghost small" data-act="apisave" type="button">${saveLabel}</button></div>
+        <label>Model</label>
+        <div class="ai-mini"><input id="aiApiModel" value="${esc(P.apiModel)}" placeholder="gpt-4.1-mini" autocomplete="off"><button class="btn ghost small" data-act="apisave" type="button">${saveLabel}</button><button class="btn ghost small" data-act="apimodels" type="button">${modelsLabel}</button></div>
+        <div class="ai-row" id="aiModels"></div>
+        <div class="ai-row"><button class="btn ghost small" data-act="test" type="button">${testLabel}</button><span class="ai-status" id="aiTest"></span></div>
+        <p class="ai-lead">${L(
+          'OpenAI, DeepSeek, Groq, OpenRouter, Mistral, Alibaba DashScope, Ollama / LM Studio gibi OpenAI uyumlu servisler. Base URL genelde <code>/v1</code> ile biter. Alibaba için hazır ayar: <b>Alibaba / Qwen</b> (qwen-plus). Key yalnızca bu tarayıcıda saklanır.',
+          'OpenAI-compatible services such as OpenAI, DeepSeek, Groq, OpenRouter, Mistral, Alibaba DashScope, Ollama / LM Studio. The Base URL usually ends with <code>/v1</code>. For Alibaba use the <b>Alibaba / Qwen</b> preset (qwen-plus). The key is stored only in this browser.',
+          'OpenAI 兼容服务：OpenAI、DeepSeek、Groq、OpenRouter、Mistral、Alibaba DashScope、Ollama / LM Studio 等。Base URL 通常以 <code>/v1</code> 结尾。阿里云请选 <b>Alibaba / Qwen</b> 预设（qwen-plus）。Key 只保存在本浏览器。'
+        )}</p>
+      </div>`;
+    }
+    if (P.provider === 'anthropic') {
+      return `<div class="ai-set">
+        <label>Anthropic API Key</label>
+        <div class="ai-mini"><input id="aiApiKey" type="password" value="${esc(P.apiKey)}" placeholder="sk-ant-..." autocomplete="off"><button class="btn ghost small" data-act="apisave" type="button">${saveLabel}</button></div>
+        <label>Base URL</label>
+        <div class="ai-mini"><input id="aiApiBase" value="${esc(P.apiBase)}" placeholder="https://api.anthropic.com/v1" autocomplete="off"><button class="btn ghost small" data-act="apisave" type="button">${saveLabel}</button></div>
+        <label>Model</label>
+        <div class="ai-mini"><input id="aiApiModel" value="${esc(P.apiModel)}" placeholder="claude-sonnet-4-5" autocomplete="off"><button class="btn ghost small" data-act="apisave" type="button">${saveLabel}</button><button class="btn ghost small" data-act="apimodels" type="button">${modelsLabel}</button></div>
+        <div class="ai-row" id="aiModels"></div>
+        <div class="ai-row"><button class="btn ghost small" data-act="test" type="button">${testLabel}</button><span class="ai-status" id="aiTest"></span></div>
+        <p class="ai-lead">${L(
+          'Anthropic Messages API doğrudan tarayıcıdan kullanılır; gerekli CORS başlığı otomatik eklenir. Key yalnızca localStorage içinde tutulur.',
+          'The Anthropic Messages API is called directly from the browser; the required CORS header is added automatically. The key is kept only in localStorage.',
+          'Anthropic Messages API 可直接从浏览器调用，会自动添加必要的 CORS 头。Key 只保存在 localStorage。'
+        )}</p>
+      </div>`;
+    }
+    if (P.provider === 'claude') {
+      return `<p class="ai-lead">${L('Claude yalnızca window.claude destekleyen ortamlarda kullanılabilir; aksi halde çevrimdışı motor devreye girer.', 'Claude is available only where window.claude exists; otherwise the offline engine is used.', 'Claude 只在支持 window.claude 的环境里可用；否则自动使用离线引擎。')}</p>`;
+    }
+    return `<p class="ai-lead">${L(
+      'Çevrimdışı motor API Key gerektirmez. Gemini, OpenAI uyumlu servisler veya Anthropic seçebilirsin; bağlantı kurulamazsa otomatik olarak çevrimdışına döner.',
+      'The offline engine needs no API key. You can choose Gemini, an OpenAI-compatible service or Anthropic; if the connection fails it falls back to offline automatically.',
+      '离线引擎不需要 API Key。Gemini、OpenAI 兼容服务或 Anthropic 均可选择；连接失败会自动回到离线。'
+    )}</p>`;
+  }
+
+  function menu() {
+    view = 'menu';
+    const weak = P.wrong.filter((w) => w.lv === P.level);
+    root.innerHTML = `<div class="ai-wrap">
+      <div class="ai-card"><p class="section-label">鱼老师 · AI 智能体</p>
+        <p class="ai-lead">${esc(T('lead'))}</p>
+        <div class="ai-row"><b>${esc(T('level'))}</b>${[1, 2, 3].map((n) => `<button class="ai-chip" data-lv="${n}" aria-pressed="${P.level === n}">HSK ${n}</button>`).join('')}</div>
+        <div class="ai-row"><b>${esc(T('engine'))}</b>${providerChips()}</div>
+        <p class="ai-status ${providerReady() ? 'ok' : ''}">${esc(statusText())}</p>
+      </div>
+      <div class="ai-card">
+        <p class="section-label">${L('Dersler', 'Courses', '学习课程')}</p>
+        <div class="ai-modes">
+          <button class="ai-mode" data-go="lessons" type="button"${HAS_DATA && LESSONS.length ? '' : ' disabled'}><b>${esc(T('lessonsBtn'))}</b><span>${LESSONS.length || 0} ${esc(T('lessonsSub'))}</span></button>
+          <button class="ai-mode" data-go="gl" type="button"${HAS_DATA && GRAMMAR.length ? '' : ' disabled'}><b>${esc(T('grammarBtn'))}</b><span>${GRAMMAR.length} ${esc(T('grammarSub'))}</span></button>
+          <button class="ai-mode" data-go="bank" type="button"${HAS_DATA ? '' : ' disabled'}><b>${esc(T('bankBtn'))}</b><span>${VOCAB.length} ${esc(T('bankSub'))}</span></button>
+          <button class="ai-mode" data-go="hzlesson" type="button"><b>${esc(T('hzCourseBtn'))}</b><span>${HZ_COURSE.length} ${esc(T('hzCourseSub'))}</span></button>
+          <button class="ai-mode" data-go="hanzi" type="button"${STROKE.length ? '' : ' disabled'}><b>${esc(T('hanziBtn'))}</b><span>${STROKE.length} ${esc(T('hanziSub'))}</span></button>
+        </div>
+      </div>
+      <div class="ai-card">
+        <p class="section-label">${L('Alıştırma & Soru', 'Practice & Q&A', '练习与问答')}</p>
+        <div class="ai-modes">
+          <button class="ai-mode" data-go="vocab" type="button"${HAS_DATA ? '' : ' disabled'}><b>${esc(T('vocabBtn'))}</b><span>${esc(T('vocabSub'))}</span></button>
+          <button class="ai-mode" data-go="grammar" type="button"${HAS_DATA ? '' : ' disabled'}><b>${esc(T('grammarQuizBtn'))}</b><span>${esc(T('grammarQuizSub'))}</span></button>
+          <button class="ai-mode" data-go="chat" type="button"><b>${esc(T('chatBtn'))}</b><span>${esc(T('chatSub'))}</span></button>
+        </div>
+      </div>
+      <div class="ai-card"><div class="ai-row"><b>${esc(T('wrongBook'))} · HSK ${P.level}</b>${weak.length ? weak.map((w) => `<span class="ai-tag">${esc(w.point)}</span>`).join('') : `<span class="ai-lead">${esc(T('noWrong'))}</span>`}</div>
+        <div class="ai-row"><button class="btn ghost small" data-act="clear" type="button">${esc(T('clearWrong'))}</button><button class="btn ghost small" data-act="copy" type="button">${esc(T('copyPrompt'))}</button></div>
+      </div>
+      <div class="ai-card">
+        <p class="section-label">${esc(T('aiSettings'))}</p>
+        ${settingsPanel()}
+      </div>
+    </div>`;
+    mountFloat();
+  }
+
+  // ---------- course / lessons ----------
+  function lessonCard(l) {
+    const done = isDone(l.id);
+    const sub = lessonSub(l);
+    return `<button class="ai-lesson${done ? ' done' : ''}" data-lesson="${esc(l.id)}" type="button">
+      <span class="ai-lesson-top"><b>${esc(l.zh)}</b>${done ? '<i class="ai-check">✓</i>' : ''}</span>
+      ${sub ? `<span class="ai-lesson-tr">${esc(sub)}</span>` : ''}
+      <span class="ai-lesson-meta">${esc(lessonMeta(l))}</span>
+    </button>`;
+  }
+
+  function openLessons() {
+    stop();
+    view = 'lessons';
+    const done = LESSONS.filter((l) => isDone(l.id)).length;
+    root.innerHTML = `<div class="ai-wrap">
+      <div class="ai-card">
+        <div class="ai-row ai-head"><b>${esc(T('lessonsTitle'))}</b><span class="ai-tag">${done} / ${LESSONS.length}</span><button class="btn text small" data-act="menu" type="button">${L('Geri', 'Back', '返回')}</button></div>
+        <p class="ai-lead">${esc(T('lessonsLead'))}</p>
+      </div>
+      ${[1, 2, 3].map((lv) => {
+        const list = LESSONS.filter((l) => l.l === lv);
+        if (!list.length) return '';
+        const n = list.filter((l) => isDone(l.id)).length;
+        return `<div class="ai-card">
+          <div class="ai-row ai-head"><p class="section-label">HSK ${lv}</p><span class="ai-tag">${n} / ${list.length}</span></div>
+          <div class="ai-lessons">${list.map(lessonCard).join('')}</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+    mountFloat();
+  }
+
+  function openLesson(id) {
+    const l = LESSONS.find((x) => x.id === id);
+    if (!l) { openLessons(); return; }
+    stop();
+    view = 'lesson';
+    lastLesson = id;
+    const words = lessonWords(l);
+    const gs = lessonGrammar(l);
+    const done = isDone(l.id);
+    const sub = lessonSub(l);
+    root.innerHTML = `<div class="ai-wrap">
+      <div class="ai-card">
+        <div class="ai-row ai-head"><span class="ai-chip" aria-pressed="true">HSK ${l.l}</span><span class="ai-tag">${done ? esc(T('completed')) : esc(T('course'))}</span><button class="btn text small" data-act="lessons" type="button">${esc(T('lessons'))}</button></div>
+        <h2 class="ai-lesson-title">${esc(l.zh)}${sub ? `<span>${esc(sub)}</span>` : ''}</h2>
+        <p class="ai-lead"><b>${esc(T('goal'))}:</b> ${esc(lessonGoalText(l))}</p>
+        ${l.auto ? `<p class="ai-note">${esc(T('autoNote'))}</p>` : ''}
+      </div>
+      <div class="ai-card">
+        <p class="section-label">1 · ${esc(T('words'))} · ${words.length}</p>
+        <div class="ai-words">${words.map((e) => `<button class="ai-word" data-sayzh="${esc(e.s)}" type="button" title="🔊">
+          <b>${esc(e.s)}</b><span>${esc(e.p)}</span><em>${esc(glossOf(e))}</em>${e.c ? `<i>${esc(e.c)}</i>` : ''}
+        </button>`).join('')}</div>
+      </div>
+      ${gs.length ? `<div class="ai-card">
+        <p class="section-label">2 · ${esc(T('grammar'))} · ${gs.length}</p>
+        ${gs.map((g) => `<div class="ai-gcard">
+          <div class="ai-ghead"><b>${esc(grammarTitle(g))}</b><span class="ai-tag">HSK ${g.l}</span></div>
+          <code>${esc(grammarPattern(g))}</code>
+          ${grammarText(g) ? `<p>${esc(grammarText(g))}</p>` : ''}
+          ${(g.examples || []).slice(0, 2).map((x) => `<div class="ai-ex"><button class="ai-say" data-sayzh="${esc(x.zh)}" type="button">🔊</button><span>${esc(x.zh)}</span><small>${esc(x.py)}</small>${exampleText(x) ? `<em>${esc(exampleText(x))}</em>` : ''}</div>`).join('')}
+          ${grammarPitfall(g) ? `<p class="ai-pitfall">⚠ ${esc(grammarPitfall(g))}</p>` : ''}
+        </div>`).join('')}
+      </div>` : ''}
+      ${l.dialog && l.dialog.length ? `<div class="ai-card">
+        <p class="section-label">3 · ${esc(T('dialog'))}</p>
+        <div class="ai-dialog">${l.dialog.map((x) => `<div class="ai-line">
+          <b>${esc(x.who || '')}</b><span>${esc(x.zh)}</span><small>${esc(x.py || '')}</small>${dialogText(x) ? `<em>${esc(dialogText(x))}</em>` : ''}
+          <button class="ai-say" data-sayzh="${esc(x.zh)}" type="button">🔊</button>
+        </div>`).join('')}</div>
+      </div>` : ''}
+      <div class="ai-card"><div class="ai-row">
+        <button class="btn big" data-act="lessonQuiz" data-lesson="${esc(l.id)}" type="button">${esc(T('practice'))}</button>
+        <button class="btn ghost big" data-act="lessondone" data-lesson="${esc(l.id)}" type="button">${done ? esc(T('completed')) : esc(T('markDone'))}</button>
+        <button class="btn ghost big" data-act="lessons" type="button">${esc(T('backLessons'))}</button>
+      </div></div>
+    </div>`;
+    mountFloat();
+  }
+
+  function markDone(id) {
+    const first = !isDone(id);
+    P.done = uniq([...(P.done || []), id]).slice(-400);
+    save();
+    if (first && typeof miniOpt !== 'undefined') miniOpt.onCard(1, { label: L('Ders tamamlandı', 'Lesson complete', '课程完成') });
+    openLesson(id);
+  }
+
+  function lessonQuiz(id) {
+    const l = LESSONS.find((x) => x.id === id);
+    if (!l) { openLessons(); return; }
+    stop();
+    const words = lessonWords(l);
+    const items = [];
+    const types = P.lang === 'zh' ? ['pinyin', 'char', 'clf'] : ['meaning', 'pinyin', 'char', 'clf'];
+    for (const e of shuf(words)) {
+      if (items.length >= 4) break;
+      const it = makeVocabItem(e, randItem(types), l.l);
+      if (it) items.push(it);
+    }
+    for (const g of shuf(lessonGrammar(l))) {
+      if (items.length >= 6) break;
+      for (const q of shuf(g.quiz || []).slice(0, 1)) {
+        const opts = optsFor(q.correct, q.wrong || []);
+        if (opts.length >= 4) items.push({
+          stem: q.stem, py: '', correct: q.correct, point: grammarTitle(g),
+          why: q.why || '', whyFor: { tr: q.why || '', en: q.whyEn || g.en || q.why || '', zh: `考查语法点：${g.zh}` }, opts,
+        });
+      }
+    }
+    if (!items.length) items.push(...quiz('vocab', l.l, 4));
+    if (!items.length) { openLesson(id); return; }
+    run = { kind: 'lesson', level: l.l, lesson: id, items: items.slice(0, 6), i: 0, ok: 0, note: '', locked: false };
+    question();
+  }
+
+  function openGrammar() {
+    stop();
+    view = 'grammar';
+    const list = GRAMMAR.filter((g) => g.l === P.level);
+    root.innerHTML = `<div class="ai-wrap">
+      <div class="ai-card">
+        <div class="ai-row ai-head"><b>${esc(T('grammarTitle'))}</b><span class="ai-tag">${list.length} ${L('nokta', 'points', '个语法点')}</span><button class="btn text small" data-act="menu" type="button">${L('Geri', 'Back', '返回')}</button></div>
+        <div class="ai-row"><b>${esc(T('level'))}</b>${[1, 2, 3].map((n) => `<button class="ai-chip" data-glv="${n}" aria-pressed="${P.level === n}">HSK ${n}</button>`).join('')}</div>
+        <p class="ai-lead">${esc(T('grammarLead'))}</p>
+      </div>
+      <div class="ai-card">${list.map((g, i) => `<details class="ai-gcard"${i === 0 ? ' open' : ''}>
+        <summary><b>${esc(grammarTitle(g))}</b><span>${esc(grammarPattern(g))}</span></summary>
+        ${grammarText(g) ? `<p>${esc(grammarText(g))}</p>` : ''}
+        ${(g.examples || []).map((x) => `<div class="ai-ex"><button class="ai-say" data-sayzh="${esc(x.zh)}" type="button">🔊</button><span>${esc(x.zh)}</span><small>${esc(x.py)}</small>${exampleText(x) ? `<em>${esc(exampleText(x))}</em>` : ''}</div>`).join('')}
+        ${grammarPitfall(g) ? `<p class="ai-pitfall">⚠ ${esc(grammarPitfall(g))}</p>` : ''}
+      </details>`).join('')}</div>
+    </div>`;
+    mountFloat();
+  }
+
+  function openBank() {
+    stop();
+    view = 'bank';
+    const list = byLevel[P.level] || [];
+    root.innerHTML = `<div class="ai-wrap">
+      <div class="ai-card">
+        <div class="ai-row ai-head"><b>${esc(T('bankTitle'))}</b><span class="ai-tag" id="aiBankCount">${list.length} ${esc(T('wordCount'))}</span><button class="btn text small" data-act="menu" type="button">${L('Geri', 'Back', '返回')}</button></div>
+        <div class="ai-row"><b>${esc(T('level'))}</b>${[1, 2, 3].map((n) => `<button class="ai-chip" data-banklv="${n}" aria-pressed="${P.level === n}">HSK ${n}</button>`).join('')}</div>
+        <div class="ai-in"><input id="aiBankSearch" placeholder="${esc(T('bankSearch'))}" autocomplete="off"><button class="btn ghost" data-act="bankclear" type="button">${esc(T('clear'))}</button></div>
+        <p class="ai-lead">${esc(T('bankLead'))}</p>
+      </div>
+      <div class="ai-card"><div class="ai-bank" id="aiBankList">${list.map((e) => `<button class="ai-brow" data-sayzh="${esc(e.s)}" data-key="${esc((e.s + ' ' + e.p + ' ' + (e.tr || '') + ' ' + (e.m || '')).toLowerCase())}" type="button">
+        <b>${esc(e.s)}</b><span>${esc(e.p)}</span><em>${esc(glossOf(e))}</em>${e.c ? `<i>${esc(e.c)}</i>` : ''}
+      </button>`).join('')}</div></div>
+    </div>`;
+    mountFloat();
+  }
+
+  // ---------- 汉字教学 (stroke order, auto-writing) ----------
+  function hanziInfo(ch) {
+    const e = CHAR_INFO.get(ch);
+    if (!e) return { p: '', gloss: '', word: '', l: 0 };
+    return {
+      p: e.p || '',
+      gloss: P.lang === 'zh' ? '' : (P.lang === 'en' ? (e.m || e.tr || '') : (e.tr || e.m || '')),
+      word: e.s === ch ? '' : e.s,
+      l: e.l || 0,
+    };
+  }
+
+  function hanziVisible() {
+    const q = hanziQuery.trim().toLowerCase();
+    const qp = normPy(hanziQuery);
+    return STROKE.map((x) => x.char).filter((ch) => {
+      const info = CHAR_INFO.get(ch);
+      if (hanziLevel && (!info || info.l !== hanziLevel)) return false;
+      if (!q && !qp) return true;
+      const hay = (ch + ' ' + (info ? `${info.p} ${info.tr || ''} ${info.m || ''}` : '')).toLowerCase();
+      return hay.includes(q) || (!!qp && normPy(info ? info.p : '').includes(qp));
+    });
+  }
+
+  function renderHanziGrid() {
+    const grid = $('hanziGrid');
+    if (!grid) return;
+    const list = hanziVisible();
+    const count = $('hanziCount');
+    if (count) count.textContent = `${list.length} ${L('karakter', 'characters', '字')}`;
+    grid.innerHTML = list.length
+      ? list.map((ch) => {
+        const info = hanziInfo(ch);
+        return `<button class="hz-cell" data-hz="${esc(ch)}" type="button" title="${esc(info.gloss)}"><b>${esc(ch)}</b><small>${esc(info.p)}</small></button>`;
+      }).join('')
+      : `<p class="ai-lead">${esc(T('hanziEmpty'))}</p>`;
+  }
+
+  function openHanzi() {
+    stop();
+    view = 'hanzi';
+    hanziChar = null;
+    root.innerHTML = `<div class="ai-wrap">
+      <div class="ai-card hz-banner">
+        <div><b>${esc(T('hzCourseTitle'))}</b><p class="ai-lead">${esc(T('hzCourseLead'))}</p></div>
+        <button class="btn big" data-act="hzlesson" type="button">${esc(T('hzStart'))}</button>
+      </div>
+      <div class="ai-card">
+        <div class="ai-row ai-head"><b>${esc(T('hanziTitle'))}</b><span class="ai-tag" id="hanziCount">${hanziVisible().length} ${L('karakter', 'characters', '字')}</span><button class="btn text small" data-act="menu" type="button">${L('Geri', 'Back', '返回')}</button></div>
+        <p class="ai-lead">${esc(T('hanziLead'))}</p>
+        <div class="ai-row"><input class="hz-search" id="hanziSearch" placeholder="${esc(T('hanziSearch'))}" value="${esc(hanziQuery)}" autocomplete="off"></div>
+        <div class="ai-row"><b>${esc(T('level'))}</b>
+          <button class="ai-chip" data-hzlv="0" aria-pressed="${hanziLevel === 0}">${esc(T('hanziAll'))}</button>
+          ${[1, 2, 3].map((n) => `<button class="ai-chip" data-hzlv="${n}" aria-pressed="${hanziLevel === n}">HSK ${n}</button>`).join('')}
+        </div>
+      </div>
+      <div class="ai-card"><div class="hz-grid" id="hanziGrid"></div></div>
+    </div>`;
+    renderHanziGrid();
+    mountFloat();
+  }
+
+  function openHanziChar(ch) {
+    const entry = STROKE_BY_CHAR.get(ch);
+    if (!entry) { openHanzi(); return; }
+    stop();
+    view = 'hanziChar';
+    hanziChar = ch;
+    const info = hanziInfo(ch);
+    const total = entry.strokes.length;
+    let ghost = '', draw = '', dots = '';
+    entry.strokes.forEach((s, i) => {
+      ghost += `<path d="${s.path}" class="hz-ghost"/>`;
+      draw += `<path d="${s.path}" class="hz-stroke"/>`;
+      dots += `<circle cx="${s.sx}" cy="${s.sy}" r="3.3" class="hz-dot"/><text x="${s.sx}" y="${(s.sy + 2.2).toFixed(1)}" class="hz-num">${i + 1}</text>`;
+    });
+    root.innerHTML = `<div class="ai-wrap">
+      <div class="ai-card">
+        <div class="ai-row ai-head"><b>${esc(T('hanziTitle'))}</b><span class="ai-tag">${total} ${esc(T('hanziStrokes'))}${info.l ? ` · HSK ${info.l}` : ''}</span><button class="btn text small" data-act="hzback" type="button">${esc(T('hanziBack'))}</button></div>
+        <div class="hz-stage" id="hzStage">
+          <svg class="hz-svg" id="hzSvg" viewBox="0 0 100 100" role="img" aria-label="${esc(ch)} ${esc(T('hanziTitle'))}">${ghost}${draw}${dots}</svg>
+        </div>
+        <div class="hz-info"><b>${esc(info.p)}</b>${info.gloss ? `<span>${esc(info.gloss)}</span>` : ''}${info.word ? `<small>${esc(info.word)}</small>` : ''}</div>
+        <p class="hz-counter" id="hzCounter">0 / ${total} ${esc(T('hanziStrokes'))}</p>
+        <div class="hz-controls">
+          <button class="btn" data-act="hzplay" type="button">${esc(T('hanziReplay'))}</button>
+          <button class="btn ghost" data-act="hzpause" type="button">${esc(T('hanziPause'))}</button>
+          <button class="btn ghost" data-act="hzprev" type="button">${esc(T('hanziPrev'))}</button>
+          <button class="btn ghost" data-act="hznext" type="button">${esc(T('hanziNext'))}</button>
+          <button class="btn ghost" data-act="hzspeed" type="button">${esc(T('hanziSpeed'))} ${hanziSpeed}×</button>
+          <button class="btn ghost" data-act="hzfull" type="button">${esc(T('hanziFull'))}</button>
+          <button class="btn ghost" data-act="hzlesson" type="button">${esc(T('hzCourseBtn'))}</button>
+        </div>
+      </div>
+    </div>`;
+    mountFloat();
+    root.setAttribute('tabindex', '-1');
+    try { root.focus({ preventScroll: true }); } catch (e) { /* older browsers */ }
+    hzPlay();
+  }
+
+  function hzPause() {
+    if (hzTimer) { clearTimeout(hzTimer); hzTimer = null; }
+  }
+
+  function hzPlay() {
+    hzPause();
+    const svg = $('hzSvg');
+    if (!svg) return;
+    const paths = [...svg.querySelectorAll('.hz-stroke')];
+    paths.forEach((p) => p.classList.remove('on'));
+    const counter = $('hzCounter');
+    if (counter) counter.textContent = `0 / ${paths.length} ${T('hanziStrokes')}`;
+    let i = 0;
+    const delay = Math.max(180, Math.round(620 / hanziSpeed));
+    const step = () => {
+      if (!document.body.contains(svg)) { hzTimer = null; return; }
+      if (i >= paths.length) { hzTimer = null; return; }
+      paths[i].classList.add('on');
+      i++;
+      if (counter) counter.textContent = `${i} / ${paths.length} ${T('hanziStrokes')}`;
+      hzTimer = setTimeout(step, delay);
+    };
+    hzTimer = setTimeout(step, 220);
+  }
+
+  function hzStep(dir) {
+    const list = hanziVisible();
+    if (!list.length) return;
+    const i = list.indexOf(hanziChar);
+    const next = list[(i + dir + list.length) % list.length];
+    openHanziChar(next);
+  }
+
+  function hzFull() {
+    const stage = $('hzStage');
+    if (!stage) return;
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    if (stage.requestFullscreen) stage.requestFullscreen().catch(() => { /* denied */ });
+  }
+
+  // ---------- 汉字课 · slides ----------
+  function hzSvgMarkup(ch, cls = 'hz-svg', dots = true) {
+    const entry = STROKE_BY_CHAR.get(ch);
+    if (!entry) return '';
+    let ghost = '', draw = '', marks = '';
+    entry.strokes.forEach((s, i) => {
+      ghost += `<path d="${s.path}" class="hz-ghost"/>`;
+      draw += `<path d="${s.path}" class="hz-stroke"/>`;
+      if (dots) marks += `<circle cx="${s.sx}" cy="${s.sy}" r="3.3" class="hz-dot"/><text x="${s.sx}" y="${(s.sy + 2.2).toFixed(1)}" class="hz-num">${i + 1}</text>`;
+    });
+    return `<svg class="${cls}" data-hzchar="${esc(ch)}" viewBox="0 0 100 100" role="img" aria-label="${esc(ch)}">${ghost}${draw}${marks}</svg>`;
+  }
+
+  function hzAnimate(svg, delay = 220, step = 0) {
+    hzPause();
+    if (!svg) return;
+    const paths = [...svg.querySelectorAll('.hz-stroke')];
+    paths.forEach((p) => p.classList.remove('on'));
+    if (!paths.length) return;
+    const gap = step || Math.max(150, Math.round(620 / hanziSpeed));
+    let i = 0;
+    const tick = () => {
+      if (!document.body.contains(svg)) { hzTimer = null; return; }
+      if (i >= paths.length) { hzTimer = null; return; }
+      paths[i].classList.add('on');
+      i++;
+      hzTimer = setTimeout(tick, gap);
+    };
+    hzTimer = setTimeout(tick, delay);
+  }
+
+  const hzL = (o) => (o && (o[P.lang] || o.tr)) || '';
+
+  function hzPointsHTML(s) {
+    return `<div class="hz-points">${(s.points || []).map((p) => {
+      const clickable = /^[\u4e00-\u9fff]$/.test(p.zh) && STROKE_BY_CHAR.has(p.zh);
+      const gloss = P.lang === 'zh' ? '' : (p[P.lang] || p.tr || '');
+      const inner = `<b>${esc(p.zh)}</b>${p.p ? `<span>${esc(p.p)}</span>` : ''}${gloss ? `<em>${esc(gloss)}</em>` : ''}${p.ex ? `<small>${esc(p.ex)}</small>` : ''}`;
+      return clickable
+        ? `<button class="hz-point clickable" data-hzdemo="${esc(p.zh)}" type="button">${inner}</button>`
+        : `<div class="hz-point">${inner}</div>`;
+    }).join('')}</div>`;
+  }
+
+  function hzTimelineHTML(s) {
+    return `<div class="hz-timeline">${s.timeline.map((t, i) => `${i ? '<i class="hz-arrow">→</i>' : ''}<div class="hz-tl"><b>${esc(t.zh)}</b><span>${esc(hzL(t))}</span><small>${esc(hzL(t.note))}</small></div>`).join('')}</div>`;
+  }
+
+  function hzPictosHTML(s) {
+    return `<div class="hz-pictos">${s.pictos.map((ch) => `<button class="hz-picto" data-hzdemo="${esc(ch)}" type="button" title="${esc(ch)}"><svg viewBox="0 0 100 100" aria-hidden="true">${HZ_PICTO[ch] || ''}</svg><b>${esc(ch)}</b></button>`).join('')}</div>`;
+  }
+
+  function hzSlideHTML() {
+    const s = HZ_COURSE[hzSlide];
+    const bullets = (s.bullets && (s.bullets[P.lang] || s.bullets.tr)) || [];
+    const demo = s.demo || '';
+    const entry = STROKE_BY_CHAR.get(demo);
+    const total = entry ? entry.strokes.length : 0;
+    return `<div class="hz-deck" id="hzDeck">
+      <div class="hz-deck-top">
+        <button class="btn text small" data-act="hzlessonclose" type="button">← ${esc(T('hzCourseBack'))}</button>
+        <span class="hz-deck-count">${hzSlide + 1} / ${HZ_COURSE.length} · ${esc(T('hzSlideOf'))}</span>
+        <button class="btn ghost small" data-act="hzslidefull" type="button">${esc(T('hzFull'))}</button>
+      </div>
+      <div class="hz-slide">
+        <div class="hz-slide-main">
+          <p class="hz-slide-kicker">${esc(hzL(s.kicker))}</p>
+          <h2>${esc(hzL(s.title))}</h2>
+          <p class="hz-slide-lead">${esc(hzL(s.lead))}</p>
+          ${s.timeline ? hzTimelineHTML(s) : ''}
+          ${s.pictos ? hzPictosHTML(s) : ''}
+          ${bullets.length ? `<ul class="hz-slide-list">${bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
+          ${s.points ? hzPointsHTML(s) : ''}
+          <p class="hz-slide-hint">${esc(T('hzDemoHint'))}</p>
+        </div>
+        <aside class="hz-slide-demo">
+          <div id="hzSlideDemo">${demo ? hzSvgMarkup(demo, 'hz-slide-svg', false) : ''}</div>
+          <div class="hz-slide-charlabel"><b>${esc(demo)}</b><span>${total} ${esc(T('hanziStrokes'))}</span></div>
+        </aside>
+      </div>
+      <div class="hz-deck-nav">
+        <button class="btn ghost" data-act="hzslideprev" type="button"${hzSlide === 0 ? ' disabled' : ''}>${esc(T('hzPrevSlide'))}</button>
+        <span class="hz-deck-dots">${HZ_COURSE.map((_, i) => `<i class="${i === hzSlide ? 'on' : ''}"></i>`).join('')}</span>
+        <button class="btn" data-act="hzslidenext" type="button"${hzSlide === HZ_COURSE.length - 1 ? ' disabled' : ''}>${esc(T('hzNextSlide'))}</button>
+      </div>
+    </div>`;
+  }
+
+  function renderHanziSlide() {
+    root.innerHTML = `<div class="ai-wrap hz-deck-wrap">${hzSlideHTML()}</div>`;
+    mountFloat();
+    root.setAttribute('tabindex', '-1');
+    try { root.focus({ preventScroll: true }); } catch (e) { /* older browsers */ }
+    hzAnimate(root.querySelector('.hz-slide-svg'), 260);
+  }
+
+  function openHanziLesson() {
+    stop();
+    view = 'hzlesson';
+    hzDeckOpen = true;
+    hzSlide = 0;
+    renderHanziSlide();
+  }
+
+  function hzGo(delta) {
+    if (!hzDeckOpen) return;
+    const next = Math.max(0, Math.min(HZ_COURSE.length - 1, hzSlide + delta));
+    if (next === hzSlide) return;
+    hzSlide = next;
+    renderHanziSlide();
+  }
+
+  function hzSetDemo(ch) {
+    if (!hzDeckOpen || !STROKE_BY_CHAR.has(ch)) return;
+    const box = $('hzSlideDemo');
+    if (!box) return;
+    box.innerHTML = hzSvgMarkup(ch, 'hz-slide-svg', false);
+    const label = box.parentElement && box.parentElement.querySelector('.hz-slide-charlabel');
+    if (label) label.innerHTML = `<b>${esc(ch)}</b><span>${STROKE_BY_CHAR.get(ch).strokes.length} ${esc(T('hanziStrokes'))}</span>`;
+    hzAnimate(box.querySelector('svg'), 120);
+  }
+
+  function hzDeckFull() {
+    const deck = $('hzDeck');
+    if (!deck) return;
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    if (deck.classList.contains('presenting')) { deck.classList.remove('presenting'); return; }
+    // Some browsers refuse fullscreen on file:// pages. Fall back to a fixed
+    // full-window deck so the presentation still works.
+    const fallback = () => {
+      if (document.body.contains(deck) && !document.fullscreenElement) deck.classList.add('presenting');
+    };
+    try {
+      const p = deck.requestFullscreen ? deck.requestFullscreen() : null;
+      if (p && typeof p.then === 'function') p.then(() => deck.classList.remove('presenting')).catch(fallback);
+      else fallback();
+    } catch (e) {
+      fallback();
+    }
+    setTimeout(fallback, 400);
+  }
+
+  async function start(kind) {
+    stop();
+    view = 'quiz';
+    if (!HAS_DATA) { menu(); return; }
+    ctl = new AbortController();
+    const sig = ctl.signal;
+    root.innerHTML = `<div class="ai-wrap"><div class="ai-card ai-load">${L('鱼老师 soruları hazırlıyor…', 'Teacher Yu is preparing questions…', '鱼老师正在出题…')}<div><button class="btn ghost small" data-act="menu" type="button">${L('İptal', 'Cancel', '取消')}</button></div></div></div>`;
+    mountFloat();
+    let items = null, note = '';
+    if (providerReady()) {
+      try {
+        if (P.provider === 'claude') {
+          const s = await getSample();
+          if (s) items = clean(await s.json(qPrompt(kind), { signal: sig, modelTier: 'quick', cache: false }));
+        } else {
+          items = clean(await jsonAI(qPrompt(kind), sig));
+        }
+        if (!items.length) { items = null; note = P.lang === 'en' ? 'The AI reply had the wrong format; using the offline question bank.' : P.lang === 'zh' ? 'AI 返回格式不对，改用离线题库。' : 'AI yanıtı beklenen biçimde değil; çevrimdışı soru bankası kullanılıyor.'; }
+      } catch (e) {
+        if (sig.aborted) return;
+        console.warn('[yu] AI quiz request failed:', e);
+        const detail = e && e.message ? ` (${e.message})` : '';
+        note = P.lang === 'en'
+          ? `Could not reach the AI; using the offline question bank.${detail}`
+          : P.lang === 'zh'
+            ? `AI 连不上，改用离线题库。${detail}`
+            : `AI'ya ulaşılamadı; çevrimdışı soru bankası kullanılıyor.${detail}`;
+      }
+    } else if (P.provider !== 'offline') {
+      note = L('AI henüz yapılandırılmadı; çevrimdışı soru bankası kullanılıyor.', 'The AI is not configured yet; using the offline question bank.', 'AI 还没有配置好，先用离线题库。');
+    }
+    if (!items) items = quiz(kind, P.level, 5);
+    if (!items.length) items = quiz(kind, P.level, 5);
+    run = { kind, items, i: 0, ok: 0, note, locked: false };
+    question();
+  }
+
+  function question() {
+    const r = run, q = r.items[r.i];
+    if (!q) { finish(); return; }
+    r.locked = false;
+    const kindLabel = r.kind === 'vocab'
+      ? L('Kelime', 'Vocabulary', '词语')
+      : r.kind === 'grammar'
+        ? L('Gramer', 'Grammar', '语法')
+        : L('Ders alıştırması', 'Lesson practice', '课程练习');
+    root.innerHTML = `<div class="ai-wrap"><div class="ai-card">
+      <div class="ai-row ai-head"><span class="ai-chip" aria-pressed="true">HSK ${r.level || P.level} · ${kindLabel}</span><span>${r.i + 1} / ${r.items.length}</span><button class="btn text small" data-act="${r.kind === 'lesson' ? 'lessonBack' : 'menu'}"${r.kind === 'lesson' ? ` data-lesson="${esc(r.lesson)}"` : ''} type="button">${L('Çık', 'Exit', '退出')}</button></div>
+      ${r.note && r.i === 0 ? `<p class="ai-note">${esc(r.note)}</p>` : ''}
+      <p class="ai-stem">${esc(q.stem).replace('____', '<span class="ai-blank">____</span>')}</p>
+      <div class="ai-opts">${q.opts.map((o, k) => `<button class="ai-opt${(/[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(o) && String(o).length > 4) ? ' text' : ''}" data-pick="${k}" type="button">${esc(o)}</button>`).join('')}</div>
+      <div id="aiFb"></div></div></div>`;
+    mountFloat();
+  }
+
+  function pick(k) {
+    const r = run;
+    if (!r || r.locked) return;
+    r.locked = true;
+    const q = r.items[r.i], ok = q.opts[k] === q.correct;
+    root.querySelectorAll('.ai-opt').forEach((b, j) => { b.disabled = true; if (q.opts[j] === q.correct) b.classList.add('ok'); else if (j === k) b.classList.add('no'); });
+    const blank = root.querySelector('.ai-blank');
+    if (blank) blank.textContent = q.correct;
+    const key = q.point || q.correct;
+    P.wrong = P.wrong.filter((w) => w.point !== key);
+    if (ok) { r.ok++; miniOpt.onCard(1); } else P.wrong.push({ point: key, lv: r.level || P.level });
+    P.wrong = P.wrong.slice(-20);
+    save();
+    const why = q.whyFor ? (q.whyFor[P.lang] || q.why) : q.why;
+    const good = L('Doğru!', 'Correct!', '答对了！');
+    const bad = L(`Tam değil — doğru cevap「${esc(q.correct)}」`, `Not quite — the correct answer is「${esc(q.correct)}」`, `再想想，正确答案是「${esc(q.correct)}」`);
+    const next = r.i + 1 < r.items.length
+      ? L('Sonraki', 'Next', '下一题')
+      : L('Sonuçları gör', 'See results', '看结果');
+    $('aiFb').innerHTML = `<div class="ai-why ${ok ? 'ok' : 'no'}"><b>${ok ? good : bad}</b>
+      ${q.py ? `<div class="ai-py">${esc(q.py)}</div>` : ''}${q.point ? `<div class="ai-tag">${esc(q.point)}</div>` : ''}
+      <p>${esc(why)}</p></div><button class="btn big" data-act="next" type="button">${next}</button>`;
+  }
+
+  function finish() {
+    const r = run, n = r.items.length, perfect = r.ok === n;
+    if (r.kind === 'lesson') {
+      const passed = r.ok >= Math.ceil(n * 0.6);
+      if (passed) P.done = uniq([...(P.done || []), r.lesson]).slice(-400);
+      save();
+      if (perfect) miniOpt.onCard(2, { bonus: true, label: L('Tam puan ödülü', 'Perfect score bonus', '满分奖励') });
+      else if (passed) miniOpt.onCard(1, { label: L('Ders tamamlandı', 'Lesson complete', '课程完成') });
+      const msg = passed
+        ? (perfect
+          ? L('Harika! Bu dersi tamamladın ve bonus balık kartı kazandın.', 'Perfect! You completed this lesson and earned a bonus fish card.', '全对！这一课完成了，鱼老师给你一张奖励鱼卡。')
+          : L('İyi iş — bu ders artık ilerlemende.', 'Good work — this lesson is now in your progress.', '不错，这一课已经记入进度。'))
+        : L('Kelimeleri ve diyaloğu gözden geçir, sonra tekrar dene.', 'Review the vocabulary and dialogue, then try again.', '再复习一下生词和对话，然后重新练习。');
+      root.innerHTML = `<div class="ai-wrap"><div class="ai-card ai-end"><p class="ai-stem">${r.ok} / ${n}</p>
+        <p>${esc(msg)}</p>
+        <div class="ai-row"><button class="btn big" data-act="lessonQuiz" data-lesson="${esc(r.lesson)}" type="button">${L('Tekrar dene', 'Try again', '再练一次')}</button>
+        <button class="btn ghost big" data-act="lessonBack" data-lesson="${esc(r.lesson)}" type="button">${L('Derse dön', 'Back to lesson', '回到课程')}</button>
+        <button class="btn ghost big" data-act="lessons" type="button">${esc(T('lessons'))}</button></div></div></div>`;
+      mountFloat();
+      return;
+    }
+    if (perfect) miniOpt.onCard(2, { bonus: true, label: L('Tam puan ödülü', 'Perfect score bonus', '满分奖励') });
+    const msg = perfect
+      ? L('Harika! 鱼老师 sana bonus balık kartı veriyor.', 'Perfect! Teacher Yu gives you a bonus fish card.', '全对！鱼老师给你一张奖励鱼卡。')
+      : L('Yanlış cevaplar yanlış defterine kaydedildi; bir sonraki turda önce onlar sorulacak.', 'Wrong answers were saved to your mistake notebook and will be reviewed first next round.', '错的题已经记进错题本，下一轮会优先复习。');
+    root.innerHTML = `<div class="ai-wrap"><div class="ai-card ai-end"><p class="ai-stem">${r.ok} / ${n}</p>
+      <p>${esc(msg)}</p>
+      <div class="ai-row"><button class="btn big" data-act="again" type="button">${L('Tekrar oyna', 'Play again', '再来一轮')}</button><button class="btn ghost big" data-act="menu" type="button">${L('Geri', 'Back', '返回')}</button></div></div></div>`;
+    mountFloat();
+  }
+
+  function addMsg(who, text) {
+    const d = document.createElement('div');
+    d.className = `ai-msg ${who}`;
+    d.textContent = text;
+    const log = $('aiLog');
+    if (log) { log.appendChild(d); log.scrollTop = log.scrollHeight; }
+    return d;
+  }
+
+  function openChat() {
+    view = 'chat';
+    const tag = P.provider === 'offline'
+      ? L('Çevrimdışı', 'Offline', '离线')
+      : P.provider === 'gemini' ? 'Gemini'
+        : P.provider === 'openai' ? 'API'
+          : P.provider === 'anthropic' ? 'Anthropic' : 'Claude';
+    const chips = P.lang === 'en'
+      ? ['apple meaning', 'how to use 把', 'how do you say apple in Chinese', 'ask me a question', '我昨天去了商店买东西很多']
+      : P.lang === 'zh'
+        ? ['苹果 什么意思？', '把 怎么用？', 'apple 中文怎么说？', '给我出个问题', '我昨天去了商店买东西很多']
+        : ['苹果 ne demek?', '把 nasıl kullanılır?', 'elma Çince nasıl denir?', 'bana soru sor', '我昨天去了商店买东西很多'];
+    root.innerHTML = `<div class="ai-wrap"><div class="ai-card">
+      <div class="ai-row ai-head"><b>鱼老师 · HSK ${P.level}</b><span class="ai-tag">${tag}</span><button class="btn text small" data-act="menu" type="button">${L('Geri', 'Back', '返回')}</button></div>
+      <div class="ai-chat" id="aiLog"></div>
+      <div class="ai-row">${chips.map((t) => `<button class="ai-chip" data-say="${esc(t)}" type="button">${esc(t)}</button>`).join('')}</div>
+      <div class="ai-in"><input id="aiInput" placeholder="${L('Türkçe, İngilizce veya 中文 yaz…', 'Type Turkish, English or 中文…', '输入土耳其语、英语或中文…')}" maxlength="240" autocomplete="off"><button class="btn" data-act="send" type="button">${L('Gönder', 'Send', '发送')}</button><button class="btn ghost" data-act="stopgen" type="button">${L('Durdur', 'Stop', '停止')}</button></div></div></div>`;
+    addMsg('bot', P.lang === 'en'
+      ? `Hello! I am Teacher Yu. Let us chat in HSK ${P.level} Chinese — I will correct your sentences.`
+      : P.lang === 'zh'
+        ? `你好！我是鱼老师。我们用 HSK ${P.level} 级的汉语聊天吧，我会帮你改句子。`
+        : `Merhaba! Ben 鱼老师. HSK ${P.level} seviyesinde sohbet edelim; cümlelerini düzelteceğim.`);
+    chat.forEach((m) => addMsg(m.role === 'user' ? 'me' : 'bot', m.content));
+    mountFloat();
+  }
+
+  async function send(text) {
+    text = (text || '').trim();
+    if (!text || busy || !$('aiLog')) return;
+    addMsg('me', text);
+    chat.push({ role: 'user', content: text });
+    const bot = addMsg('bot', '…');
+    busy = true;
+    ctl = new AbortController();
+    const msgs = chat.slice(-7).map((m) => ({ role: m.role, content: m.content }));
+    try {
+      const out = await chatAI(msgs, { signal: ctl.signal, onText: ({ text: t }) => { bot.textContent = t; $('aiLog').scrollTop = 1e9; } });
+      bot.textContent = out.text;
+      chat.push({ role: 'assistant', content: out.text });
+    } catch (e) {
+      if (e && e.name === 'AbortError') { bot.textContent = L('Durduruldu.', 'Stopped.', '已停止。'); return; }
+      const fallback = answer(text, { level: P.level, lang: P.lang });
+      bot.textContent = fallback + (P.provider !== 'offline' ? L('\n\n(AI\'ya ulaşılamadı; çevrimdışı motora geçildi.)', '\n\n(AI unavailable; switched to the offline engine.)', '\n\n(AI 连不上，已切换到离线引擎。)') : '');
+      chat.push({ role: 'assistant', content: bot.textContent });
+    } finally { busy = false; }
+  }
+
+  // ---------- floating quick-ask widget ----------
+  let floatOpen = false, miniBusy = false, miniCtl = null;
+  const miniChat = [];
+  function miniGreeting() {
+    if (P.lang === 'en') return 'Hi! Ask me anything while you study — vocabulary, grammar or a sentence.';
+    if (P.lang === 'zh') return '你好！学习中有问题随时问我：词语、语法或句子都可以。';
+    return 'Merhaba! Ders sırasında bana istediğin zaman soru sorabilirsin: kelime, gramer veya cümle.';
+  }
+  function renderMiniLog() {
+    const log = $('aiFloatLog');
+    if (!log) return;
+    if (!miniChat.length) miniChat.push({ role: 'assistant', content: miniGreeting() });
+    log.innerHTML = '';
+    for (const m of miniChat) {
+      const d = document.createElement('div');
+      d.className = 'ai-float-msg ' + (m.role === 'user' ? 'me' : 'bot');
+      d.textContent = m.content;
+      log.appendChild(d);
+    }
+    log.scrollTop = log.scrollHeight;
+  }
+  function mountFloat() {
+    if (!root) return;
+    let wrap = $('aiFloat');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.className = 'ai-float';
+      wrap.id = 'aiFloat';
+      root.appendChild(wrap);
+    }
+    const ph = P.lang === 'en' ? 'Ask a quick question…' : P.lang === 'zh' ? '快速提问…' : 'Hızlı soru sor…';
+    wrap.innerHTML = `<button class="ai-float-btn" data-act="floatToggle" type="button" aria-label="鱼老师">🐟<span>鱼老师</span></button>
+      <div class="ai-float-panel" id="aiFloatPanel"${floatOpen ? '' : ' hidden'}>
+        <div class="ai-float-head"><b>鱼老师 · ${L('Hızlı soru', 'Quick ask', '快捷问答')}</b><button class="ai-float-x" data-act="floatClose" type="button" aria-label="${L('Kapat', 'Close', '关闭')}">×</button></div>
+        <div class="ai-float-log" id="aiFloatLog"></div>
+        <div class="ai-float-in"><input id="aiFloatInput" placeholder="${esc(ph)}" maxlength="200" autocomplete="off"><button class="btn small" data-act="floatSend" type="button">${L('Gönder', 'Send', '发送')}</button></div>
+      </div>`;
+    renderMiniLog();
+  }
+  async function miniSend(text) {
+    text = (text || '').trim();
+    if (!text || miniBusy) return;
+    miniChat.push({ role: 'user', content: text });
+    const bot = { role: 'assistant', content: '…' };
+    miniChat.push(bot);
+    renderMiniLog();
+    miniBusy = true;
+    const useAI = providerReady() && P.provider !== 'offline';
+    if (useAI) miniCtl = new AbortController();
+    try {
+      const context = miniChat.filter((m) => m.content !== '…').slice(-6).map((m) => ({ role: m.role, content: m.content }));
+      const out = await chatAI(context, { signal: miniCtl ? miniCtl.signal : undefined });
+      bot.content = out.text;
+    } catch (e) {
+      const fallback = answer(text, { level: P.level, lang: P.lang });
+      bot.content = fallback + (useAI ? L('\n\n(AI\'ya ulaşılamadı; çevrimdışı motora geçildi.)', '\n\n(AI unavailable; switched to the offline engine.)', '\n\n(AI 连不上，已切换到离线引擎。)') : '');
+    } finally {
+      miniBusy = false;
+      miniCtl = null;
+      renderMiniLog();
+    }
+  }
+
+  function saveKey() {
+    const i = $('aiKey'); if (!i) return;
+    P.geminiKey = i.value.trim(); save();
+    const t = $('aiTest'); if (t) t.textContent = L('Kaydedildi.', 'Saved.', '已保存。');
+  }
+  function saveModel() {
+    const i = $('aiModel'); if (!i) return;
+    P.geminiModel = i.value.trim().replace(/^models\//i, '') || GEMINI_DEFAULT; save();
+    const t = $('aiTest'); if (t) t.textContent = L('Kaydedildi.', 'Saved.', '已保存。');
+  }
+  function saveApi() {
+    const k = $('aiApiKey'), b = $('aiApiBase'), m = $('aiApiModel');
+    if (k) P.apiKey = k.value.trim();
+    if (b) P.apiBase = b.value.trim().replace(/\/+$/, '');
+    if (m) P.apiModel = m.value.trim();
+    save();
+    const t = $('aiTest'); if (t) t.textContent = L('Kaydedildi.', 'Saved.', '已保存。');
+  }
+  function applyPreset(key) {
+    const p = API_PRESETS[key];
+    if (!p) return;
+    P.apiPreset = key;
+    P.apiStyle = p.style;
+    if (p.base) P.apiBase = p.base;
+    if (p.model) P.apiModel = p.model;
+    save();
+    menu();
+  }
+  function switchProvider(provider) {
+    if (provider === 'anthropic') {
+      P.apiStyle = 'anthropic';
+      P.apiPreset = 'anthropic';
+      P.apiBase = API_PRESETS.anthropic.base;
+      P.apiModel = API_PRESETS.anthropic.model;
+    } else if (provider === 'openai' && P.apiStyle !== 'openai') {
+      P.apiStyle = 'openai';
+      P.apiPreset = 'openai';
+      P.apiBase = API_PRESETS.openai.base;
+      P.apiModel = API_PRESETS.openai.model;
+    }
+    P.provider = provider;
+    save();
+    menu();
+  }
+  function setLang(lang, opts = {}) {
+    if (!LANG[lang]) return;
+    P.lang = lang;
+    save();
+    if (opts.persist !== false) {
+      // Mirror to the shared key and tell the game/classroom to switch too.
+      try { localStorage.setItem('yu-lang', lang); } catch (e) { /* storage unavailable */ }
+      try { window.dispatchEvent(new CustomEvent('yu-lang', { detail: lang })); } catch (e) { /* no window */ }
+    }
+    // Refresh the floating assistant's greeting when it has no real chat yet.
+    if (miniChat.length === 1 && miniChat[0].role === 'assistant') miniChat[0].content = miniGreeting();
+    // The language can change from the general settings before the HSK view has
+    // ever been opened; there is nothing rendered to refresh yet.
+    if (!root) return;
+    // Re-render whatever section is open so the change is visible everywhere.
+    if (view === 'lesson' && lastLesson) openLesson(lastLesson);
+    else if (view === 'lessons') openLessons();
+    else if (view === 'grammar') openGrammar();
+    else if (view === 'bank') openBank();
+    else if (view === 'hanzi') openHanzi();
+    else if (view === 'hanziChar' && hanziChar) openHanziChar(hanziChar);
+    else if (view === 'hzlesson') { hzDeckOpen = true; renderHanziSlide(); }
+    else if (view === 'quiz' && run) question();
+    else if (view === 'chat') openChat();
+    else menu();
+  }
+  // The general settings panel changes the site language and emits
+  // `yu-lang`; the standalone game emits `tone-lang`. Follow both.
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    const onSharedLang = (e) => {
+      const v = e && e.detail;
+      if (v && v !== P.lang && LANG[v]) setLang(v, { persist: false });
+    };
+    window.addEventListener('yu-lang', onSharedLang);
+    window.addEventListener('tone-lang', onSharedLang);
+  }
+
+  async function listModels() {
+    const t = $('aiTest'), box = $('aiModels');
+    if (!t || !box) return;
+    if (!P.geminiKey) { t.textContent = L('Önce API Key gir.', 'Fill in the API key first.', '请先填写 API Key。'); t.className = 'ai-status no'; return; }
+    t.textContent = L('Modeller getiriliyor…', 'Fetching models…', '正在获取模型…'); t.className = 'ai-status';
+    box.innerHTML = '';
+    try {
+      const list = await geminiModels();
+      if (!list.length) { t.textContent = L('Bu Key için kullanılabilir model yok.', 'This key has no usable generation models.', '这个 Key 没有可用的生成模型。'); t.className = 'ai-status no'; return; }
+      t.textContent = L(`${list.length} model bulundu; geçmek için birine dokun.`, `Found ${list.length} models; tap one to switch.`, `找到 ${list.length} 个模型，点一个即可切换。`);
+      t.className = 'ai-status ok';
+      box.innerHTML = list.slice(0, 40).map((m) => `<button class="ai-chip" data-model="${esc(m)}" aria-pressed="${P.geminiModel === m}" type="button">${esc(m)}</button>`).join('');
+    } catch (e) {
+      t.textContent = L('Getirme başarısız: ', 'Fetch failed: ', '获取失败：') + (e && e.message ? e.message : L('bilinmeyen hata', 'unknown error', '未知错误'));
+      t.className = 'ai-status no';
+    }
+  }
+  async function listApiModels() {
+    const t = $('aiTest'), box = $('aiModels');
+    if (!t || !box) return;
+    if (!P.apiBase) { t.textContent = L('Önce Base URL gir.', 'Fill in the Base URL first.', '请先填写 Base URL。'); t.className = 'ai-status no'; return; }
+    if (!P.apiKey && !/localhost|127\.0\.0\.1/i.test(P.apiBase)) { t.textContent = L('Önce API Key gir.', 'Fill in the API key first.', '请先填写 API Key。'); t.className = 'ai-status no'; return; }
+    t.textContent = L('Modeller getiriliyor…', 'Fetching models…', '正在获取模型…'); t.className = 'ai-status';
+    box.innerHTML = '';
+    try {
+      const list = await apiModels();
+      if (!list.length) { t.textContent = L('Bu API kullanılabilir model döndürmedi.', 'This API returned no usable models.', '这个 API 没有返回可用模型。'); t.className = 'ai-status no'; return; }
+      t.textContent = L(`${list.length} model bulundu; geçmek için birine dokun.`, `Found ${list.length} models; tap one to switch.`, `找到 ${list.length} 个模型，点一个即可切换。`);
+      t.className = 'ai-status ok';
+      box.innerHTML = list.slice(0, 60).map((m) => `<button class="ai-chip" data-apimodel="${esc(m)}" aria-pressed="${P.apiModel === m}" type="button">${esc(m)}</button>`).join('');
+    } catch (e) {
+      t.textContent = L('Getirme başarısız: ', 'Fetch failed: ', '获取失败：') + (e && e.message ? e.message : L('bilinmeyen hata', 'unknown error', '未知错误'));
+      t.className = 'ai-status no';
+    }
+  }
+  async function testProvider() {
+    const t = $('aiTest');
+    if (!t) return;
+    if (P.provider === 'gemini') {
+      if (!P.geminiKey) { t.textContent = L('Önce API Key gir.', 'Fill in the API key first.', '请先填写 API Key。'); t.className = 'ai-status no'; return; }
+      t.textContent = L('Test ediliyor…', 'Testing…', '测试中…'); t.className = 'ai-status';
+      try {
+        const out = await geminiChat([{ role: 'user', content: '只回答：OK' }], undefined);
+        t.textContent = out ? L(`Bağlantı başarılı ✓（${P.geminiModel}）`, `Connection OK ✓ (${P.geminiModel})`, `连接成功 ✓（${P.geminiModel}）`) : L('Bağlantı kuruldu ama yanıt boş.', 'Connected, but the reply was empty.', '连接成功，但返回为空。');
+        t.className = 'ai-status ok';
+        const mi = $('aiModel'); if (mi) mi.value = P.geminiModel;
+      } catch (e) {
+        t.textContent = L('Bağlantı başarısız: ', 'Connection failed: ', '连接失败：') + (e && e.message ? e.message : L('bilinmeyen hata', 'unknown error', '未知错误'));
+        t.className = 'ai-status no';
+      }
+      return;
+    }
+    if (P.provider === 'openai' || P.provider === 'anthropic') {
+      if (!providerReady()) { t.textContent = L('Önce API Key, Base URL ve modeli doldur.', 'Fill in API key, Base URL and model first.', '请先填写 API Key、Base URL 和模型。'); t.className = 'ai-status no'; return; }
+      t.textContent = L('Test ediliyor…', 'Testing…', '测试中…'); t.className = 'ai-status';
+      try {
+        const out = await apiChat([{ role: 'user', content: 'Reply with OK only.' }], undefined, false);
+        let jsonOk = true, jsonErr = '';
+        try {
+          const j = await apiChat([{ role: 'user', content: 'Return only this JSON object and nothing else: {"ok":true}' }], undefined, true);
+          const parsed = parseJsonLoose(j);
+          jsonOk = !!(parsed && parsed.ok);
+        } catch (e) {
+          jsonOk = false;
+          jsonErr = e && e.message ? e.message : 'JSON error';
+        }
+        const jsonLabel = jsonOk ? 'JSON ✓' : `JSON ✗ ${jsonErr}`;
+        t.textContent = out
+          ? `${L('Bağlantı başarılı', 'Connection OK', '连接成功')} ✓（${P.apiModel}）· ${jsonLabel}`
+          : L('Bağlantı kuruldu ama yanıt boş.', 'Connected, but the reply was empty.', '连接成功，但返回为空。');
+        t.className = 'ai-status ok';
+      } catch (e) {
+        t.textContent = L('Bağlantı başarısız: ', 'Connection failed: ', '连接失败：') + (e && e.message ? e.message : L('bilinmeyen hata', 'unknown error', '未知错误'));
+        t.className = 'ai-status no';
+      }
+      return;
+    }
+    t.textContent = hasClaude() ? L('Claude kullanılabilir ✓', 'Claude available ✓', 'Claude 可用 ✓') : L('Bu ortamda Claude yok.', 'Claude is not available here.', '当前环境没有 Claude。');
+    t.className = hasClaude() ? 'ai-status ok' : 'ai-status no';
+  }
+
+  function open() {
+    leaveAll();
+    root = $('hskView');
+    showView('hsk');
+    menu();
+    root.onclick = (e) => {
+      const t = e.target.closest('[data-lv],[data-glv],[data-banklv],[data-hzlv],[data-hz],[data-hzdemo],[data-lang],[data-prov],[data-go],[data-act],[data-pick],[data-say],[data-sayzh],[data-model],[data-apimodel],[data-apipreset],[data-lesson]');
+      if (!t) return;
+      const d = t.dataset;
+      if (d.sayzh) speakZh(d.sayzh);
+      else if (d.lv) { P.level = +d.lv; save(); menu(); }
+      else if (d.glv) { P.level = +d.glv; save(); openGrammar(); }
+      else if (d.banklv) { P.level = +d.banklv; save(); openBank(); }
+      else if (d.hzlv !== undefined) { hanziLevel = +d.hzlv; openHanzi(); }
+      else if (d.hz) openHanziChar(d.hz);
+      else if (d.hzdemo) hzSetDemo(d.hzdemo);
+      else if (d.model) { P.geminiModel = d.model; save(); menu(); }
+      else if (d.apimodel) { P.apiModel = d.apimodel; save(); menu(); }
+      else if (d.apipreset) applyPreset(d.apipreset);
+      else if (d.lang) setLang(d.lang);
+      else if (d.prov) switchProvider(d.prov);
+      else if (d.go === 'chat') openChat();
+      else if (d.go === 'lessons') openLessons();
+      else if (d.go === 'gl') openGrammar();
+      else if (d.go === 'bank') openBank();
+      else if (d.go === 'hanzi') openHanzi();
+      else if (d.go === 'hzlesson') openHanziLesson();
+      else if (d.go) start(d.go);
+      else if (d.act === 'lessons') openLessons();
+      else if (d.act === 'lessonBack') openLesson(d.lesson);
+      else if (d.act === 'lessonQuiz') lessonQuiz(d.lesson);
+      else if (d.act === 'lessondone') markDone(d.lesson);
+      else if (d.act === 'bankclear') { const i = $('aiBankSearch'); if (i) { i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.focus(); } }
+      else if (d.lesson) openLesson(d.lesson);
+      else if (d.pick !== undefined) pick(+d.pick);
+      else if (d.say) send(d.say);
+      else if (d.act === 'menu') { stop(); menu(); }
+      else if (d.act === 'hzlesson') openHanziLesson();
+      else if (d.act === 'hzlessonclose') openHanzi();
+      else if (d.act === 'hzslideprev') hzGo(-1);
+      else if (d.act === 'hzslidenext') hzGo(1);
+      else if (d.act === 'hzslidefull') hzDeckFull();
+      else if (d.act === 'hzback') openHanzi();
+      else if (d.act === 'hzplay') hzPlay();
+      else if (d.act === 'hzpause') hzPause();
+      else if (d.act === 'hzprev') hzStep(-1);
+      else if (d.act === 'hznext') hzStep(1);
+      else if (d.act === 'hzfull') hzFull();
+      else if (d.act === 'hzspeed') { hanziSpeed = hanziSpeed === 0.75 ? 1 : hanziSpeed === 1 ? 1.5 : 0.75; openHanziChar(hanziChar); }
+      else if (d.act === 'next') { run.i++; if (run.i < run.items.length) question(); else finish(); }
+      else if (d.act === 'again') start(run.kind);
+      else if (d.act === 'send') { const i = $('aiInput'); const v = i.value; i.value = ''; send(v); }
+      else if (d.act === 'stopgen') { if (ctl) ctl.abort(); }
+      else if (d.act === 'floatToggle') { floatOpen = !floatOpen; const p = $('aiFloatPanel'); if (p) p.hidden = !floatOpen; if (floatOpen) { renderMiniLog(); const i = $('aiFloatInput'); if (i) i.focus(); } }
+      else if (d.act === 'floatClose') { floatOpen = false; const p = $('aiFloatPanel'); if (p) p.hidden = true; }
+      else if (d.act === 'floatSend') { const i = $('aiFloatInput'); if (i) { const v = i.value; i.value = ''; miniSend(v); } }
+      else if (d.act === 'clear') { P.wrong = []; save(); menu(); }
+      else if (d.act === 'savekey') saveKey();
+      else if (d.act === 'savemodel') saveModel();
+      else if (d.act === 'apisave') saveApi();
+      else if (d.act === 'listmodels') listModels();
+      else if (d.act === 'apimodels') listApiModels();
+      else if (d.act === 'test') testProvider();
+      else if (d.act === 'copy') {
+        const done = () => { t.textContent = L('Kopyalandı ✓', 'Copied ✓', '已复制 ✓'); };
+        const fail = () => { t.textContent = L('Kopyalanamadı', 'Copy failed', '复制失败'); };
+        try { navigator.clipboard.writeText(persona()).then(done, fail); } catch (err) { fail(); }
+      }
+    };
+    root.oninput = (e) => {
+      if (e.target.id === 'hanziSearch') { hanziQuery = e.target.value; renderHanziGrid(); return; }
+      if (e.target.id !== 'aiBankSearch') return;
+      const q = e.target.value.trim().toLowerCase();
+      const list = $('aiBankList');
+      if (!list) return;
+      let n = 0;
+      list.querySelectorAll('.ai-brow').forEach((row) => {
+        const show = !q || (row.dataset.key || '').includes(q);
+        row.hidden = !show;
+        if (show) n++;
+      });
+      const c = $('aiBankCount');
+      if (c) c.textContent = n + ' ' + T('wordCount');
+    };
+    root.onkeydown = (e) => {
+      if (hzDeckOpen && !e.isComposing) {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); hzGo(1); return; }
+        if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); hzGo(-1); return; }
+        if (e.key === 'f' || e.key === 'F') { e.preventDefault(); hzDeckFull(); return; }
+        if (e.key === 'Escape' && !document.fullscreenElement) {
+          e.preventDefault();
+          const deck = $('hzDeck');
+          if (deck && deck.classList.contains('presenting')) { deck.classList.remove('presenting'); return; }
+          openHanzi(); return;
+        }
+      }
+      if (hanziChar && !e.isComposing && (e.key === ' ' || e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        e.preventDefault();
+        if (e.key === ' ') hzPlay();
+        else hzStep(e.key === 'ArrowRight' ? 1 : -1);
+        return;
+      }
+      if (e.key !== 'Enter' || e.isComposing) return;
+      if (e.target.id === 'aiInput') { e.preventDefault(); const b = root.querySelector('[data-act="send"]'); if (b) b.click(); }
+      if (e.target.id === 'aiFloatInput') { e.preventDefault(); const b = root.querySelector('[data-act="floatSend"]'); if (b) b.click(); }
+    };
+  }
+
+  return { open, stop, answer, quiz, correctSentence, setLang, P, DATA };
+})();

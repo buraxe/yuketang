@@ -1,0 +1,2549 @@
+[
+  {
+    "id": "1-1",
+    "l": 1,
+    "zh": "你好，汉语！",
+    "tr": "Merhaba, Çince!",
+    "en": "Hello, Chinese!",
+    "goal": "Selamlaşma, kendini tanıtma, basit evet/hayır soruları.",
+    "goalEn": "Greetings, introducing yourself, and simple yes/no questions.",
+    "g": [
+      "shi",
+      "ma",
+      "ne"
+    ],
+    "words": [
+      "你",
+      "您",
+      "好",
+      "我",
+      "他",
+      "她",
+      "我们",
+      "你们",
+      "他们",
+      "老师",
+      "学生",
+      "同学",
+      "朋友",
+      "名字",
+      "叫",
+      "什么",
+      "谁",
+      "吗",
+      "呢",
+      "是",
+      "不",
+      "认识",
+      "请",
+      "请问",
+      "谢谢",
+      "再见",
+      "对不起",
+      "没关系"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你好！",
+        "py": "Nǐ hǎo!",
+        "tr": "Merhaba!",
+        "en": "Hello!"
+      },
+      {
+        "who": "B",
+        "zh": "你好！我叫安娜。",
+        "py": "Nǐ hǎo! Wǒ jiào Ānnà.",
+        "tr": "Merhaba! Benim adım Anna.",
+        "en": "Hello! My name is Anna."
+      },
+      {
+        "who": "A",
+        "zh": "你是学生吗？",
+        "py": "Nǐ shì xuésheng ma?",
+        "tr": "Öğrenci misin?",
+        "en": "Are you a student?"
+      },
+      {
+        "who": "B",
+        "zh": "是，我是大学生。你呢？",
+        "py": "Shì, wǒ shì dàxuéshēng. Nǐ ne?",
+        "tr": "Evet, üniversite öğrencisiyim. Sen?",
+        "en": "Yes, I am a university student. And you?"
+      },
+      {
+        "who": "A",
+        "zh": "我也是学生。认识你很高兴。",
+        "py": "Wǒ yě shì xuésheng. Rènshi nǐ hěn gāoxìng.",
+        "tr": "Ben de öğrenciyim. Tanıştığımıza memnun oldum.",
+        "en": "I am a student too. Nice to meet you."
+      }
+    ]
+  },
+  {
+    "id": "1-2",
+    "l": 1,
+    "zh": "数字与时间",
+    "tr": "Sayılar ve zaman",
+    "en": "Numbers and Time",
+    "goal": "1–1000 sayıları, saat, tarih, gün ve hafta ifadeleri.",
+    "goalEn": "Numbers 1–1000, telling time, dates, days and weeks.",
+    "g": [
+      "qwords",
+      "ji",
+      "time",
+      "clf"
+    ],
+    "words": [
+      "一",
+      "二",
+      "三",
+      "四",
+      "五",
+      "六",
+      "七",
+      "八",
+      "九",
+      "十",
+      "百",
+      "千",
+      "零",
+      "两",
+      "几",
+      "多少",
+      "个",
+      "岁",
+      "天",
+      "年",
+      "月",
+      "日",
+      "星期",
+      "星期天",
+      "上午",
+      "中午",
+      "下午",
+      "晚上",
+      "点",
+      "分",
+      "分钟",
+      "现在",
+      "今天",
+      "明天",
+      "昨天",
+      "今年",
+      "明年",
+      "去年",
+      "时候",
+      "时间"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "今天几月几号？",
+        "py": "Jīntiān jǐ yuè jǐ hào?",
+        "tr": "Bugün ayın kaçı?",
+        "en": "What is the date today?"
+      },
+      {
+        "who": "B",
+        "zh": "今天五月八号，星期天。",
+        "py": "Jīntiān wǔ yuè bā hào, xīngqītiān.",
+        "tr": "Bugün 8 Mayıs, pazar.",
+        "en": "Today is May 8th, Sunday."
+      },
+      {
+        "who": "A",
+        "zh": "现在几点？",
+        "py": "Xiànzài jǐ diǎn?",
+        "tr": "Saat kaç?",
+        "en": "What time is it now?"
+      },
+      {
+        "who": "B",
+        "zh": "上午十点二十分。",
+        "py": "Shàngwǔ shí diǎn èrshí fēn.",
+        "tr": "Sabah 10.20.",
+        "en": "10:20 a.m."
+      },
+      {
+        "who": "A",
+        "zh": "你几点下课？",
+        "py": "Nǐ jǐ diǎn xiàkè?",
+        "tr": "Saat kaçta dersten çıkıyorsun?",
+        "en": "What time does your class end?"
+      },
+      {
+        "who": "B",
+        "zh": "十一点半。",
+        "py": "Shíyī diǎn bàn.",
+        "tr": "11.30.",
+        "en": "11:30."
+      }
+    ]
+  },
+  {
+    "id": "1-3",
+    "l": 1,
+    "zh": "我的家人",
+    "tr": "Ailem",
+    "en": "My Family",
+    "goal": "Aile üyelerini tanıtma, sahiplik (有) ve 的 eki.",
+    "goalEn": "Introducing family members, possession with 有, and the particle 的.",
+    "g": [
+      "you",
+      "de",
+      "he"
+    ],
+    "words": [
+      "爸爸",
+      "妈妈",
+      "哥哥",
+      "姐姐",
+      "弟弟",
+      "妹妹",
+      "儿子",
+      "女儿",
+      "孩子",
+      "家人",
+      "男",
+      "女",
+      "先生",
+      "女士",
+      "小朋友",
+      "男朋友",
+      "女朋友",
+      "爱",
+      "喜欢",
+      "家",
+      "有",
+      "没有",
+      "和",
+      "都",
+      "也"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你家有几个人？",
+        "py": "Nǐ jiā yǒu jǐ ge rén?",
+        "tr": "Ailende kaç kişi var?",
+        "en": "How many people are there in your family?"
+      },
+      {
+        "who": "B",
+        "zh": "我家有四个人：爸爸、妈妈、姐姐和我。",
+        "py": "Wǒ jiā yǒu sì ge rén: bàba, māma, jiějie hé wǒ.",
+        "tr": "Ailemde dört kişi var: babam, annem, ablam ve ben.",
+        "en": "There are four people in my family: my dad, my mom, my older sister and me."
+      },
+      {
+        "who": "A",
+        "zh": "你有哥哥吗？",
+        "py": "Nǐ yǒu gēge ma?",
+        "tr": "Ağabeyin var mı?",
+        "en": "Do you have an older brother?"
+      },
+      {
+        "who": "B",
+        "zh": "没有，我有一个姐姐。",
+        "py": "Méiyǒu, wǒ yǒu yí ge jiějie.",
+        "tr": "Hayır, bir ablam var.",
+        "en": "No, I have one older sister."
+      },
+      {
+        "who": "A",
+        "zh": "你姐姐做什么工作？",
+        "py": "Nǐ jiějie zuò shénme gōngzuò?",
+        "tr": "Ablan ne iş yapıyor?",
+        "en": "What does your older sister do?"
+      },
+      {
+        "who": "B",
+        "zh": "她是老师，她很喜欢孩子。",
+        "py": "Tā shì lǎoshī, tā hěn xǐhuan háizi.",
+        "tr": "O öğretmen, çocukları çok seviyor.",
+        "en": "She is a teacher; she loves children very much."
+      }
+    ]
+  },
+  {
+    "id": "1-4",
+    "l": 1,
+    "zh": "吃饭喝水",
+    "tr": "Yemek ve içmek",
+    "en": "Eating and Drinking",
+    "goal": "Yemek adları, sipariş verme, fiyat sorma ve 太…了 kalıbı.",
+    "goalEn": "Food names, ordering, asking prices, and the 太…了 pattern.",
+    "g": [
+      "clf",
+      "tai",
+      "hen"
+    ],
+    "words": [
+      "吃",
+      "喝",
+      "饭",
+      "米饭",
+      "面条儿",
+      "包子",
+      "饺子",
+      "鸡蛋",
+      "面包",
+      "菜",
+      "水果",
+      "苹果",
+      "茶",
+      "牛奶",
+      "水",
+      "好吃",
+      "早饭",
+      "午饭",
+      "晚饭",
+      "做",
+      "做饭",
+      "饭店",
+      "商店",
+      "超市",
+      "买",
+      "卖",
+      "钱",
+      "块",
+      "元",
+      "便宜",
+      "贵",
+      "杯子"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你早饭吃什么？",
+        "py": "Nǐ zǎofàn chī shénme?",
+        "tr": "Kahvaltıda ne yiyorsun?",
+        "en": "What do you eat for breakfast?"
+      },
+      {
+        "who": "B",
+        "zh": "我吃面包、鸡蛋，喝牛奶。",
+        "py": "Wǒ chī miànbāo, jīdàn, hē niúnǎi.",
+        "tr": "Ekmek, yumurta yiyorum, süt içiyorum.",
+        "en": "I eat bread and eggs, and I drink milk."
+      },
+      {
+        "who": "A",
+        "zh": "中午我们去饭店吃饭吧。",
+        "py": "Zhōngwǔ wǒmen qù fàndiàn chīfàn ba.",
+        "tr": "Öğlen restorana yemek yemeye gidelim.",
+        "en": "Let's go to a restaurant for lunch."
+      },
+      {
+        "who": "B",
+        "zh": "好！我想吃饺子。",
+        "py": "Hǎo! Wǒ xiǎng chī jiǎozi.",
+        "tr": "Olur! Mantı yemek istiyorum.",
+        "en": "Okay! I want to eat dumplings."
+      },
+      {
+        "who": "A",
+        "zh": "这儿的饺子很好吃，也很便宜。",
+        "py": "Zhèr de jiǎozi hěn hǎochī, yě hěn piányi.",
+        "tr": "Buradaki mantı çok lezzetli ve ucuz.",
+        "en": "The dumplings here are very tasty and cheap."
+      }
+    ]
+  },
+  {
+    "id": "1-5",
+    "l": 1,
+    "zh": "我的房间",
+    "tr": "Odam",
+    "en": "My Room",
+    "goal": "Ev/oda sözcükleri, 在 + yer ve 的 ile aitlik.",
+    "goalEn": "Home and room words, 在 + place, and possession with 的.",
+    "g": [
+      "zai",
+      "de",
+      "clf"
+    ],
+    "words": [
+      "家",
+      "房间",
+      "桌子",
+      "椅子",
+      "杯子",
+      "书",
+      "电视",
+      "电脑",
+      "手机",
+      "电话",
+      "里",
+      "上",
+      "下",
+      "前",
+      "后",
+      "边",
+      "外",
+      "这里",
+      "那里",
+      "哪儿",
+      "哪",
+      "在",
+      "住",
+      "坐",
+      "有",
+      "没有",
+      "的"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你住哪儿？",
+        "py": "Nǐ zhù nǎr?",
+        "tr": "Nerede oturuyorsun?",
+        "en": "Where do you live?"
+      },
+      {
+        "who": "B",
+        "zh": "我住在学校旁边。",
+        "py": "Wǒ zhù zài xuéxiào pángbiān.",
+        "tr": "Okulun yanında oturuyorum.",
+        "en": "I live next to the school."
+      },
+      {
+        "who": "A",
+        "zh": "你的房间大吗？",
+        "py": "Nǐ de fángjiān dà ma?",
+        "tr": "Odan büyük mü?",
+        "en": "Is your room big?"
+      },
+      {
+        "who": "B",
+        "zh": "不大，但是很好。",
+        "py": "Bú dà, dànshì hěn hǎo.",
+        "tr": "Büyük değil ama güzel.",
+        "en": "Not big, but nice."
+      },
+      {
+        "who": "A",
+        "zh": "房间里有什么？",
+        "py": "Fángjiān lǐ yǒu shénme?",
+        "tr": "Odada ne var?",
+        "en": "What is in the room?"
+      },
+      {
+        "who": "B",
+        "zh": "有一张桌子、两把椅子、一个电脑和一张床。",
+        "py": "Yǒu yì zhāng zhuōzi, liǎng bǎ yǐzi, yí ge diànnǎo hé yì zhāng chuáng.",
+        "tr": "Bir masa, iki sandalye, bir bilgisayar ve bir yatak var.",
+        "en": "There is a desk, two chairs, a computer and a bed."
+      }
+    ]
+  },
+  {
+    "id": "1-6",
+    "l": 1,
+    "zh": "学习汉语",
+    "tr": "Çince öğreniyorum",
+    "en": "Learning Chinese",
+    "goal": "Okul ve ders sözcükleri, 了/不/没 ile olumlu-olumsuz cümleler.",
+    "goalEn": "School and class words, and affirmative/negative sentences with 了/不/没.",
+    "g": [
+      "le",
+      "bu",
+      "mei"
+    ],
+    "words": [
+      "学",
+      "学习",
+      "学校",
+      "大学",
+      "中学",
+      "小学",
+      "课",
+      "上课",
+      "下课",
+      "读",
+      "读书",
+      "写",
+      "字",
+      "汉字",
+      "汉语",
+      "中文",
+      "书",
+      "本",
+      "知道",
+      "觉得",
+      "问题",
+      "问",
+      "说",
+      "听",
+      "看",
+      "看见",
+      "听见",
+      "老师",
+      "学生",
+      "同学"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你学习什么？",
+        "py": "Nǐ xuéxí shénme?",
+        "tr": "Ne okuyorsun?",
+        "en": "What do you study?"
+      },
+      {
+        "who": "B",
+        "zh": "我学习汉语。",
+        "py": "Wǒ xuéxí Hànyǔ.",
+        "tr": "Çince öğreniyorum.",
+        "en": "I study Chinese."
+      },
+      {
+        "who": "A",
+        "zh": "汉语难吗？",
+        "py": "Hànyǔ nán ma?",
+        "tr": "Çince zor mu?",
+        "en": "Is Chinese difficult?"
+      },
+      {
+        "who": "B",
+        "zh": "汉字有点儿难，但是很好。",
+        "py": "Hànzì yǒudiǎnr nán, dànshì hěn hǎo.",
+        "tr": "Çince karakterler biraz zor ama güzel.",
+        "en": "Chinese characters are a bit difficult, but they are beautiful."
+      },
+      {
+        "who": "A",
+        "zh": "你每天上课吗？",
+        "py": "Nǐ měitiān shàngkè ma?",
+        "tr": "Her gün derse giriyor musun?",
+        "en": "Do you have class every day?"
+      },
+      {
+        "who": "B",
+        "zh": "我星期一到星期五上课。",
+        "py": "Wǒ xīngqīyī dào xīngqīwǔ shàngkè.",
+        "tr": "Pazartesiden cumaya dersim var.",
+        "en": "I have class from Monday to Friday."
+      }
+    ]
+  },
+  {
+    "id": "1-7",
+    "l": 1,
+    "zh": "我的一天",
+    "tr": "Bir günüm",
+    "en": "My Day",
+    "goal": "Günlük rutin fiilleri, saat söyleme ve 都/也.",
+    "goalEn": "Daily routine verbs, telling time, and 都/也.",
+    "g": [
+      "le",
+      "zai",
+      "dou"
+    ],
+    "words": [
+      "起床",
+      "睡觉",
+      "睡",
+      "工作",
+      "上班",
+      "下班",
+      "休息",
+      "玩",
+      "去",
+      "来",
+      "回",
+      "到",
+      "开",
+      "坐",
+      "住",
+      "穿",
+      "吃",
+      "喝",
+      "买",
+      "找",
+      "打电话",
+      "电话",
+      "电影",
+      "唱",
+      "歌",
+      "高兴",
+      "忙",
+      "早",
+      "晚",
+      "现在",
+      "时候"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你每天几点起床？",
+        "py": "Nǐ měitiān jǐ diǎn qǐchuáng?",
+        "tr": "Her gün saat kaçta kalkıyorsun?",
+        "en": "What time do you get up every day?"
+      },
+      {
+        "who": "B",
+        "zh": "我七点起床，八点上班。",
+        "py": "Wǒ qī diǎn qǐchuáng, bā diǎn shàngbān.",
+        "tr": "7'de kalkıyorum, 8'de işe gidiyorum.",
+        "en": "I get up at seven and go to work at eight."
+      },
+      {
+        "who": "A",
+        "zh": "下午你做什么？",
+        "py": "Xiàwǔ nǐ zuò shénme?",
+        "tr": "Öğleden sonra ne yapıyorsun?",
+        "en": "What do you do in the afternoon?"
+      },
+      {
+        "who": "B",
+        "zh": "我六点下班，然后回家做饭。",
+        "py": "Wǒ liù diǎn xiàbān, ránhòu huí jiā zuòfàn.",
+        "tr": "6'da işten çıkıyorum, sonra eve gidip yemek yapıyorum.",
+        "en": "I finish work at six, then go home and cook."
+      },
+      {
+        "who": "A",
+        "zh": "晚上你做什么？",
+        "py": "Wǎnshang nǐ zuò shénme?",
+        "tr": "Akşam ne yapıyorsun?",
+        "en": "What do you do in the evening?"
+      },
+      {
+        "who": "B",
+        "zh": "我看看电视，听听歌，十点睡觉。",
+        "py": "Wǒ kànkan diànshì, tīngting gē, shí diǎn shuìjiào.",
+        "tr": "Biraz TV izliyorum, müzik dinliyorum, 10'da yatıyorum.",
+        "en": "I watch some TV, listen to music, and go to bed at ten."
+      }
+    ]
+  },
+  {
+    "id": "1-8",
+    "l": 1,
+    "zh": "天气怎么样？",
+    "tr": "Hava nasıl?",
+    "en": "How Is the Weather?",
+    "goal": "Hava durumu, sıfat cümleleri, 太…了 ve 有点儿.",
+    "goalEn": "Weather, adjective sentences, 太…了 and 有点儿.",
+    "g": [
+      "tai",
+      "hen",
+      "adjpred"
+    ],
+    "words": [
+      "天气",
+      "雨",
+      "下雨",
+      "雪",
+      "冷",
+      "热",
+      "好",
+      "高兴",
+      "忙",
+      "病",
+      "生病",
+      "医生",
+      "医院",
+      "看病",
+      "太",
+      "非常",
+      "很",
+      "有点儿",
+      "一点儿",
+      "大",
+      "小",
+      "多",
+      "少",
+      "新",
+      "好看",
+      "好听",
+      "好玩儿",
+      "怎么样"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "今天天气怎么样？",
+        "py": "Jīntiān tiānqì zěnmeyàng?",
+        "tr": "Bugün hava nasıl?",
+        "en": "How is the weather today?"
+      },
+      {
+        "who": "B",
+        "zh": "今天很冷，还下雨。",
+        "py": "Jīntiān hěn lěng, hái xiàyǔ.",
+        "tr": "Bugün çok soğuk, ayrıca yağmur yağıyor.",
+        "en": "It is very cold today, and it is also raining."
+      },
+      {
+        "who": "A",
+        "zh": "明天呢？",
+        "py": "Míngtiān ne?",
+        "tr": "Yarın peki?",
+        "en": "What about tomorrow?"
+      },
+      {
+        "who": "B",
+        "zh": "明天不冷，也不下雨。",
+        "py": "Míngtiān bù lěng, yě bù xiàyǔ.",
+        "tr": "Yarın soğuk değil, yağmur da yok.",
+        "en": "Tomorrow it will not be cold, and it will not rain."
+      },
+      {
+        "who": "A",
+        "zh": "太好了！我们去玩儿吧。",
+        "py": "Tài hǎo le! Wǒmen qù wánr ba.",
+        "tr": "Çok iyi! Gidip eğlenelim.",
+        "en": "Great! Let's go out and have fun."
+      },
+      {
+        "who": "B",
+        "zh": "好，我一点儿也不忙。",
+        "py": "Hǎo, wǒ yìdiǎnr yě bù máng.",
+        "tr": "Olur, hiç meşgul değilim.",
+        "en": "Okay, I am not busy at all."
+      }
+    ]
+  },
+  {
+    "id": "1-9",
+    "l": 1,
+    "zh": "买东西",
+    "tr": "Alışveriş",
+    "en": "Shopping",
+    "goal": "Fiyat sorma, ölçü sözcükleri, renk ve kıyafet.",
+    "goalEn": "Asking prices, measure words, colors and clothes.",
+    "g": [
+      "ji",
+      "clf",
+      "qwords"
+    ],
+    "words": [
+      "商店",
+      "超市",
+      "书店",
+      "店",
+      "买",
+      "卖",
+      "钱",
+      "块",
+      "元",
+      "便宜",
+      "贵",
+      "多少",
+      "个",
+      "件",
+      "衣服",
+      "穿",
+      "漂亮",
+      "新",
+      "东西",
+      "苹果",
+      "水果",
+      "杯子",
+      "书",
+      "电视",
+      "电脑",
+      "手机"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "这件衣服多少钱？",
+        "py": "Zhè jiàn yīfu duōshao qián?",
+        "tr": "Bu kıyafet ne kadar?",
+        "en": "How much is this piece of clothing?"
+      },
+      {
+        "who": "B",
+        "zh": "三百块。",
+        "py": "Sānbǎi kuài.",
+        "tr": "300 yuan.",
+        "en": "Three hundred yuan."
+      },
+      {
+        "who": "A",
+        "zh": "太贵了！有便宜一点儿的吗？",
+        "py": "Tài guì le! Yǒu piányi yìdiǎnr de ma?",
+        "tr": "Çok pahalı! Biraz daha ucuzu var mı?",
+        "en": "That's too expensive! Do you have a cheaper one?"
+      },
+      {
+        "who": "B",
+        "zh": "有，这件一百五十块。",
+        "py": "Yǒu, zhè jiàn yìbǎi wǔshí kuài.",
+        "tr": "Var, bu 150 yuan.",
+        "en": "Yes, this one is 150 yuan."
+      },
+      {
+        "who": "A",
+        "zh": "很好看，我买这件。",
+        "py": "Hěn hǎokàn, wǒ mǎi zhè jiàn.",
+        "tr": "Çok güzel, bunu alıyorum.",
+        "en": "It looks great; I'll take this one."
+      }
+    ]
+  },
+  {
+    "id": "1-10",
+    "l": 1,
+    "zh": "出门在外",
+    "tr": "Dışarıda",
+    "en": "Out and About",
+    "goal": "Yer sorma, ulaşım araçları ve 在 + yer.",
+    "goalEn": "Asking for places, transportation, and 在 + place.",
+    "g": [
+      "zai",
+      "qwords",
+      "time"
+    ],
+    "words": [
+      "车",
+      "火车",
+      "出租车",
+      "飞机",
+      "电影院",
+      "饭店",
+      "医院",
+      "公司",
+      "中国",
+      "国",
+      "去",
+      "来",
+      "回",
+      "到",
+      "在",
+      "哪儿",
+      "这里",
+      "那里",
+      "上",
+      "下",
+      "里",
+      "外",
+      "边",
+      "前",
+      "后",
+      "坐",
+      "开",
+      "开车",
+      "住"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "请问，电影院在哪儿？",
+        "py": "Qǐngwèn, diànyǐngyuàn zài nǎr?",
+        "tr": "Affedersiniz, sinema nerede?",
+        "en": "Excuse me, where is the cinema?"
+      },
+      {
+        "who": "B",
+        "zh": "在书店前边。",
+        "py": "Zài shūdiàn qiánbiān.",
+        "tr": "Kitapçının önünde.",
+        "en": "In front of the bookstore."
+      },
+      {
+        "who": "A",
+        "zh": "怎么去？",
+        "py": "Zěnme qù?",
+        "tr": "Nasıl gidilir?",
+        "en": "How do I get there?"
+      },
+      {
+        "who": "B",
+        "zh": "坐出租车去，十分钟到。",
+        "py": "Zuò chūzūchē qù, shí fēnzhōng dào.",
+        "tr": "Taksiyle git, on dakikada varırsın.",
+        "en": "Take a taxi; you'll arrive in ten minutes."
+      },
+      {
+        "who": "A",
+        "zh": "谢谢！",
+        "py": "Xièxie!",
+        "tr": "Teşekkürler!",
+        "en": "Thank you!"
+      },
+      {
+        "who": "B",
+        "zh": "不客气！",
+        "py": "Bú kèqi!",
+        "tr": "Rica ederim!",
+        "en": "You're welcome!"
+      }
+    ]
+  },
+  {
+    "id": "2-1",
+    "l": 2,
+    "zh": "颜色与衣服",
+    "tr": "Renkler ve kıyafet",
+    "en": "Colors and Clothes",
+    "goal": "Renkler, kıyafet alışverişi ve 比 karşılaştırması.",
+    "goalEn": "Colors, clothes shopping, and 比 comparisons.",
+    "g": [
+      "clf2",
+      "de-comp",
+      "bi"
+    ],
+    "words": [
+      "颜色",
+      "白色",
+      "黑色",
+      "红色",
+      "绿色",
+      "裤子",
+      "手表",
+      "眼睛",
+      "高",
+      "个子",
+      "长",
+      "头",
+      "手",
+      "身体",
+      "舒服",
+      "疼",
+      "药",
+      "药店",
+      "穿",
+      "衣服",
+      "漂亮"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你喜欢什么颜色？",
+        "py": "Nǐ xǐhuan shénme yánsè?",
+        "tr": "Hangi rengi seversin?",
+        "en": "What color do you like?"
+      },
+      {
+        "who": "B",
+        "zh": "我喜欢白色和绿色。",
+        "py": "Wǒ xǐhuan báisè hé lǜsè.",
+        "tr": "Beyaz ve yeşili severim.",
+        "en": "I like white and green."
+      },
+      {
+        "who": "A",
+        "zh": "这条裤子怎么样？",
+        "py": "Zhè tiáo kùzi zěnmeyàng?",
+        "tr": "Bu pantolon nasıl?",
+        "en": "How about these pants?"
+      },
+      {
+        "who": "B",
+        "zh": "很好看，但是有点儿长。",
+        "py": "Hěn hǎokàn, dànshì yǒudiǎnr cháng.",
+        "tr": "Çok güzel ama biraz uzun.",
+        "en": "They look great, but they are a bit long."
+      },
+      {
+        "who": "A",
+        "zh": "有短一点儿的吗？",
+        "py": "Yǒu duǎn yìdiǎnr de ma?",
+        "tr": "Biraz kısa olanı var mı?",
+        "en": "Do you have a shorter pair?"
+      },
+      {
+        "who": "B",
+        "zh": "有，您试试这条。",
+        "py": "Yǒu, nín shìshi zhè tiáo.",
+        "tr": "Var, bunu deneyin.",
+        "en": "Yes, try this pair."
+      }
+    ]
+  },
+  {
+    "id": "2-2",
+    "l": 2,
+    "zh": "身体不舒服",
+    "tr": "Vücudum rahatsız",
+    "en": "Feeling Unwell",
+    "goal": "Sağlık sorunları, 了 ve 得 derece tamamlayıcısı.",
+    "goalEn": "Health problems, 了, and the 得 degree complement.",
+    "g": [
+      "le",
+      "de-comp",
+      "hai"
+    ],
+    "words": [
+      "身体",
+      "舒服",
+      "疼",
+      "药",
+      "药店",
+      "看病",
+      "病",
+      "生病",
+      "医院",
+      "医生",
+      "休息",
+      "累",
+      "眼睛",
+      "头",
+      "手",
+      "睡觉",
+      "起床",
+      "发烧",
+      "感冒"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你怎么了？",
+        "py": "Nǐ zěnme le?",
+        "tr": "Ne oldu?",
+        "en": "What's wrong?"
+      },
+      {
+        "who": "B",
+        "zh": "我头很疼，身体不舒服。",
+        "py": "Wǒ tóu hěn téng, shēntǐ bù shūfu.",
+        "tr": "Başım çok ağrıyor, vücudum rahatsız.",
+        "en": "My head hurts a lot, and I feel unwell."
+      },
+      {
+        "who": "A",
+        "zh": "你吃药了吗？",
+        "py": "Nǐ chī yào le ma?",
+        "tr": "İlaç içtin mi?",
+        "en": "Did you take medicine?"
+      },
+      {
+        "who": "B",
+        "zh": "吃了，但是还疼。",
+        "py": "Chī le, dànshì hái téng.",
+        "tr": "İçtim ama hâlâ ağrıyor.",
+        "en": "I did, but it still hurts."
+      },
+      {
+        "who": "A",
+        "zh": "我们去医院看看吧。",
+        "py": "Wǒmen qù yīyuàn kànkan ba.",
+        "tr": "Hastaneye gidip bakalım.",
+        "en": "Let's go to the hospital and have a look."
+      },
+      {
+        "who": "B",
+        "zh": "好，我们走吧。",
+        "py": "Hǎo, wǒmen zǒu ba.",
+        "tr": "Tamam, gidelim.",
+        "en": "Okay, let's go."
+      }
+    ]
+  },
+  {
+    "id": "2-3",
+    "l": 2,
+    "zh": "怎么去机场",
+    "tr": "Havaalanına nasıl gidilir?",
+    "en": "How to Get to the Airport",
+    "goal": "Ulaşım, yön tamamlayıcıları ve 从…到… / 离.",
+    "goalEn": "Transportation, directional complements, and 从…到… / 离.",
+    "g": [
+      "cong-dao",
+      "li",
+      "bie"
+    ],
+    "words": [
+      "车站",
+      "地铁",
+      "公交车",
+      "打车",
+      "机场",
+      "机票",
+      "票",
+      "门票",
+      "路",
+      "路上",
+      "走",
+      "走路",
+      "跑",
+      "飞",
+      "进",
+      "出",
+      "回来",
+      "回去",
+      "出来",
+      "出去",
+      "过来",
+      "过去",
+      "上来",
+      "上去",
+      "下来",
+      "下去",
+      "远",
+      "近",
+      "离",
+      "往"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你怎么去机场？",
+        "py": "Nǐ zěnme qù jīchǎng?",
+        "tr": "Havaalanına nasıl gidiyorsun?",
+        "en": "How do you get to the airport?"
+      },
+      {
+        "who": "B",
+        "zh": "我坐地铁，然后打车。",
+        "py": "Wǒ zuò dìtiě, ránhòu dǎchē.",
+        "tr": "Metroya binip sonra taksiye bineceğim.",
+        "en": "I take the subway, then a taxi."
+      },
+      {
+        "who": "A",
+        "zh": "机场离这儿远吗？",
+        "py": "Jīchǎng lí zhèr yuǎn ma?",
+        "tr": "Havaalanı buradan uzak mı?",
+        "en": "Is the airport far from here?"
+      },
+      {
+        "who": "B",
+        "zh": "不远，坐车半个小时。",
+        "py": "Bù yuǎn, zuò chē bàn ge xiǎoshí.",
+        "tr": "Uzak değil, arabayla yarım saat.",
+        "en": "Not far; it takes half an hour by car."
+      },
+      {
+        "who": "A",
+        "zh": "你的飞机几点？",
+        "py": "Nǐ de fēijī jǐ diǎn?",
+        "tr": "Uçağın saat kaçta?",
+        "en": "What time is your flight?"
+      },
+      {
+        "who": "B",
+        "zh": "下午三点。别忘了！",
+        "py": "Xiàwǔ sān diǎn. Bié wàng le!",
+        "tr": "Öğleden sonra üç. Unutma!",
+        "en": "Three in the afternoon. Don't forget!"
+      }
+    ]
+  },
+  {
+    "id": "2-4",
+    "l": 2,
+    "zh": "考试周",
+    "tr": "Sınav haftası",
+    "en": "Exam Week",
+    "goal": "Okul hayatı, deneyim 过 ve 就/才.",
+    "goalEn": "School life, the experience marker 过, and 就/才.",
+    "g": [
+      "guo",
+      "jiu-cai",
+      "de-comp",
+      "xian-ranhou"
+    ],
+    "words": [
+      "班",
+      "教室",
+      "教",
+      "考试",
+      "考",
+      "题",
+      "本子",
+      "笔",
+      "书包",
+      "开始",
+      "开学",
+      "懂",
+      "记得",
+      "忘",
+      "准备",
+      "介绍",
+      "姓",
+      "姓名",
+      "高中",
+      "大学",
+      "中学",
+      "学生",
+      "老师"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你在哪个班？",
+        "py": "Nǐ zài nǎ ge bān?",
+        "tr": "Hangi sınıftasın?",
+        "en": "Which class are you in?"
+      },
+      {
+        "who": "B",
+        "zh": "我在二班。",
+        "py": "Wǒ zài èr bān.",
+        "tr": "İkinci sınıftayım.",
+        "en": "I am in Class Two."
+      },
+      {
+        "who": "A",
+        "zh": "明天有考试吗？",
+        "py": "Míngtiān yǒu kǎoshì ma?",
+        "tr": "Yarın sınav var mı?",
+        "en": "Is there an exam tomorrow?"
+      },
+      {
+        "who": "B",
+        "zh": "有，我还没准备。",
+        "py": "Yǒu, wǒ hái méi zhǔnbèi.",
+        "tr": "Var, hâlâ hazırlanmadım.",
+        "en": "Yes, and I haven't prepared yet."
+      },
+      {
+        "who": "A",
+        "zh": "你看了吗？",
+        "py": "Nǐ kàn le ma?",
+        "tr": "Baktın mı?",
+        "en": "Did you look at the questions?"
+      },
+      {
+        "who": "B",
+        "zh": "看了，但是有的题不懂。",
+        "py": "Kàn le, dànshì yǒude tí bù dǒng.",
+        "tr": "Baktım ama bazı soruları anlamadım.",
+        "en": "I did, but I don't understand some of them."
+      }
+    ]
+  },
+  {
+    "id": "2-5",
+    "l": 2,
+    "zh": "生日快乐",
+    "tr": "Doğum günün kutlu olsun",
+    "en": "Happy Birthday",
+    "goal": "Aile ve arkadaşlar, 的 aitliği, 跟…一起 ve 给.",
+    "goalEn": "Family and friends, possessive 的, 跟…一起 and 给.",
+    "g": [
+      "de",
+      "gen",
+      "gei"
+    ],
+    "words": [
+      "爷爷",
+      "奶奶",
+      "妻子",
+      "丈夫",
+      "男孩儿",
+      "女孩儿",
+      "小孩儿",
+      "小时候",
+      "自己",
+      "一起",
+      "介绍",
+      "生日",
+      "快乐",
+      "喜欢",
+      "爱",
+      "家",
+      "朋友",
+      "同学",
+      "名字"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "今天是你的生日吗？",
+        "py": "Jīntiān shì nǐ de shēngrì ma?",
+        "tr": "Bugün doğum günün mü?",
+        "en": "Is today your birthday?"
+      },
+      {
+        "who": "B",
+        "zh": "是！我三十岁了。",
+        "py": "Shì! Wǒ sānshí suì le.",
+        "tr": "Evet! Otuz yaşındayım.",
+        "en": "Yes! I am thirty years old."
+      },
+      {
+        "who": "A",
+        "zh": "生日快乐！这是给你的。",
+        "py": "Shēngrì kuàilè! Zhè shì gěi nǐ de.",
+        "tr": "Doğum günün kutlu olsun! Bu sana.",
+        "en": "Happy birthday! This is for you."
+      },
+      {
+        "who": "B",
+        "zh": "谢谢！请进，我介绍我的家人。",
+        "py": "Xièxie! Qǐng jìn, wǒ jièshào wǒ de jiārén.",
+        "tr": "Teşekkürler! Gir, ailemi tanıtayım.",
+        "en": "Thank you! Come in; let me introduce my family."
+      },
+      {
+        "who": "A",
+        "zh": "这是你的妻子吗？",
+        "py": "Zhè shì nǐ de qīzi ma?",
+        "tr": "Bu eşin mi?",
+        "en": "Is this your wife?"
+      },
+      {
+        "who": "B",
+        "zh": "是，我们在一起十年了。",
+        "py": "Shì, wǒmen zài yìqǐ shí nián le.",
+        "tr": "Evet, on yıldır birlikteyiz.",
+        "en": "Yes, we have been together for ten years."
+      }
+    ]
+  },
+  {
+    "id": "2-6",
+    "l": 2,
+    "zh": "喝茶吃饭",
+    "tr": "Çay ve yemek",
+    "en": "Tea and Food",
+    "goal": "İçecekler, lokanta, 过 deneyimi ve 太…了.",
+    "goalEn": "Drinks, restaurants, the 过 experience, and 太…了.",
+    "g": [
+      "clf",
+      "tai",
+      "guo"
+    ],
+    "words": [
+      "咖啡",
+      "红茶",
+      "绿茶",
+      "奶茶",
+      "肉",
+      "鱼",
+      "饭馆",
+      "甜",
+      "饿",
+      "饱",
+      "渴",
+      "好吃",
+      "喝",
+      "吃",
+      "米饭",
+      "水果",
+      "鸡蛋",
+      "茶",
+      "牛奶",
+      "水",
+      "菜单"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你想喝什么？",
+        "py": "Nǐ xiǎng hē shénme?",
+        "tr": "Ne içmek istersin?",
+        "en": "What would you like to drink?"
+      },
+      {
+        "who": "B",
+        "zh": "一杯绿茶，谢谢。",
+        "py": "Yì bēi lǜchá, xièxie.",
+        "tr": "Bir bardak yeşil çay, teşekkürler.",
+        "en": "A cup of green tea, please."
+      },
+      {
+        "who": "A",
+        "zh": "你吃点儿什么吗？",
+        "py": "Nǐ chī diǎnr shénme ma?",
+        "tr": "Bir şey yemek ister misin?",
+        "en": "Would you like something to eat?"
+      },
+      {
+        "who": "B",
+        "zh": "不用，我吃过饭了。",
+        "py": "Búyòng, wǒ chī guo fàn le.",
+        "tr": "Gerek yok, yemek yedim.",
+        "en": "No need; I have already eaten."
+      },
+      {
+        "who": "A",
+        "zh": "这家饭馆的鱼很好吃。",
+        "py": "Zhè jiā fànguǎn de yú hěn hǎochī.",
+        "tr": "Bu lokantanın balığı çok lezzetli.",
+        "en": "The fish at this restaurant is very tasty."
+      },
+      {
+        "who": "B",
+        "zh": "好，下次我们来这儿吃。",
+        "py": "Hǎo, xià cì wǒmen lái zhèr chī.",
+        "tr": "Tamam, gelecek sefer buraya yemeye geliriz.",
+        "en": "Okay, let's come here to eat next time."
+      }
+    ]
+  },
+  {
+    "id": "2-7",
+    "l": 2,
+    "zh": "运动与爱好",
+    "tr": "Spor ve hobiler",
+    "en": "Sports and Hobbies",
+    "goal": "Hobiler, spor fiilleri, 一边…一边… ve 一…也/都…不.",
+    "goalEn": "Hobbies, sports verbs, 一边…一边… and 一…也/都…不.",
+    "g": [
+      "neng",
+      "yibian",
+      "yi-ye"
+    ],
+    "words": [
+      "运动",
+      "足球",
+      "篮球",
+      "球",
+      "跑步",
+      "游泳",
+      "游",
+      "跳舞",
+      "爱好",
+      "有意思",
+      "没意思",
+      "上网",
+      "网上",
+      "电影",
+      "音乐",
+      "游戏",
+      "一起",
+      "每",
+      "次"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你有什么爱好？",
+        "py": "Nǐ yǒu shénme àihào?",
+        "tr": "Hobilerin neler?",
+        "en": "What hobbies do you have?"
+      },
+      {
+        "who": "B",
+        "zh": "我喜欢游泳和跑步。",
+        "py": "Wǒ xǐhuan yóuyǒng hé pǎobù.",
+        "tr": "Yüzmeyi ve koşmayı severim.",
+        "en": "I like swimming and running."
+      },
+      {
+        "who": "A",
+        "zh": "你每天运动吗？",
+        "py": "Nǐ měitiān yùndòng ma?",
+        "tr": "Her gün spor yapıyor musun?",
+        "en": "Do you exercise every day?"
+      },
+      {
+        "who": "B",
+        "zh": "我每天运动一个小时。",
+        "py": "Wǒ měitiān yùndòng yí ge xiǎoshí.",
+        "tr": "Her gün bir saat spor yapıyorum.",
+        "en": "I exercise for an hour every day."
+      },
+      {
+        "who": "A",
+        "zh": "我们一起去打篮球吧。",
+        "py": "Wǒmen yìqǐ qù dǎ lánqiú ba.",
+        "tr": "Birlikte basketbol oynamaya gidelim.",
+        "en": "Let's go play basketball together."
+      },
+      {
+        "who": "B",
+        "zh": "好啊，但是我打得不好。",
+        "py": "Hǎo a, dànshì wǒ dǎ de bù hǎo.",
+        "tr": "Olur ama iyi oynamıyorum.",
+        "en": "Sure, but I don't play well."
+      }
+    ]
+  },
+  {
+    "id": "2-8",
+    "l": 2,
+    "zh": "上网与娱乐",
+    "tr": "İnternet ve eğlence",
+    "en": "Internet and Entertainment",
+    "goal": "Medya, internet, 一边…一边… ve 就/才.",
+    "goalEn": "Media, the internet, 一边…一边… and 就/才.",
+    "g": [
+      "yibian",
+      "neng",
+      "jiu-cai"
+    ],
+    "words": [
+      "手机",
+      "上网",
+      "网上",
+      "网站",
+      "邮件",
+      "邮箱",
+      "电脑",
+      "电视",
+      "电影",
+      "照片",
+      "相机",
+      "游戏",
+      "音乐",
+      "新闻",
+      "报纸",
+      "节目",
+      "唱",
+      "跳舞",
+      "玩",
+      "有意思",
+      "没意思"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你晚上做什么？",
+        "py": "Nǐ wǎnshang zuò shénme?",
+        "tr": "Akşam ne yapıyorsun?",
+        "en": "What do you do in the evening?"
+      },
+      {
+        "who": "B",
+        "zh": "我上网看看新闻，听听音乐。",
+        "py": "Wǒ shàngwǎng kànkan xīnwén, tīngting yīnyuè.",
+        "tr": "İnternete girip haber okuyorum, müzik dinliyorum.",
+        "en": "I go online, read the news and listen to music."
+      },
+      {
+        "who": "A",
+        "zh": "你喜欢看电影吗？",
+        "py": "Nǐ xǐhuan kàn diànyǐng ma?",
+        "tr": "Film izlemeyi sever misin?",
+        "en": "Do you like watching movies?"
+      },
+      {
+        "who": "B",
+        "zh": "喜欢，但是我也喜欢玩游戏。",
+        "py": "Xǐhuan, dànshì wǒ yě xǐhuan wán yóuxì.",
+        "tr": "Severim ama oyun oynamayı da severim.",
+        "en": "I do, but I also like playing games."
+      },
+      {
+        "who": "A",
+        "zh": "这个星期天我们一起看电影吧。",
+        "py": "Zhè ge xīngqītiān wǒmen yìqǐ kàn diànyǐng ba.",
+        "tr": "Bu pazar birlikte film izleyelim.",
+        "en": "Let's watch a movie together this Sunday."
+      },
+      {
+        "who": "B",
+        "zh": "好！我买票。",
+        "py": "Hǎo! Wǒ mǎi piào.",
+        "tr": "Tamam! Ben bilet alırım.",
+        "en": "Okay! I'll buy the tickets."
+      }
+    ]
+  },
+  {
+    "id": "2-9",
+    "l": 2,
+    "zh": "在哪儿？",
+    "tr": "Nerede?",
+    "en": "Where Is It?",
+    "goal": "Yer-yön ifadeleri, 在 + yer, 从…到… ve 离.",
+    "goalEn": "Location and direction words, 在 + place, 从…到… and 离.",
+    "g": [
+      "zai",
+      "cong-dao",
+      "li"
+    ],
+    "words": [
+      "旁边",
+      "前面",
+      "后面",
+      "上面",
+      "下面",
+      "里面",
+      "外面",
+      "左边",
+      "右边",
+      "楼",
+      "路",
+      "门口",
+      "车站",
+      "离",
+      "往",
+      "从",
+      "到",
+      "进",
+      "出",
+      "上",
+      "下",
+      "里",
+      "外",
+      "边",
+      "前",
+      "后",
+      "中间"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "请问，洗手间在哪儿？",
+        "py": "Qǐngwèn, xǐshǒujiān zài nǎr?",
+        "tr": "Affedersiniz, tuvalet nerede?",
+        "en": "Excuse me, where is the restroom?"
+      },
+      {
+        "who": "B",
+        "zh": "在二楼，左边。",
+        "py": "Zài èr lóu, zuǒbian.",
+        "tr": "İkinci katta, solda.",
+        "en": "On the second floor, on the left."
+      },
+      {
+        "who": "A",
+        "zh": "从这儿怎么走？",
+        "py": "Cóng zhèr zěnme zǒu?",
+        "tr": "Buradan nasıl giderim?",
+        "en": "How do I get there from here?"
+      },
+      {
+        "who": "B",
+        "zh": "往前走，然后在门口往右。",
+        "py": "Wǎng qián zǒu, ránhòu zài ménkǒu wǎng yòu.",
+        "tr": "İleri yürü, sonra kapıda sağa dön.",
+        "en": "Walk forward, then turn right at the door."
+      },
+      {
+        "who": "A",
+        "zh": "远不远？",
+        "py": "Yuǎn bu yuǎn?",
+        "tr": "Uzak mı?",
+        "en": "Is it far?"
+      },
+      {
+        "who": "B",
+        "zh": "不远，就在上面。",
+        "py": "Bù yuǎn, jiù zài shàngmiàn.",
+        "tr": "Uzak değil, hemen yukarıda.",
+        "en": "Not far; it's just upstairs."
+      }
+    ]
+  },
+  {
+    "id": "2-10",
+    "l": 2,
+    "zh": "时间与安排",
+    "tr": "Zaman ve planlar",
+    "en": "Time and Plans",
+    "goal": "已经, 快要…了, 因为…所以… ve 虽然…但是….",
+    "goalEn": "已经, 快要…了, 因为…所以… and 虽然…但是….",
+    "g": [
+      "yijing",
+      "kuaiyao",
+      "yinwei-suoyi",
+      "suiran-danshi",
+      "keneng",
+      "juede"
+    ],
+    "words": [
+      "已经",
+      "一会儿",
+      "一起",
+      "每",
+      "次",
+      "开始",
+      "准备",
+      "可能",
+      "希望",
+      "快要",
+      "就",
+      "才",
+      "再",
+      "又",
+      "还",
+      "还是",
+      "因为",
+      "所以",
+      "虽然",
+      "但是",
+      "生日",
+      "时间",
+      "时候"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你什么时候去旅游？",
+        "py": "Nǐ shénme shíhou qù lǚyóu?",
+        "tr": "Ne zaman seyahate gidiyorsun?",
+        "en": "When are you going traveling?"
+      },
+      {
+        "who": "B",
+        "zh": "我下个星期去，已经买好票了。",
+        "py": "Wǒ xià ge xīngqī qù, yǐjīng mǎi hǎo piào le.",
+        "tr": "Gelecek hafta gidiyorum, biletimi çoktan aldım.",
+        "en": "I'm going next week; I have already bought the tickets."
+      },
+      {
+        "who": "A",
+        "zh": "你一个人去吗？",
+        "py": "Nǐ yí ge rén qù ma?",
+        "tr": "Yalnız mı gidiyorsun?",
+        "en": "Are you going alone?"
+      },
+      {
+        "who": "B",
+        "zh": "不是，我跟朋友一起去。",
+        "py": "Bú shì, wǒ gēn péngyou yìqǐ qù.",
+        "tr": "Hayır, arkadaşımla birlikte gidiyorum.",
+        "en": "No, I'm going with a friend."
+      },
+      {
+        "who": "A",
+        "zh": "为什么现在去？",
+        "py": "Wèishénme xiànzài qù?",
+        "tr": "Neden şimdi gidiyorsun?",
+        "en": "Why go now?"
+      },
+      {
+        "who": "B",
+        "zh": "因为天气很好，所以我想出去走走。",
+        "py": "Yīnwèi tiānqì hěn hǎo, suǒyǐ wǒ xiǎng chūqù zǒuzou.",
+        "tr": "Hava güzel olduğu için dışarı çıkıp yürümek istiyorum.",
+        "en": "Because the weather is nice, I want to go out and walk around."
+      }
+    ]
+  },
+  {
+    "id": "3-1",
+    "l": 3,
+    "zh": "搬家",
+    "tr": "Taşınmak",
+    "en": "Moving House",
+    "goal": "Ev, eşya, 把 cümlesi ve 被 cümlesi.",
+    "goalEn": "Home, furniture, the 把 sentence and the 被 sentence.",
+    "g": [
+      "ba",
+      "bei",
+      "duration"
+    ],
+    "words": [
+      "搬家",
+      "搬",
+      "房子",
+      "屋子",
+      "小区",
+      "邻居",
+      "环境",
+      "花园",
+      "楼梯",
+      "电梯",
+      "层",
+      "空调",
+      "冰箱",
+      "洗衣机",
+      "灯",
+      "沙发",
+      "打扫",
+      "干净",
+      "脏",
+      "卫生间",
+      "洗澡"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你什么时候搬家？",
+        "py": "Nǐ shénme shíhou bānjiā?",
+        "tr": "Ne zaman taşınıyorsun?",
+        "en": "When are you moving?"
+      },
+      {
+        "who": "B",
+        "zh": "下个月。新房子在一个安静的小区。",
+        "py": "Xià ge yuè. Xīn fángzi zài yí ge ānjìng de xiǎoqū.",
+        "tr": "Gelecek ay. Yeni ev sessiz bir sitede.",
+        "en": "Next month. The new home is in a quiet neighborhood."
+      },
+      {
+        "who": "A",
+        "zh": "房子大不大？",
+        "py": "Fángzi dà bu dà?",
+        "tr": "Ev büyük mü?",
+        "en": "Is the house big?"
+      },
+      {
+        "who": "B",
+        "zh": "不太大，但是环境很好，旁边还有一个花园。",
+        "py": "Bú tài dà, dànshì huánjìng hěn hǎo, pángbiān hái yǒu yí ge huāyuán.",
+        "tr": "Çok büyük değil ama çevresi güzel, yanında bir de bahçe var.",
+        "en": "Not very big, but the environment is nice, and there is a garden next to it."
+      },
+      {
+        "who": "A",
+        "zh": "有电梯吗？",
+        "py": "Yǒu diàntī ma?",
+        "tr": "Asansör var mı?",
+        "en": "Is there an elevator?"
+      },
+      {
+        "who": "B",
+        "zh": "有，在楼梯旁边。",
+        "py": "Yǒu, zài lóutī pángbiān.",
+        "tr": "Var, merdivenin yanında.",
+        "en": "Yes, next to the stairs."
+      }
+    ]
+  },
+  {
+    "id": "3-2",
+    "l": 3,
+    "zh": "去旅行",
+    "tr": "Seyahate çıkmak",
+    "en": "Going Traveling",
+    "goal": "Seyahat, yönler, 从…到… ve 往/向.",
+    "goalEn": "Travel, directions, 从…到… and 往/向.",
+    "g": [
+      "cong-dao",
+      "xiang-wang",
+      "duration"
+    ],
+    "words": [
+      "旅游",
+      "护照",
+      "行李",
+      "箱子",
+      "高铁",
+      "船",
+      "出发",
+      "起飞",
+      "晚点",
+      "宾馆",
+      "游客",
+      "地图",
+      "方向",
+      "东",
+      "南",
+      "西",
+      "北",
+      "东北",
+      "东南",
+      "西北",
+      "西南",
+      "世界",
+      "机场",
+      "机票",
+      "酒店"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你这次去哪儿旅游？",
+        "py": "Nǐ zhè cì qù nǎr lǚyóu?",
+        "tr": "Bu sefer nereye seyahat ediyorsun?",
+        "en": "Where are you traveling this time?"
+      },
+      {
+        "who": "B",
+        "zh": "我去南方，先坐高铁，再坐船。",
+        "py": "Wǒ qù nánfāng, xiān zuò gāotiě, zài zuò chuán.",
+        "tr": "Güneye gidiyorum, önce hızlı trene, sonra gemiye bineceğim.",
+        "en": "I'm going to the south; first I'll take the high-speed train, then a boat."
+      },
+      {
+        "who": "A",
+        "zh": "行李都准备好了吗？",
+        "py": "Xíngli dōu zhǔnbèi hǎo le ma?",
+        "tr": "Bagajlar hazır mı?",
+        "en": "Is all the luggage ready?"
+      },
+      {
+        "who": "B",
+        "zh": "准备好了，护照和地图都在箱子里。",
+        "py": "Zhǔnbèi hǎo le, hùzhào hé dìtú dōu zài xiāngzi lǐ.",
+        "tr": "Hazır, pasaport ve harita bavulun içinde.",
+        "en": "It's ready; my passport and map are in the suitcase."
+      },
+      {
+        "who": "A",
+        "zh": "几点出发？",
+        "py": "Jǐ diǎn chūfā?",
+        "tr": "Saat kaçta yola çıkıyorsun?",
+        "en": "What time do you set off?"
+      },
+      {
+        "who": "B",
+        "zh": "早上七点，希望飞机不要晚点。",
+        "py": "Zǎoshang qī diǎn, xīwàng fēijī búyào wǎndiǎn.",
+        "tr": "Sabah 7, umarım uçak rötar yapmaz.",
+        "en": "Seven in the morning; I hope the plane is not delayed."
+      }
+    ]
+  },
+  {
+    "id": "3-3",
+    "l": 3,
+    "zh": "健康最重要",
+    "tr": "Sağlık en önemlisi",
+    "en": "Health Is Most Important",
+    "goal": "Hastalık, vücut, 得 derece tamamlayıcısı ve 让/叫.",
+    "goalEn": "Illness, the body, the 得 degree complement, and 让/叫.",
+    "g": [
+      "de-comp",
+      "potential",
+      "causative"
+    ],
+    "words": [
+      "健康",
+      "病人",
+      "住院",
+      "出院",
+      "发烧",
+      "感冒",
+      "锻炼",
+      "胖",
+      "瘦",
+      "身高",
+      "脚",
+      "腿",
+      "牙",
+      "牙刷",
+      "脸",
+      "耳朵",
+      "嘴",
+      "头发",
+      "生气",
+      "难过",
+      "开心",
+      "害怕",
+      "着急",
+      "担心",
+      "放心"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你最近怎么了？",
+        "py": "Nǐ zuìjìn zěnme le?",
+        "tr": "Son zamanlarda neyin var?",
+        "en": "What's been wrong with you lately?"
+      },
+      {
+        "who": "B",
+        "zh": "我感冒了，还发烧。",
+        "py": "Wǒ gǎnmào le, hái fāshāo.",
+        "tr": "Üşüttüm, ateşim de var.",
+        "en": "I caught a cold and also have a fever."
+      },
+      {
+        "who": "A",
+        "zh": "去医院了吗？",
+        "py": "Qù yīyuàn le ma?",
+        "tr": "Hastaneye gittin mi?",
+        "en": "Did you go to the hospital?"
+      },
+      {
+        "who": "B",
+        "zh": "去了，医生说不用住院。",
+        "py": "Qù le, yīshēng shuō búyòng zhùyuàn.",
+        "tr": "Gittim, doktor yatmaya gerek yok dedi.",
+        "en": "I did; the doctor said I don't need to stay in the hospital."
+      },
+      {
+        "who": "A",
+        "zh": "那你多休息，别担心。",
+        "py": "Nà nǐ duō xiūxi, bié dānxīn.",
+        "tr": "O zaman çok dinlen, endişelenme.",
+        "en": "Then rest more and don't worry."
+      },
+      {
+        "who": "B",
+        "zh": "好，我每天锻炼身体，很快就好。",
+        "py": "Hǎo, wǒ měitiān duànliàn shēntǐ, hěn kuài jiù hǎo.",
+        "tr": "Tamam, her gün egzersiz yapıyorum, yakında iyileşirim.",
+        "en": "Okay, I exercise every day and will get well soon."
+      }
+    ]
+  },
+  {
+    "id": "3-4",
+    "l": 3,
+    "zh": "考试与成绩",
+    "tr": "Sınav ve notlar",
+    "en": "Exams and Grades",
+    "goal": "Okul, ders, 是…的 vurgusu ve 得/不 potansiyel tamamlayıcısı.",
+    "goalEn": "School, classes, the 是…的 emphasis, and the 得/不 potential complement.",
+    "g": [
+      "shi-de",
+      "potential",
+      "result"
+    ],
+    "words": [
+      "年级",
+      "班级",
+      "学期",
+      "校园",
+      "校长",
+      "课本",
+      "课文",
+      "笔记",
+      "笔记本",
+      "作业",
+      "复习",
+      "练习",
+      "成绩",
+      "迟到",
+      "请假",
+      "讲",
+      "明白",
+      "懂得",
+      "难题",
+      "数学",
+      "历史",
+      "文化",
+      "语言",
+      "词典",
+      "字典",
+      "图书馆"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "这个学期你有几门课？",
+        "py": "Zhè ge xuéqī nǐ yǒu jǐ mén kè?",
+        "tr": "Bu dönem kaç dersin var?",
+        "en": "How many courses do you have this semester?"
+      },
+      {
+        "who": "B",
+        "zh": "五门。我最喜欢历史。",
+        "py": "Wǔ mén. Wǒ zuì xǐhuan lìshǐ.",
+        "tr": "Beş. En çok tarihi seviyorum.",
+        "en": "Five. I like history the most."
+      },
+      {
+        "who": "A",
+        "zh": "为什么？",
+        "py": "Wèishénme?",
+        "tr": "Neden?",
+        "en": "Why?"
+      },
+      {
+        "who": "B",
+        "zh": "因为老师讲得很清楚，我很容易明白。",
+        "py": "Yīnwèi lǎoshī jiǎng de hěn qīngchu, wǒ hěn róngyì míngbai.",
+        "tr": "Çünkü öğretmen çok net anlatıyor, kolayca anlıyorum.",
+        "en": "Because the teacher explains very clearly, so I understand easily."
+      },
+      {
+        "who": "A",
+        "zh": "你的成绩怎么样？",
+        "py": "Nǐ de chéngjì zěnmeyàng?",
+        "tr": "Notların nasıl?",
+        "en": "How are your grades?"
+      },
+      {
+        "who": "B",
+        "zh": "不错，但是数学太难了。",
+        "py": "Búcuò, dànshì shùxué tài nán le.",
+        "tr": "Fena değil ama matematik çok zor.",
+        "en": "Not bad, but math is too difficult."
+      }
+    ]
+  },
+  {
+    "id": "3-5",
+    "l": 3,
+    "zh": "工作与请假",
+    "tr": "İş ve izin",
+    "en": "Work and Leave",
+    "goal": "İş yeri, para, 为/为了 ve 关于/根据.",
+    "goalEn": "Workplace, money, 为/为了 and 关于/根据.",
+    "g": [
+      "wei",
+      "guanyu",
+      "genju"
+    ],
+    "words": [
+      "经理",
+      "同事",
+      "办公室",
+      "会议",
+      "开会",
+      "工作日",
+      "假期",
+      "休假",
+      "请假",
+      "银行",
+      "银行卡",
+      "信用卡",
+      "需要",
+      "服务",
+      "客人",
+      "欢迎",
+      "满意",
+      "同意",
+      "要求",
+      "办",
+      "办法",
+      "方法",
+      "公司",
+      "工作"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "经理，我想请三天假。",
+        "py": "Jīnglǐ, wǒ xiǎng qǐng sān tiān jià.",
+        "tr": "Müdür, üç gün izin istiyorum.",
+        "en": "Manager, I would like to take three days off."
+      },
+      {
+        "who": "B",
+        "zh": "可以，但是你要先完成这个工作。",
+        "py": "Kěyǐ, dànshì nǐ yào xiān wánchéng zhège gōngzuò.",
+        "tr": "Olur ama önce bu işi bitirmelisin.",
+        "en": "Okay, but you need to finish this work first."
+      },
+      {
+        "who": "A",
+        "zh": "好的。会议什么时候开始？",
+        "py": "Hǎo de. Huìyì shénme shíhou kāishǐ?",
+        "tr": "Tamam. Toplantı ne zaman başlıyor?",
+        "en": "Fine. When does the meeting start?"
+      },
+      {
+        "who": "B",
+        "zh": "下午两点，在办公室。",
+        "py": "Xiàwǔ liǎng diǎn, zài bàngōngshì.",
+        "tr": "Öğleden sonra 2, ofiste.",
+        "en": "Two in the afternoon, in the office."
+      },
+      {
+        "who": "A",
+        "zh": "我需要准备什么？",
+        "py": "Wǒ xūyào zhǔnbèi shénme?",
+        "tr": "Ne hazırlamam gerek?",
+        "en": "What do I need to prepare?"
+      },
+      {
+        "who": "B",
+        "zh": "带上你的笔记和银行卡。",
+        "py": "Dàishang nǐ de bǐjì hé yínhángkǎ.",
+        "tr": "Notlarını ve banka kartını getir.",
+        "en": "Bring your notes and your bank card."
+      }
+    ]
+  },
+  {
+    "id": "3-6",
+    "l": 3,
+    "zh": "点菜",
+    "tr": "Sipariş vermek",
+    "en": "Ordering Food",
+    "goal": "Yemek, içecek, 把 cümlesi ve sonuç tamamlayıcıları.",
+    "goalEn": "Food, drinks, the 把 sentence, and result complements.",
+    "g": [
+      "ba",
+      "result",
+      "duration"
+    ],
+    "words": [
+      "菜单",
+      "方便面",
+      "蛋糕",
+      "啤酒",
+      "酒",
+      "矿泉水",
+      "饮料",
+      "糖",
+      "甜",
+      "尝",
+      "饿",
+      "饱",
+      "渴",
+      "盘子",
+      "碗",
+      "筷子",
+      "勺子",
+      "做饭",
+      "洗",
+      "干净"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你饿了吗？我们看看菜单。",
+        "py": "Nǐ è le ma? Wǒmen kànkan càidān.",
+        "tr": "Aç mısın? Menüye bakalım.",
+        "en": "Are you hungry? Let's look at the menu."
+      },
+      {
+        "who": "B",
+        "zh": "饿了。这儿的蛋糕很有名。",
+        "py": "È le. Zhèr de dàngāo hěn yǒumíng.",
+        "tr": "Açım. Buradaki pasta çok ünlü.",
+        "en": "Yes. The cake here is very famous."
+      },
+      {
+        "who": "A",
+        "zh": "你想喝什么？啤酒还是矿泉水？",
+        "py": "Nǐ xiǎng hē shénme? Píjiǔ háishì kuàngquánshuǐ?",
+        "tr": "Ne içmek istersin? Bira mı maden suyu mu?",
+        "en": "What would you like to drink? Beer or mineral water?"
+      },
+      {
+        "who": "B",
+        "zh": "矿泉水吧，我不喝酒。",
+        "py": "Kuàngquánshuǐ ba, wǒ bù hē jiǔ.",
+        "tr": "Maden suyu olsun, içki içmiyorum.",
+        "en": "Mineral water; I don't drink alcohol."
+      },
+      {
+        "who": "A",
+        "zh": "这个菜有点儿甜，你尝尝。",
+        "py": "Zhège cài yǒudiǎnr tián, nǐ chángchang.",
+        "tr": "Bu yemek biraz tatlı, bir tat.",
+        "en": "This dish is a bit sweet; have a taste."
+      },
+      {
+        "who": "B",
+        "zh": "真的？我喜欢甜的。",
+        "py": "Zhēn de? Wǒ xǐhuan tián de.",
+        "tr": "Gerçekten mi? Tatlıyı severim.",
+        "en": "Really? I like sweet things."
+      }
+    ]
+  },
+  {
+    "id": "3-7",
+    "l": 3,
+    "zh": "四季",
+    "tr": "Dört mevsim",
+    "en": "Four Seasons",
+    "goal": "Doğa, mevsimler, 越来越… ve 又…又….",
+    "goalEn": "Nature, seasons, 越来越… and 又…又….",
+    "g": [
+      "yuelaiyue",
+      "yue-yue",
+      "you-you"
+    ],
+    "words": [
+      "春天",
+      "夏天",
+      "秋天",
+      "冬天",
+      "四季",
+      "季节",
+      "风",
+      "太阳",
+      "月亮",
+      "山",
+      "河",
+      "海",
+      "树",
+      "草",
+      "草地",
+      "花",
+      "开花",
+      "动物",
+      "大熊猫",
+      "鸡",
+      "马",
+      "牛",
+      "羊",
+      "鸟",
+      "鱼",
+      "猫",
+      "狗"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你最喜欢哪个季节？",
+        "py": "Nǐ zuì xǐhuan nǎ ge jìjié?",
+        "tr": "Hangi mevsimi en çok seversin?",
+        "en": "Which season do you like the most?"
+      },
+      {
+        "who": "B",
+        "zh": "我最喜欢春天，因为花都开了。",
+        "py": "Wǒ zuì xǐhuan chūntiān, yīnwèi huā dōu kāi le.",
+        "tr": "En çok ilkbaharı severim çünkü çiçekler açtı.",
+        "en": "I like spring the most because all the flowers have bloomed."
+      },
+      {
+        "who": "A",
+        "zh": "夏天呢？",
+        "py": "Xiàtiān ne?",
+        "tr": "Yaz?",
+        "en": "What about summer?"
+      },
+      {
+        "who": "B",
+        "zh": "夏天太热了，但是可以去海里游泳。",
+        "py": "Xiàtiān tài rè le, dànshì kěyǐ qù hǎi lǐ yóuyǒng.",
+        "tr": "Yaz çok sıcak ama denizde yüzebiliriz.",
+        "en": "Summer is too hot, but we can swim in the sea."
+      },
+      {
+        "who": "A",
+        "zh": "冬天你们那儿下雪吗？",
+        "py": "Dōngtiān nǐmen nàr xià xuě ma?",
+        "tr": "Kışın orada kar yağar mı?",
+        "en": "Does it snow where you are in winter?"
+      },
+      {
+        "who": "B",
+        "zh": "下，山上的雪很好看。",
+        "py": "Xià, shānshang de xuě hěn hǎokàn.",
+        "tr": "Yağar, dağdaki kar çok güzel görünür.",
+        "en": "It does; the snow on the mountains is beautiful."
+      }
+    ]
+  },
+  {
+    "id": "3-8",
+    "l": 3,
+    "zh": "新手机",
+    "tr": "Yeni telefon",
+    "en": "New Phone",
+    "goal": "Teknoloji, medya, 被 cümlesi ve yön tamamlayıcıları.",
+    "goalEn": "Technology, media, the 被 sentence, and directional complements.",
+    "g": [
+      "bei",
+      "potential",
+      "directional"
+    ],
+    "words": [
+      "网站",
+      "新闻",
+      "报纸",
+      "节目",
+      "音乐",
+      "相机",
+      "拍照",
+      "照片",
+      "照相",
+      "游戏",
+      "邮件",
+      "邮箱",
+      "关机",
+      "开机",
+      "电梯",
+      "空调",
+      "洗衣机",
+      "信用卡",
+      "上网",
+      "网上",
+      "电脑",
+      "手机"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你的新手机怎么样？",
+        "py": "Nǐ de xīn shǒujī zěnmeyàng?",
+        "tr": "Yeni telefonun nasıl?",
+        "en": "How is your new phone?"
+      },
+      {
+        "who": "B",
+        "zh": "很好，可以拍照、上网、发邮件。",
+        "py": "Hěn hǎo, kěyǐ pāizhào, shàngwǎng, fā yóujiàn.",
+        "tr": "Çok iyi, fotoğraf çekebiliyor, internete girebiliyor, e-posta gönderebiliyor.",
+        "en": "It's great; it can take photos, go online and send emails."
+      },
+      {
+        "who": "A",
+        "zh": "这个手机贵不贵？",
+        "py": "Zhège shǒujī guì bu guì?",
+        "tr": "Bu telefon pahalı mı?",
+        "en": "Is this phone expensive?"
+      },
+      {
+        "who": "B",
+        "zh": "不贵，我用信用卡买的。",
+        "py": "Bú guì, wǒ yòng xìnyòngkǎ mǎi de.",
+        "tr": "Pahalı değil, kredi kartıyla aldım.",
+        "en": "Not expensive; I bought it with a credit card."
+      },
+      {
+        "who": "A",
+        "zh": "你可以帮我看这个网站吗？",
+        "py": "Nǐ kěyǐ bāng wǒ kàn zhège wǎngzhàn ma?",
+        "tr": "Bu siteye bakmama yardım eder misin?",
+        "en": "Can you help me look at this website?"
+      },
+      {
+        "who": "B",
+        "zh": "可以，但是我先要开电脑。",
+        "py": "Kěyǐ, dànshì wǒ xiān yào kāi diànnǎo.",
+        "tr": "Olur ama önce bilgisayarı açmam gerek.",
+        "en": "Sure, but I need to turn on the computer first."
+      }
+    ]
+  },
+  {
+    "id": "3-9",
+    "l": 3,
+    "zh": "心情与性格",
+    "tr": "Duygular ve kişilik",
+    "en": "Mood and Personality",
+    "goal": "Duygular, kişilik, 越来越…, 不但…而且… ve 对…感兴趣.",
+    "goalEn": "Emotions, personality, 越来越…, 不但…而且… and 对…感兴趣.",
+    "g": [
+      "yuelaiyue",
+      "budan",
+      "erqie",
+      "dui-interest"
+    ],
+    "words": [
+      "开心",
+      "快乐",
+      "难过",
+      "生气",
+      "害怕",
+      "着急",
+      "担心",
+      "放心",
+      "满意",
+      "奇怪",
+      "安静",
+      "热情",
+      "认真",
+      "努力",
+      "聪明",
+      "可爱",
+      "年轻",
+      "简单",
+      "容易",
+      "难",
+      "重要",
+      "感兴趣",
+      "喜欢",
+      "爱"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你今天看起来很开心。",
+        "py": "Nǐ jīntiān kàn qǐlai hěn kāixīn.",
+        "tr": "Bugün çok mutlu görünüyorsun.",
+        "en": "You look very happy today."
+      },
+      {
+        "who": "B",
+        "zh": "是啊，我找到工作了！",
+        "py": "Shì a, wǒ zhǎodào gōngzuò le!",
+        "tr": "Evet, iş buldum!",
+        "en": "Yes, I found a job!"
+      },
+      {
+        "who": "A",
+        "zh": "太好了！你以前很着急，现在放心了吧？",
+        "py": "Tài hǎo le! Nǐ yǐqián hěn zháojí, xiànzài fàngxīn le ba?",
+        "tr": "Harika! Eskiden çok endişeliydin, şimdi rahatladın değil mi?",
+        "en": "Great! You used to be very anxious; now you can relax, right?"
+      },
+      {
+        "who": "B",
+        "zh": "对，但是新工作不容易，我要努力。",
+        "py": "Duì, dànshì xīn gōngzuò bù róngyì, wǒ yào nǔlì.",
+        "tr": "Evet ama yeni iş kolay değil, çok çalışmam gerek.",
+        "en": "Yes, but the new job is not easy; I need to work hard."
+      },
+      {
+        "who": "A",
+        "zh": "你认真又聪明，一定没问题。",
+        "py": "Nǐ rènzhēn yòu cōngming, yídìng méi wèntí.",
+        "tr": "Çalışkan ve akıllısın, kesinlikle sorun olmaz.",
+        "en": "You are diligent and smart; there will definitely be no problem."
+      },
+      {
+        "who": "B",
+        "zh": "谢谢！我对这个工作很感兴趣。",
+        "py": "Xièxie! Wǒ duì zhège gōngzuò hěn gǎn xìngqù.",
+        "tr": "Teşekkürler! Bu işe çok ilgi duyuyorum.",
+        "en": "Thank you! I am very interested in this job."
+      }
+    ]
+  },
+  {
+    "id": "3-10",
+    "l": 3,
+    "zh": "在这座城市",
+    "tr": "Bu şehirde",
+    "en": "In This City",
+    "goal": "Şehir, kültür, 除了…以外 ve 只有…才….",
+    "goalEn": "City, culture, 除了…以外 and 只有…才….",
+    "g": [
+      "chule",
+      "lian",
+      "ruguo",
+      "zhiyao",
+      "zhiyou",
+      "qishi"
+    ],
+    "words": [
+      "世界",
+      "国家",
+      "城市",
+      "地方",
+      "外地",
+      "环境",
+      "文化",
+      "历史",
+      "节日",
+      "过节",
+      "新年",
+      "结婚",
+      "夫妻",
+      "爱人",
+      "阿姨",
+      "叔叔",
+      "邻居",
+      "客人",
+      "帮助",
+      "参加",
+      "机会",
+      "故事",
+      "新闻",
+      "关于",
+      "根据",
+      "其实"
+    ],
+    "dialog": [
+      {
+        "who": "A",
+        "zh": "你在这个城市住了多久？",
+        "py": "Nǐ zài zhège chéngshì zhù le duōjiǔ?",
+        "tr": "Bu şehirde ne kadar süredir yaşıyorsun?",
+        "en": "How long have you lived in this city?"
+      },
+      {
+        "who": "B",
+        "zh": "三年了。我其实是外地人。",
+        "py": "Sān nián le. Wǒ qíshí shì wàidì rén.",
+        "tr": "Üç yıl. Aslında ben başka şehirdenim.",
+        "en": "Three years. Actually, I am from another city."
+      },
+      {
+        "who": "A",
+        "zh": "你为什么来这儿？",
+        "py": "Nǐ wèishénme lái zhèr?",
+        "tr": "Neden buraya geldin?",
+        "en": "Why did you come here?"
+      },
+      {
+        "who": "B",
+        "zh": "因为这儿的机会多，文化也很有意思。",
+        "py": "Yīnwèi zhèr de jīhuì duō, wénhuà yě hěn yǒu yìsi.",
+        "tr": "Çünkü burada fırsat çok, kültür de çok ilginç.",
+        "en": "Because there are many opportunities here, and the culture is interesting too."
+      },
+      {
+        "who": "A",
+        "zh": "你习惯这儿的生活了吗？",
+        "py": "Nǐ xíguàn zhèr de shēnghuó le ma?",
+        "tr": "Buradaki hayata alıştın mı?",
+        "en": "Have you gotten used to life here?"
+      },
+      {
+        "who": "B",
+        "zh": "习惯了。邻居和同事都很热情。",
+        "py": "Xíguàn le. Línjū hé tóngshì dōu hěn rèqíng.",
+        "tr": "Alıştım. Komşular ve iş arkadaşları çok sıcakkanlı.",
+        "en": "I have. My neighbors and colleagues are very warm."
+      }
+    ]
+  }
+]

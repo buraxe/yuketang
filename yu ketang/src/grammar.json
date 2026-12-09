@@ -1,0 +1,3260 @@
+[
+ {
+  "id": "shi",
+  "l": 1,
+  "zh": "是 (shì)",
+  "tr": "「是」 iki isim ifadesini birbirine bağlar: A 是 B = A, B'dir. Sıfatlarla kullanılmaz.",
+  "en": "是 links two nouns: A 是 B = A is B. Not used with adjectives.",
+  "pattern": "A + 是 + B",
+  "examples": [
+   {
+    "zh": "我是学生。",
+    "py": "Wǒ shì xuésheng.",
+    "tr": "Ben öğrenciyim.",
+    "en": "I am a student."
+   },
+   {
+    "zh": "他是我的老师。",
+    "py": "Tā shì wǒ de lǎoshī.",
+    "tr": "O benim öğretmenim.",
+    "en": "He is my teacher."
+   }
+  ],
+  "pitfalls": [
+   "Sıfat cümlesinde 是 kullanma: 我很忙 (doğru), 我是忙 (yanlış)."
+  ],
+  "quiz": [
+   {
+    "stem": "我____学生。",
+    "correct": "是",
+    "wrong": [
+     "有",
+     "在",
+     "的"
+    ],
+    "why": "İki isim ifadesini bağlamak için 是 kullanılır.",
+    "whyEn": "是 is used to link two noun phrases."
+   }
+  ],
+  "pitfallsEn": [
+   "Don't use 是 in an adjective sentence: 我很忙 (correct), 我是忙 (wrong)."
+  ],
+  "patternEn": "A + 是 + B"
+ },
+ {
+  "id": "you",
+  "l": 1,
+  "zh": "有 (yǒu)",
+  "tr": "「有」 sahiplik ve varlık bildirir: var / sahip olmak. Olumsuzu 没有'dır.",
+  "en": "有 expresses possession or existence. Negative: 没有.",
+  "pattern": "A + 有 + B",
+  "examples": [
+   {
+    "zh": "我有一本书。",
+    "py": "Wǒ yǒu yì běn shū.",
+    "tr": "Bir kitabım var.",
+    "en": "I have a book."
+   },
+   {
+    "zh": "桌子上有一杯水。",
+    "py": "Zhuōzi shàng yǒu yì bēi shuǐ.",
+    "tr": "Masanın üstünde bir bardak su var.",
+    "en": "There is a glass of water on the table."
+   }
+  ],
+  "pitfalls": [
+   "Olumsuzu 不有 değil, 没有'dır."
+  ],
+  "quiz": [
+   {
+    "stem": "我____一个哥哥。",
+    "correct": "有",
+    "wrong": [
+     "是",
+     "在",
+     "的"
+    ],
+    "why": "Sahiplik için 有 kullanılır.",
+    "whyEn": "有 is used to express possession."
+   }
+  ],
+  "pitfallsEn": [
+   "Its negative is 没有, not 不有."
+  ],
+  "patternEn": "A + 有 + B"
+ },
+ {
+  "id": "zai",
+  "l": 1,
+  "zh": "在 (zài)",
+  "tr": "「在」 bir şeyin nerede olduğunu söyler: 在 + yer. Fiil olarak 'bulunmak' demektir.",
+  "en": "在 + place states location; as a verb it means 'to be at'.",
+  "pattern": "Kişi/Nesne + 在 + yer",
+  "examples": [
+   {
+    "zh": "书在桌子上。",
+    "py": "Shū zài zhuōzi shàng.",
+    "tr": "Kitap masanın üstünde.",
+    "en": "The book is on the table."
+   },
+   {
+    "zh": "我在家。",
+    "py": "Wǒ zài jiā.",
+    "tr": "Ben evdeyim.",
+    "en": "I am at home."
+   }
+  ],
+  "pitfalls": [
+   "Yer ifadesi 在'dan sonra gelir: 我在学校 (doğru)."
+  ],
+  "quiz": [
+   {
+    "stem": "书____桌子上。",
+    "correct": "在",
+    "wrong": [
+     "有",
+     "是",
+     "很"
+    ],
+    "why": "Konum bildirmek için 在 + yer kullanılır.",
+    "whyEn": "在 + place is used to express location."
+   }
+  ],
+  "pitfallsEn": [
+   "The place comes after 在: 我在学校 (correct)."
+  ],
+  "patternEn": "person/thing + 在 + place"
+ },
+ {
+  "id": "de",
+  "l": 1,
+  "zh": "的 (de)",
+  "tr": "「的」 iyelik ve tanımlama eki: benim kitabım = 我的书. Sıfat + 的 + isim yapısında da kullanılır.",
+  "en": "的 marks possession or modification: 我的书 = my book.",
+  "pattern": "İyelik/tanımlayıcı + 的 + isim",
+  "examples": [
+   {
+    "zh": "这是我的书。",
+    "py": "Zhè shì wǒ de shū.",
+    "tr": "Bu benim kitabım.",
+    "en": "This is my book."
+   },
+   {
+    "zh": "漂亮的花。",
+    "py": "Piàoliang de huā.",
+    "tr": "Güzel çiçek.",
+    "en": "beautiful flowers"
+   }
+  ],
+  "pitfalls": [
+   "Yakın ilişkilerde 的 düşebilir: 我妈妈."
+  ],
+  "quiz": [
+   {
+    "stem": "这是我的____。",
+    "correct": "书",
+    "wrong": [
+     "是",
+     "在",
+     "很"
+    ],
+    "why": "的'dan sonra isim gelir.",
+    "whyEn": "A noun follows 的."
+   }
+  ],
+  "pitfallsEn": [
+   "With close relationships 的 can be dropped: 我妈妈."
+  ],
+  "patternEn": "possessor/description + 的 + noun"
+ },
+ {
+  "id": "le",
+  "l": 1,
+  "zh": "了 (le)",
+  "tr": "「了」 tamamlanmış bir eylemi veya durum değişikliğini bildirir. Fiilden sonra gelir.",
+  "en": "了 marks a completed action or a change of state.",
+  "pattern": "Fiil + 了",
+  "examples": [
+   {
+    "zh": "我吃了饭。",
+    "py": "Wǒ chī le fàn.",
+    "tr": "Yemek yedim.",
+    "en": "I ate a meal."
+   },
+   {
+    "zh": "下雨了。",
+    "py": "Xià yǔ le.",
+    "tr": "Yağmur başladı.",
+    "en": "It has started to rain."
+   }
+  ],
+  "pitfalls": [
+   "了 geçmiş zaman eki değildir; bitmişlik/Değişim bildirir."
+  ],
+  "quiz": [
+   {
+    "stem": "我昨天买____一本书。",
+    "correct": "了",
+    "wrong": [
+     "过",
+     "着",
+     "的"
+    ],
+    "why": "Tamamlanmış eylem için 了 kullanılır.",
+    "whyEn": "了 is used for a completed action."
+   }
+  ],
+  "pitfallsEn": [
+   "了 is not a past-tense marker; it marks completion or a change."
+  ],
+  "patternEn": "verb + 了"
+ },
+ {
+  "id": "ma",
+  "l": 1,
+  "zh": "吗 (ma)",
+  "tr": "「吗」 cümle sonuna gelerek evet/hayır sorusu yapar.",
+  "en": "吗 at the end turns a statement into a yes/no question.",
+  "pattern": "Cümle + 吗？",
+  "examples": [
+   {
+    "zh": "你是老师吗？",
+    "py": "Nǐ shì lǎoshī ma?",
+    "tr": "Öğretmen misin?",
+    "en": "Are you a teacher?"
+   },
+   {
+    "zh": "他今天来吗？",
+    "py": "Tā jīntiān lái ma?",
+    "tr": "Bugün geliyor mu?",
+    "en": "Is he coming today?"
+   }
+  ],
+  "pitfalls": [
+   "吗 varken soru kelimesi (什么) kullanılmaz."
+  ],
+  "quiz": [
+   {
+    "stem": "你是学生____？",
+    "correct": "吗",
+    "wrong": [
+     "呢",
+     "吧",
+     "的"
+    ],
+    "why": "Evet/hayır sorusu için 吗 kullanılır.",
+    "whyEn": "吗 is used for yes/no questions."
+   }
+  ],
+  "pitfallsEn": [
+   "Don't use a question word (什么) together with 吗."
+  ],
+  "patternEn": "sentence + 吗?"
+ },
+ {
+  "id": "ne",
+  "l": 1,
+  "zh": "呢 (ne)",
+  "tr": "「呢」 'peki ya...?' anlamı katar; bağlama göre nerede sorusu da olur.",
+  "en": "呢 means 'what about...?' or asks 'where is...?'.",
+  "pattern": "İsim + 呢？ / Cümle + 呢？",
+  "examples": [
+   {
+    "zh": "我很好，你呢？",
+    "py": "Wǒ hěn hǎo, nǐ ne?",
+    "tr": "Ben iyiyim, ya sen?",
+    "en": "I'm fine, and you?"
+   },
+   {
+    "zh": "我的书呢？",
+    "py": "Wǒ de shū ne?",
+    "tr": "Kitabım nerede?",
+    "en": "Where is my book?"
+   }
+  ],
+  "pitfalls": [
+   "呢 tek başına tam bir soru kurmaz; bağlam gerekir."
+  ],
+  "quiz": [
+   {
+    "stem": "我很好，你____？",
+    "correct": "呢",
+    "wrong": [
+     "吗",
+     "吧",
+     "的"
+    ],
+    "why": "Peki ya sen anlamı için 呢 kullanılır.",
+    "whyEn": "呢 is used to mean “and you?”."
+   }
+  ],
+  "pitfallsEn": [
+   "呢 alone doesn't make a full question; it needs context."
+  ],
+  "patternEn": "noun + 呢? / sentence + 呢?"
+ },
+ {
+  "id": "qwords",
+  "l": 1,
+  "zh": "疑问词 (soru kelimeleri)",
+  "tr": "什么 ne, 谁 kim, 哪 hangi/nerede, 怎么 nasıl, 多少 ne kadar. Soru kelimesi cümlede cevabın yerine geçer.",
+  "en": "Question words replace the answer in the sentence.",
+  "pattern": "Soru kelimesi + fiil",
+  "examples": [
+   {
+    "zh": "你叫什么名字？",
+    "py": "Nǐ jiào shénme míngzi?",
+    "tr": "Adın ne?",
+    "en": "What is your name?"
+   },
+   {
+    "zh": "他是谁？",
+    "py": "Tā shì shéi?",
+    "tr": "O kim?",
+    "en": "Who is he?"
+   }
+  ],
+  "pitfalls": [
+   "Soru kelimesi varken 吗 kullanılmaz."
+  ],
+  "quiz": [
+   {
+    "stem": "你叫____名字？",
+    "correct": "什么",
+    "wrong": [
+     "怎么",
+     "哪",
+     "谁"
+    ],
+    "why": "İsim sormak için 什么 kullanılır.",
+    "whyEn": "什么 is used to ask for a name."
+   }
+  ],
+  "pitfallsEn": [
+   "Don't use 吗 when a question word is present."
+  ],
+  "patternEn": "question word + verb",
+  "zhEn": "疑问词 (question words)"
+ },
+ {
+  "id": "bu",
+  "l": 1,
+  "zh": "不 (bù)",
+  "tr": "「不」 genel olumsuzluk eki: değil / -ma. 4. tonla bù → bú olur.",
+  "en": "不 negates generally; before 4th tone it becomes bú.",
+  "pattern": "不 + fiil/sıfat",
+  "examples": [
+   {
+    "zh": "我不吃肉。",
+    "py": "Wǒ bù chī ròu.",
+    "tr": "Et yemem.",
+    "en": "I don't eat meat."
+   },
+   {
+    "zh": "这个不贵。",
+    "py": "Zhège bú guì.",
+    "tr": "Bu pahalı değil.",
+    "en": "This is not expensive."
+   }
+  ],
+  "pitfalls": [
+   "有'nin olumsuzu 不有 değil, 没有'dır."
+  ],
+  "quiz": [
+   {
+    "stem": "我____喝茶。",
+    "correct": "不",
+    "wrong": [
+     "没",
+     "别",
+     "很"
+    ],
+    "why": "Genel olumsuzluk için 不 kullanılır.",
+    "whyEn": "不 is used for general negation."
+   }
+  ],
+  "pitfallsEn": [
+   "The negative of 有 is 没有, not 不有."
+  ],
+  "patternEn": "不 + verb/adjective"
+ },
+ {
+  "id": "mei",
+  "l": 1,
+  "zh": "没(有) (méi)",
+  "tr": "「没有」 yokluk ve geçmişte olmamış eylem bildirir. 有 ve tamamlanmış eylemlerin olumsuzunda kullanılır.",
+  "en": "没有 negates 有 and completed actions.",
+  "pattern": "没有 + isim / 没 + fiil",
+  "examples": [
+   {
+    "zh": "我没有钱。",
+    "py": "Wǒ méiyǒu qián.",
+    "tr": "Param yok.",
+    "en": "I don't have money."
+   },
+   {
+    "zh": "我昨天没去学校。",
+    "py": "Wǒ zuótiān méi qù xuéxiào.",
+    "tr": "Dün okula gitmedim.",
+    "en": "I didn't go to school yesterday."
+   }
+  ],
+  "pitfalls": [
+   "Geçmiş olumsuzda 了 kullanılmaz: 没去了 yanlış."
+  ],
+  "quiz": [
+   {
+    "stem": "我____钱。",
+    "correct": "没有",
+    "wrong": [
+     "不有",
+     "不是",
+     "不在"
+    ],
+    "why": "Sahiplik olumsuzu 没有'dır.",
+    "whyEn": "The negative of possession is 没有."
+   }
+  ],
+  "pitfallsEn": [
+   "Don't use 了 in a past negative: 没去了 is wrong."
+  ],
+  "patternEn": "没有 + noun / 没 + verb"
+ },
+ {
+  "id": "hen",
+  "l": 1,
+  "zh": "很 (hěn)",
+  "tr": "Sıfat yüklemli cümlede sıfatın önüne 很 gelir; anlamı 'çok' olsa da çoğu zaman sadece denge içindir.",
+  "en": "很 precedes an adjective predicate; often just grammatical.",
+  "pattern": "Özne + 很 + sıfat",
+  "examples": [
+   {
+    "zh": "今天很热。",
+    "py": "Jīntiān hěn rè.",
+    "tr": "Bugün hava çok sıcak.",
+    "en": "It is very hot today."
+   },
+   {
+    "zh": "她很高兴。",
+    "py": "Tā hěn gāoxìng.",
+    "tr": "O çok mutlu.",
+    "en": "She is very happy."
+   }
+  ],
+  "pitfalls": [
+   "Sıfat yükleminde 是 kullanılmaz: 我是很高兴 yanlış."
+  ],
+  "quiz": [
+   {
+    "stem": "今天天气____好。",
+    "correct": "很",
+    "wrong": [
+     "是",
+     "有",
+     "在"
+    ],
+    "why": "Sıfat önünde 很 kullanılır.",
+    "whyEn": "很 is used before an adjective."
+   }
+  ],
+  "pitfallsEn": [
+   "Don't use 是 in an adjective predicate: 我是很高兴 is wrong."
+  ],
+  "patternEn": "subject + 很 + adjective"
+ },
+ {
+  "id": "tai",
+  "l": 1,
+  "zh": "太…了 (tài…le)",
+  "tr": "「太 + sıfat + 了」 aşırılık bildirir: çok fazla, fazla ...",
+  "en": "太 + adjective + 了 = too ...",
+  "pattern": "太 + sıfat + 了",
+  "examples": [
+   {
+    "zh": "太贵了！",
+    "py": "Tài guì le!",
+    "tr": "Çok pahalı!",
+    "en": "Too expensive!"
+   },
+   {
+    "zh": "这个太难了。",
+    "py": "Zhège tài nán le.",
+    "tr": "Bu çok zor.",
+    "en": "This is too difficult."
+   }
+  ],
+  "pitfalls": [
+   "了 cümle sonunda kalır."
+  ],
+  "quiz": [
+   {
+    "stem": "这个太贵____。",
+    "correct": "了",
+    "wrong": [
+     "吗",
+     "呢",
+     "的"
+    ],
+    "why": "太...了 kalıbında 了 gerekir.",
+    "whyEn": "了 is required in the 太…了 pattern."
+   }
+  ],
+  "pitfallsEn": [
+   "了 stays at the end of the sentence."
+  ],
+  "patternEn": "太 + adjective + 了"
+ },
+ {
+  "id": "dou",
+  "l": 1,
+  "zh": "都 (dōu)",
+  "tr": "「都」 'hepsi, hep' demektir ve öznenin tamamını kapsar. Fiilden önce gelir.",
+  "en": "都 means 'all' and precedes the verb.",
+  "pattern": "Özne + 都 + fiil",
+  "examples": [
+   {
+    "zh": "我们都喜欢中国菜。",
+    "py": "Wǒmen dōu xǐhuan Zhōngguó cài.",
+    "tr": "Hepimiz Çin yemeklerini severiz.",
+    "en": "We all like Chinese food."
+   },
+   {
+    "zh": "他们都来了。",
+    "py": "Tāmen dōu lái le.",
+    "tr": "Hepsi geldi.",
+    "en": "They have all come."
+   }
+  ],
+  "pitfalls": [
+   "都 fiilden önce, özneden sonra gelir."
+  ],
+  "quiz": [
+   {
+    "stem": "我们____是学生。",
+    "correct": "都",
+    "wrong": [
+     "也",
+     "很",
+     "在"
+    ],
+    "why": "Hepsi anlamı için 都 kullanılır.",
+    "whyEn": "都 is used to mean “all”."
+   }
+  ],
+  "pitfallsEn": [
+   "都 comes before the verb and after the subject."
+  ],
+  "patternEn": "subject + 都 + verb"
+ },
+ {
+  "id": "ye",
+  "l": 1,
+  "zh": "也 (yě)",
+  "tr": "「也」 'de/da, ayrıca' demektir; benzer durumu ekler. Fiilden önce gelir.",
+  "en": "也 means 'also/too' and precedes the verb.",
+  "pattern": "Özne + 也 + fiil",
+  "examples": [
+   {
+    "zh": "我也喜欢茶。",
+    "py": "Wǒ yě xǐhuan chá.",
+    "tr": "Ben de çayı severim.",
+    "en": "I like tea too."
+   },
+   {
+    "zh": "他也是老师。",
+    "py": "Tā yě shì lǎoshī.",
+    "tr": "O da öğretmen.",
+    "en": "He is a teacher too."
+   }
+  ],
+  "pitfalls": [
+   "也 ve 都 birlikte kullanılabilir: 我们也都是学生."
+  ],
+  "quiz": [
+   {
+    "stem": "我喜欢茶，他____喜欢茶。",
+    "correct": "也",
+    "wrong": [
+     "都",
+     "很",
+     "在"
+    ],
+    "why": "Benzer durum eklemek için 也 kullanılır.",
+    "whyEn": "也 is used to add a similar situation."
+   }
+  ],
+  "pitfallsEn": [
+   "也 and 都 can be used together: 我们也都是学生."
+  ],
+  "patternEn": "subject + 也 + verb"
+ },
+ {
+  "id": "he",
+  "l": 1,
+  "zh": "和 (hé)",
+  "tr": "「和」 isimleri bağlar: ve/ile. Fiilleri bağlamak için 也 veya 又 kullanılır.",
+  "en": "和 joins nouns (and/with), not verbs.",
+  "pattern": "A + 和 + B",
+  "examples": [
+   {
+    "zh": "我和他是朋友。",
+    "py": "Wǒ hé tā shì péngyou.",
+    "tr": "O ve ben arkadaşız.",
+    "en": "He and I are friends."
+   },
+   {
+    "zh": "我买了苹果和香蕉。",
+    "py": "Wǒ mǎi le píngguǒ hé xiāngjiāo.",
+    "tr": "Elma ve muz aldım.",
+    "en": "I bought apples and bananas."
+   }
+  ],
+  "pitfalls": [
+   "Fiilleri 和 ile bağlama: 我喜欢唱歌和跳舞 yerine 又...又... daha doğal."
+  ],
+  "quiz": [
+   {
+    "stem": "我____他是同学。",
+    "correct": "和",
+    "wrong": [
+     "都",
+     "也",
+     "很"
+    ],
+    "why": "İki ismi bağlamak için 和 kullanılır.",
+    "whyEn": "和 is used to link two nouns."
+   }
+  ],
+  "pitfallsEn": [
+   "To link verbs, 又...又... is more natural than 和: 我喜欢唱歌和跳舞."
+  ],
+  "patternEn": "A + 和 + B"
+ },
+ {
+  "id": "clf",
+  "l": 1,
+  "zh": "量词 (ölçü sözcükleri)",
+  "tr": "Sayı + ölçü sözcüğü + isim. 个 genel; 本 kitap, 口 ağızlı canlı, 件 giysi/eşya, 块 para/parça, 杯 bardak.",
+  "en": "Number + classifier + noun.",
+  "pattern": "Sayı + 量词 + isim",
+  "examples": [
+   {
+    "zh": "我有三本书。",
+    "py": "Wǒ yǒu sān běn shū.",
+    "tr": "Üç kitabım var.",
+    "en": "I have three books."
+   },
+   {
+    "zh": "他喝了两杯水。",
+    "py": "Tā hē le liǎng bēi shuǐ.",
+    "tr": "İki bardak su içti.",
+    "en": "He drank two glasses of water."
+   }
+  ],
+  "pitfalls": [
+   "Her ismin doğru ölçü sözcüğü vardır; 个 her yerde olmaz."
+  ],
+  "quiz": [
+   {
+    "stem": "我有三____书。",
+    "correct": "本",
+    "wrong": [
+     "个",
+     "只",
+     "杯"
+    ],
+    "why": "Kitaplar için 本 kullanılır.",
+    "whyEn": "本 is used for books."
+   }
+  ],
+  "pitfallsEn": [
+   "Every noun has its proper measure word; 个 does not fit everywhere."
+  ],
+  "patternEn": "number + measure word + noun",
+  "zhEn": "量词 (measure words)"
+ },
+ {
+  "id": "ji",
+  "l": 1,
+  "zh": "几 / 多少 (kaç)",
+  "tr": "「几」 genelde 10'dan küçük sayılar için, 「多少」 her sayı için kullanılır. İkisi de ölçü sözcüğü ister.",
+  "en": "几 for small numbers, 多少 for any number.",
+  "pattern": "几/多少 + 量词 + isim",
+  "examples": [
+   {
+    "zh": "你有几个孩子？",
+    "py": "Nǐ yǒu jǐ ge háizi?",
+    "tr": "Kaç çocuğun var?",
+    "en": "How many children do you have?"
+   },
+   {
+    "zh": "这个多少钱？",
+    "py": "Zhège duōshao qián?",
+    "tr": "Bu ne kadar?",
+    "en": "How much is this?"
+   }
+  ],
+  "pitfalls": [
+   "多少'dan sonra 个 çoğu zaman düşer."
+  ],
+  "quiz": [
+   {
+    "stem": "你有____个哥哥？",
+    "correct": "几",
+    "wrong": [
+     "多少",
+     "什么",
+     "谁"
+    ],
+    "why": "Küçük sayı sorusunda 几 kullanılır.",
+    "whyEn": "几 is used to ask about small numbers."
+   }
+  ],
+  "pitfallsEn": [
+   "After 多少, 个 is usually dropped."
+  ],
+  "patternEn": "几/多少 + measure word + noun",
+  "zhEn": "几 / 多少 (how many)"
+ },
+ {
+  "id": "time",
+  "l": 1,
+  "zh": "时间词 (zaman ifadeleri)",
+  "tr": "Zaman ifadesi özneden sonra, fiilden önce gelir: 我明天去.",
+  "en": "Time expressions come after the subject and before the verb.",
+  "pattern": "Özne + zaman + fiil",
+  "examples": [
+   {
+    "zh": "我明天去北京。",
+    "py": "Wǒ míngtiān qù Běijīng.",
+    "tr": "Yarın Pekin'e gidiyorum.",
+    "en": "I am going to Beijing tomorrow."
+   },
+   {
+    "zh": "他昨天来了。",
+    "py": "Tā zuótiān lái le.",
+    "tr": "Dün geldi.",
+    "en": "He came yesterday."
+   }
+  ],
+  "pitfalls": [
+   "Zaman ifadesini fiilden sonra koyma: 我去明天 yanlış."
+  ],
+  "quiz": [
+   {
+    "stem": "我____去学校。",
+    "correct": "明天",
+    "wrong": [
+     "很",
+     "都",
+     "的"
+    ],
+    "why": "Zaman ifadesi fiilden önce gelir.",
+    "whyEn": "Time expressions come before the verb."
+   }
+  ],
+  "pitfallsEn": [
+   "Don't put the time expression after the verb: 我去明天 is wrong."
+  ],
+  "patternEn": "subject + time + verb",
+  "zhEn": "时间词 (time expressions)"
+ },
+ {
+  "id": "adjpred",
+  "l": 1,
+  "zh": "形容词谓语句",
+  "tr": "Sıfat tek başına yüklem olabilir; genelde önüne 很 gelir. 是 kullanılmaz.",
+  "en": "Adjectives can be predicates; usually with 很, without 是.",
+  "pattern": "Özne + 很 + sıfat",
+  "examples": [
+   {
+    "zh": "她很漂亮。",
+    "py": "Tā hěn piàoliang.",
+    "tr": "O çok güzel.",
+    "en": "She is very beautiful."
+   },
+   {
+    "zh": "这个很好。",
+    "py": "Zhège hěn hǎo.",
+    "tr": "Bu çok iyi.",
+    "en": "This is very good."
+   }
+  ],
+  "pitfalls": [
+   "我是忙 yanlış; 我很忙 doğru."
+  ],
+  "quiz": [
+   {
+    "stem": "他____高。",
+    "correct": "很",
+    "wrong": [
+     "是",
+     "有",
+     "在"
+    ],
+    "why": "Sıfat yükleminde 很 kullanılır, 是 değil.",
+    "whyEn": "很 is used in an adjective predicate, not 是."
+   }
+  ],
+  "pitfallsEn": [
+   "我是忙 is wrong; 我很忙 is correct."
+  ],
+  "patternEn": "subject + 很 + adjective"
+ },
+ {
+  "id": "ba-suggest",
+  "l": 2,
+  "zh": "吧 (ba)",
+  "tr": "「吧」 cümle sonunda öneri, rica veya tahmin tonu verir: hadi, ...-sana.",
+  "en": "吧 softens into a suggestion or request.",
+  "pattern": "Cümle + 吧",
+  "examples": [
+   {
+    "zh": "我们走吧。",
+    "py": "Wǒmen zǒu ba.",
+    "tr": "Hadi gidelim.",
+    "en": "Let's go."
+   },
+   {
+    "zh": "你休息一下吧。",
+    "py": "Nǐ xiūxi yíxià ba.",
+    "tr": "Biraz dinlen.",
+    "en": "Why don't you rest a little."
+   }
+  ],
+  "pitfalls": [
+   "吧 soru değil, öneri/rica tonudur."
+  ],
+  "quiz": [
+   {
+    "stem": "我们回家____。",
+    "correct": "吧",
+    "wrong": [
+     "吗",
+     "呢",
+     "的"
+    ],
+    "why": "Öneri için 吧 kullanılır.",
+    "whyEn": "吧 is used for suggestions."
+   }
+  ],
+  "pitfallsEn": [
+   "吧 is not a question; it marks a suggestion or a request."
+  ],
+  "patternEn": "sentence + 吧"
+ },
+ {
+  "id": "bi",
+  "l": 2,
+  "zh": "比 (bǐ)",
+  "tr": "「A 比 B + sıfat」 A, B'den daha ... demektir. 比 cümlesinde 很/太/最 kullanılmaz; fark 一些/得多 ile belirtilir.",
+  "en": "A 比 B + adjective = A is more ... than B.",
+  "pattern": "A + 比 + B + sıfat",
+  "examples": [
+   {
+    "zh": "他比我高。",
+    "py": "Tā bǐ wǒ gāo.",
+    "tr": "O benden uzun.",
+    "en": "He is taller than me."
+   },
+   {
+    "zh": "今天比昨天冷一点儿。",
+    "py": "Jīntiān bǐ zuótiān lěng yìdiǎnr.",
+    "tr": "Bugün dünden biraz daha soğuk.",
+    "en": "Today is a little colder than yesterday."
+   }
+  ],
+  "pitfalls": [
+   "比 cümlesinde 很 kullanılmaz: 他比我很高 yanlış."
+  ],
+  "quiz": [
+   {
+    "stem": "他比我____两岁。",
+    "correct": "大",
+    "wrong": [
+     "很",
+     "太",
+     "最"
+    ],
+    "why": "比 cümlesinde sıfat doğrudan gelir; 很/太/最 kullanılmaz.",
+    "whyEn": "In a 比 sentence the adjective comes directly; 很/太/最 are not used."
+   }
+  ],
+  "pitfallsEn": [
+   "Don't use 很 in a 比 sentence: 他比我很高 is wrong."
+  ],
+  "patternEn": "A + 比 + B + adjective"
+ },
+ {
+  "id": "guo",
+  "l": 2,
+  "zh": "过 (guo)",
+  "tr": "「Fiil + 过」 geçmişte yaşanmış deneyim bildirir: ...-mışlığım var.",
+  "en": "Verb + 过 marks past experience.",
+  "pattern": "Fiil + 过",
+  "examples": [
+   {
+    "zh": "我去过北京。",
+    "py": "Wǒ qù guo Běijīng.",
+    "tr": "Pekin'e gittim (daha önce).",
+    "en": "I have been to Beijing."
+   },
+   {
+    "zh": "你吃过中国菜吗？",
+    "py": "Nǐ chī guo Zhōngguó cài ma?",
+    "tr": "Hiç Çin yemeği yedin mi?",
+    "en": "Have you ever eaten Chinese food?"
+   }
+  ],
+  "pitfalls": [
+   "Olumsuzu 没 + fiil + 过: 我没去过."
+  ],
+  "quiz": [
+   {
+    "stem": "我去____北京。",
+    "correct": "过",
+    "wrong": [
+     "着",
+     "得",
+     "地"
+    ],
+    "why": "Yaşanmış deneyim için 过 kullanılır.",
+    "whyEn": "过 is used for past experience."
+   }
+  ],
+  "pitfallsEn": [
+   "The negative is 没 + verb + 过: 我没去过."
+  ],
+  "patternEn": "verb + 过"
+ },
+ {
+  "id": "zhe",
+  "l": 2,
+  "zh": "着 (zhe)",
+  "tr": "「Fiil + 着」 bir durumun sürdüğünü bildirir: açık duruyor, oturuyor, giymiş...",
+  "en": "Verb + 着 marks a continuing state.",
+  "pattern": "Fiil + 着",
+  "examples": [
+   {
+    "zh": "门开着。",
+    "py": "Mén kāi zhe.",
+    "tr": "Kapı açık duruyor.",
+    "en": "The door is open."
+   },
+   {
+    "zh": "他站着说话。",
+    "py": "Tā zhàn zhe shuōhuà.",
+    "tr": "Ayakta konuşuyor.",
+    "en": "He talks while standing."
+   }
+  ],
+  "pitfalls": [
+   "着 hareketin değil durumun sürekliliğidir."
+  ],
+  "quiz": [
+   {
+    "stem": "门____着。",
+    "correct": "开",
+    "wrong": [
+     "了",
+     "过",
+     "的"
+    ],
+    "why": "Süregelen durum için fiil + 着 kullanılır.",
+    "whyEn": "Verb + 着 is used for a continuing state."
+   }
+  ],
+  "pitfallsEn": [
+   "着 marks a continuing state, not the action itself."
+  ],
+  "patternEn": "verb + 着"
+ },
+ {
+  "id": "zhengzai",
+  "l": 2,
+  "zh": "正在 (zhèngzài)",
+  "tr": "「正在 + fiil」 şu anda olan eylemi bildirir: ...-yor.",
+  "en": "正在 + verb = is doing right now.",
+  "pattern": "正在 + fiil",
+  "examples": [
+   {
+    "zh": "我正在吃饭。",
+    "py": "Wǒ zhèngzài chīfàn.",
+    "tr": "Şu anda yemek yiyorum.",
+    "en": "I am eating right now."
+   },
+   {
+    "zh": "他正在打电话。",
+    "py": "Tā zhèngzài dǎ diànhuà.",
+    "tr": "Şu anda telefonla konuşuyor.",
+    "en": "He is making a phone call right now."
+   }
+  ],
+  "pitfalls": [
+   "正在 ile 了 birlikte genelde kullanılmaz."
+  ],
+  "quiz": [
+   {
+    "stem": "我____吃饭。",
+    "correct": "正在",
+    "wrong": [
+     "已经",
+     "刚",
+     "才"
+    ],
+    "why": "Şu anki eylem için 正在 kullanılır.",
+    "whyEn": "正在 is used for an action in progress right now."
+   }
+  ],
+  "pitfallsEn": [
+   "正在 and 了 are generally not used together."
+  ],
+  "patternEn": "正在 + verb"
+ },
+ {
+  "id": "de-comp",
+  "l": 2,
+  "zh": "得 (de) — derece tamlayıcısı",
+  "tr": "「Fiil + 得 + sıfat」 eylemin nasıl yapıldığını/derecesini anlatır.",
+  "en": "Verb + 得 + adjective describes how an action is done.",
+  "pattern": "Fiil + 得 + sıfat",
+  "examples": [
+   {
+    "zh": "他跑得很快。",
+    "py": "Tā pǎo de hěn kuài.",
+    "tr": "Çok hızlı koşuyor.",
+    "en": "He runs very fast."
+   },
+   {
+    "zh": "你说得很好。",
+    "py": "Nǐ shuō de hěn hǎo.",
+    "tr": "Çok iyi konuşuyorsun.",
+    "en": "You speak very well."
+   }
+  ],
+  "pitfalls": [
+   "得 fiilden sonra; 的 isimden önce."
+  ],
+  "quiz": [
+   {
+    "stem": "他跑____很快。",
+    "correct": "得",
+    "wrong": [
+     "的",
+     "地",
+     "了"
+    ],
+    "why": "Derece tamlayıcısı 得 ile kurulur.",
+    "whyEn": "The degree complement is formed with 得."
+   }
+  ],
+  "pitfallsEn": [
+   "得 comes after the verb; 的 comes before a noun."
+  ],
+  "patternEn": "verb + 得 + adjective",
+  "zhEn": "得 (de) — degree complement"
+ },
+ {
+  "id": "de-adv",
+  "l": 2,
+  "zh": "地 (de) — zarf eki",
+  "tr": "「Sıfat + 地 + fiil」 zarf oluşturur: hızlıca, dikkatlice.",
+  "en": "Adjective + 地 + verb forms an adverb.",
+  "pattern": "Sıfat + 地 + fiil",
+  "examples": [
+   {
+    "zh": "他慢慢地走。",
+    "py": "Tā mànmàn de zǒu.",
+    "tr": "Yavaşça yürüyor.",
+    "en": "He walks slowly."
+   },
+   {
+    "zh": "她高兴地说。",
+    "py": "Tā gāoxìng de shuō.",
+    "tr": "Sevinçle söyledi.",
+    "en": "She says it happily."
+   }
+  ],
+  "pitfalls": [
+   "地 fiilden önce, 得 fiilden sonra gelir."
+  ],
+  "quiz": [
+   {
+    "stem": "他慢慢____走。",
+    "correct": "地",
+    "wrong": [
+     "得",
+     "的",
+     "了"
+    ],
+    "why": "Zarf eki 地 fiilden önce gelir.",
+    "whyEn": "The adverbial marker 地 comes before the verb."
+   }
+  ],
+  "pitfallsEn": [
+   "地 comes before the verb; 得 comes after it."
+  ],
+  "patternEn": "adjective + 地 + verb",
+  "zhEn": "地 (de) — adverbial marker"
+ },
+ {
+  "id": "yinwei-suoyi",
+  "l": 2,
+  "zh": "因为…所以…",
+  "tr": "「因为 A，所以 B」 A sebep, B sonuç. İkisi birlikte veya tek başına kullanılabilir.",
+  "en": "Because A, therefore B.",
+  "pattern": "因为 + sebep + 所以 + sonuç",
+  "examples": [
+   {
+    "zh": "因为下雨，所以我没去。",
+    "py": "Yīnwèi xià yǔ, suǒyǐ wǒ méi qù.",
+    "tr": "Yağmur yağdığı için gitmedim.",
+    "en": "Because it rained, I didn't go."
+   },
+   {
+    "zh": "他因为生病，所以没来上课。",
+    "py": "Tā yīnwèi shēngbìng, suǒyǐ méi lái shàngkè.",
+    "tr": "Hasta olduğu için derse gelmedi.",
+    "en": "Because he was sick, he didn't come to class."
+   }
+  ],
+  "pitfalls": [
+   "Türkçede 'çünkü' tek başına yeter; Çincede ikisi de kullanılabilir."
+  ],
+  "quiz": [
+   {
+    "stem": "____下雨，所以我没去。",
+    "correct": "因为",
+    "wrong": [
+     "虽然",
+     "但是",
+     "如果"
+    ],
+    "why": "Sebep için 因为 kullanılır.",
+    "whyEn": "因为 is used for the reason."
+   }
+  ],
+  "pitfallsEn": [
+   "In English 'because' alone is enough; in Chinese you can use both 因为 and 所以."
+  ],
+  "patternEn": "因为 + reason + 所以 + result"
+ },
+ {
+  "id": "suiran-danshi",
+  "l": 2,
+  "zh": "虽然…但是…",
+  "tr": "「虽然 A，但是 B」 A'ya rağmen B. İkisi birlikte kullanılır.",
+  "en": "Although A, but B.",
+  "pattern": "虽然 + A + 但是 + B",
+  "examples": [
+   {
+    "zh": "虽然他很忙，但是还是来了。",
+    "py": "Suīrán tā hěn máng, dànshì háishi lái le.",
+    "tr": "Çok meşgul olmasına rağmen yine de geldi.",
+    "en": "Although he was very busy, he still came."
+   },
+   {
+    "zh": "虽然下雨，但是我们还是去了。",
+    "py": "Suīrán xià yǔ, dànshì wǒmen háishi qù le.",
+    "tr": "Yağmur yağmasına rağmen yine de gittik.",
+    "en": "Although it rained, we still went."
+   }
+  ],
+  "pitfalls": [
+   "Türkçede 'ama' ile karıştırma; 虽然 olmadan da 但是 kullanılabilir."
+  ],
+  "quiz": [
+   {
+    "stem": "____他很忙，但是还是来了。",
+    "correct": "虽然",
+    "wrong": [
+     "因为",
+     "如果",
+     "所以"
+    ],
+    "why": "Karşıtlık için 虽然...但是 kalıbı kullanılır.",
+    "whyEn": "虽然…但是 is used to express contrast."
+   }
+  ],
+  "pitfallsEn": [
+   "Don't confuse it with 'but'; 但是 can be used without 虽然."
+  ],
+  "patternEn": "虽然 + A + 但是 + B"
+ },
+ {
+  "id": "jiu-cai",
+  "l": 2,
+  "zh": "就 / 才 (jiù / cái)",
+  "tr": "「就」 beklenenden erken/kolay; 「才」 beklenenden geç/zor. İkisi de fiilden önce gelir.",
+  "en": "就 = earlier/easier than expected; 才 = later/harder than expected.",
+  "pattern": "Zaman + 就/才 + fiil",
+  "examples": [
+   {
+    "zh": "他七点就来了。",
+    "py": "Tā qī diǎn jiù lái le.",
+    "tr": "Saat yedide geldi (erken).",
+    "en": "He came as early as seven."
+   },
+   {
+    "zh": "他十点才来。",
+    "py": "Tā shí diǎn cái lái.",
+    "tr": "Saat onda ancak geldi (geç).",
+    "en": "He did not come until ten."
+   }
+  ],
+  "pitfalls": [
+   "才'dan sonra genelde 了 gelmez."
+  ],
+  "quiz": [
+   {
+    "stem": "他十点____来。",
+    "correct": "才",
+    "wrong": [
+     "就",
+     "都",
+     "也"
+    ],
+    "why": "Beklenenden geç için 才 kullanılır.",
+    "whyEn": "才 is used for later than expected."
+   }
+  ],
+  "pitfallsEn": [
+   "了 usually does not follow 才."
+  ],
+  "patternEn": "time + 就/才 + verb"
+ },
+ {
+  "id": "zai-you",
+  "l": 2,
+  "zh": "再 / 又 (zài / yòu)",
+  "tr": "「再」 gelecekte tekrar; 「又」 geçmişte tekrar. İkisi de fiilden önce.",
+  "en": "再 = again in the future; 又 = again in the past.",
+  "pattern": "再/又 + fiil",
+  "examples": [
+   {
+    "zh": "请再说一遍。",
+    "py": "Qǐng zài shuō yí biàn.",
+    "tr": "Lütfen bir daha söyle.",
+    "en": "Please say it again."
+   },
+   {
+    "zh": "他又迟到了。",
+    "py": "Tā yòu chídào le.",
+    "tr": "Yine geç kaldı.",
+    "en": "He is late again."
+   }
+  ],
+  "pitfalls": [
+   "Gelecek için 又 kullanma."
+  ],
+  "quiz": [
+   {
+    "stem": "请____说一遍。",
+    "correct": "再",
+    "wrong": [
+     "又",
+     "也",
+     "都"
+    ],
+    "why": "Gelecekte tekrar için 再 kullanılır.",
+    "whyEn": "再 is used for future repetition."
+   }
+  ],
+  "pitfallsEn": [
+   "Don't use 又 for the future."
+  ],
+  "patternEn": "再/又 + verb"
+ },
+ {
+  "id": "kuaiyao",
+  "l": 2,
+  "zh": "快/快要…了",
+  "tr": "「快(要) + fiil + 了」 bir şeyin neredeyse olacağını bildirir: ...-mek üzere.",
+  "en": "快(要) ... 了 = about to ...",
+  "pattern": "快(要) + fiil + 了",
+  "examples": [
+   {
+    "zh": "快要下雨了。",
+    "py": "Kuàiyào xià yǔ le.",
+    "tr": "Neredeyse yağmur yağacak.",
+    "en": "It is about to rain."
+   },
+   {
+    "zh": "火车快开了。",
+    "py": "Huǒchē kuài kāi le.",
+    "tr": "Tren kalkmak üzere.",
+    "en": "The train is about to leave."
+   }
+  ],
+  "pitfalls": [
+   "了 cümle sonunda gerekir."
+  ],
+  "quiz": [
+   {
+    "stem": "快要下雨____。",
+    "correct": "了",
+    "wrong": [
+     "吗",
+     "呢",
+     "的"
+    ],
+    "why": "快...了 kalıbında 了 gerekir.",
+    "whyEn": "了 is required in the 快…了 pattern."
+   }
+  ],
+  "pitfallsEn": [
+   "了 is needed at the end of the sentence."
+  ],
+  "patternEn": "快(要) + verb + 了"
+ },
+ {
+  "id": "yao",
+  "l": 2,
+  "zh": "要 (yào)",
+  "tr": "「要」 istemek, gerekmek veya gelecek bildirir. Olumsuzu 不要 = yapma / gerek yok.",
+  "en": "要 = want, need, or will.",
+  "pattern": "要 + fiil / 要 + isim",
+  "examples": [
+   {
+    "zh": "我要一杯咖啡。",
+    "py": "Wǒ yào yì bēi kāfēi.",
+    "tr": "Bir kahve istiyorum.",
+    "en": "I want a cup of coffee."
+   },
+   {
+    "zh": "明天要下雨。",
+    "py": "Míngtiān yào xià yǔ.",
+    "tr": "Yarın yağmur yağacak.",
+    "en": "It is going to rain tomorrow."
+   }
+  ],
+  "pitfalls": [
+   "不要 hem 'istemiyorum' hem 'yapma' olabilir."
+  ],
+  "quiz": [
+   {
+    "stem": "我____一杯茶。",
+    "correct": "要",
+    "wrong": [
+     "是",
+     "在",
+     "有"
+    ],
+    "why": "İstek bildirmek için 要 kullanılır.",
+    "whyEn": "要 is used to express a wish."
+   }
+  ],
+  "pitfallsEn": [
+   "不要 can mean both 'don't want' and 'don't do'."
+  ],
+  "patternEn": "要 + verb / 要 + noun"
+ },
+ {
+  "id": "neng",
+  "l": 2,
+  "zh": "会 / 能 / 可以",
+  "tr": "会 öğrenilmiş yetenek; 能 fiziksel/kosullu yeterlik; 可以 izin/uygunluk.",
+  "en": "会 learned skill; 能 physical ability/possibility; 可以 permission.",
+  "pattern": "会/能/可以 + fiil",
+  "examples": [
+   {
+    "zh": "我会说汉语。",
+    "py": "Wǒ huì shuō Hànyǔ.",
+    "tr": "Çince konuşabiliyorum.",
+    "en": "I can speak Chinese."
+   },
+   {
+    "zh": "今天不能去。",
+    "py": "Jīntiān bù néng qù.",
+    "tr": "Bugün gidemem.",
+    "en": "I can't go today."
+   },
+   {
+    "zh": "我可以进来吗？",
+    "py": "Wǒ kěyǐ jìnlái ma?",
+    "tr": "Girebilir miyim?",
+    "en": "May I come in?"
+   }
+  ],
+  "pitfalls": [
+   "Yetenek için 会, izin için 可以 daha doğal."
+  ],
+  "quiz": [
+   {
+    "stem": "我____说汉语。",
+    "correct": "会",
+    "wrong": [
+     "是",
+     "在",
+     "有"
+    ],
+    "why": "Öğrenilmiş yetenek için 会 kullanılır.",
+    "whyEn": "会 is used for a learned ability."
+   }
+  ],
+  "pitfallsEn": [
+   "For ability 会 is more natural, and for permission 可以 is more natural."
+  ],
+  "patternEn": "会/能/可以 + verb"
+ },
+ {
+  "id": "bie",
+  "l": 2,
+  "zh": "别 (bié)",
+  "tr": "「别 + fiil」 yasak/uyarı bildirir: yapma!",
+  "en": "别 + verb = don't ...",
+  "pattern": "别 + fiil",
+  "examples": [
+   {
+    "zh": "别走！",
+    "py": "Bié zǒu!",
+    "tr": "Gitme!",
+    "en": "Don't go!"
+   },
+   {
+    "zh": "别担心。",
+    "py": "Bié dānxīn.",
+    "tr": "Endişelenme.",
+    "en": "Don't worry."
+   }
+  ],
+  "pitfalls": [
+   "别 yerine 不要 da kullanılabilir."
+  ],
+  "quiz": [
+   {
+    "stem": "____担心。",
+    "correct": "别",
+    "wrong": [
+     "不",
+     "没",
+     "很"
+    ],
+    "why": "Yasak/uyarı için 别 kullanılır.",
+    "whyEn": "别 is used for prohibition or warning."
+   }
+  ],
+  "pitfallsEn": [
+   "不要 can also be used instead of 别."
+  ],
+  "patternEn": "别 + verb"
+ },
+ {
+  "id": "cong-dao",
+  "l": 2,
+  "zh": "从…到…",
+  "tr": "「从 A 到 B」 A'dan B'ye (yer veya zaman).",
+  "en": "从 A 到 B = from A to B.",
+  "pattern": "从 + A + 到 + B",
+  "examples": [
+   {
+    "zh": "从家到学校很近。",
+    "py": "Cóng jiā dào xuéxiào hěn jìn.",
+    "tr": "Evden okula çok yakın.",
+    "en": "It is very close from home to school."
+   },
+   {
+    "zh": "从早上到晚上。",
+    "py": "Cóng zǎoshang dào wǎnshang.",
+    "tr": "Sabahtan akşama kadar.",
+    "en": "From morning to evening."
+   }
+  ],
+  "pitfalls": [
+   "从...到... hem yer hem zaman için kullanılır."
+  ],
+  "quiz": [
+   {
+    "stem": "____家到学校很近。",
+    "correct": "从",
+    "wrong": [
+     "在",
+     "到",
+     "离"
+    ],
+    "why": "Başlangıç için 从 kullanılır.",
+    "whyEn": "从 is used for the starting point."
+   }
+  ],
+  "pitfallsEn": [
+   "从...到... is used for both place and time."
+  ],
+  "patternEn": "从 + A + 到 + B"
+ },
+ {
+  "id": "li",
+  "l": 2,
+  "zh": "离 (lí)",
+  "tr": "「A 离 B + uzaklık/yakınlık」 A'nın B'ye uzaklığını söyler.",
+  "en": "A 离 B + distance = A is ... from B.",
+  "pattern": "A + 离 + B + 近/远",
+  "examples": [
+   {
+    "zh": "我家离学校很近。",
+    "py": "Wǒ jiā lí xuéxiào hěn jìn.",
+    "tr": "Evim okula çok yakın.",
+    "en": "My home is very close to school."
+   },
+   {
+    "zh": "这里离车站远吗？",
+    "py": "Zhèlǐ lí chēzhàn yuǎn ma?",
+    "tr": "Burası istasyona uzak mı?",
+    "en": "Is it far from here to the station?"
+   }
+  ],
+  "pitfalls": [
+   "离'den sonra mesafe sıfatı gelir."
+  ],
+  "quiz": [
+   {
+    "stem": "我家____学校很近。",
+    "correct": "离",
+    "wrong": [
+     "从",
+     "到",
+     "在"
+    ],
+    "why": "Uzaklık için 离 kullanılır.",
+    "whyEn": "离 is used for distance."
+   }
+  ],
+  "pitfallsEn": [
+   "A distance adjective follows 离."
+  ],
+  "patternEn": "A + 离 + B + near/far"
+ },
+ {
+  "id": "gen",
+  "l": 2,
+  "zh": "跟…一起",
+  "tr": "「跟 + kişi + 一起 + fiil」 biriyle birlikte yapmak.",
+  "en": "跟 + person + 一起 + verb = together with ...",
+  "pattern": "跟 + kişi + 一起 + fiil",
+  "examples": [
+   {
+    "zh": "我跟朋友一起去。",
+    "py": "Wǒ gēn péngyou yìqǐ qù.",
+    "tr": "Arkadaşımla birlikte gidiyorum.",
+    "en": "I go together with a friend."
+   },
+   {
+    "zh": "他跟谁一起吃饭？",
+    "py": "Tā gēn shéi yìqǐ chīfàn?",
+    "tr": "Kiminle birlikte yemek yiyor?",
+    "en": "Who is he eating with?"
+   }
+  ],
+  "pitfalls": [
+   "一起 fiilden önce gelir."
+  ],
+  "quiz": [
+   {
+    "stem": "我____朋友一起去。",
+    "correct": "跟",
+    "wrong": [
+     "和",
+     "对",
+     "给"
+    ],
+    "why": "Birlikte için 跟...一起 kullanılır.",
+    "whyEn": "跟…一起 is used for doing something together."
+   }
+  ],
+  "pitfallsEn": [
+   "一起 comes before the verb."
+  ],
+  "patternEn": "跟 + person + 一起 + verb"
+ },
+ {
+  "id": "gei",
+  "l": 2,
+  "zh": "给 (gěi)",
+  "tr": "「给」 vermek; ayrıca 'için/-e' edatı olarak: 给我打电话 = bana telefon et.",
+  "en": "给 = give; also 'to/for'.",
+  "pattern": "给 + kişi + fiil",
+  "examples": [
+   {
+    "zh": "请给我一本书。",
+    "py": "Qǐng gěi wǒ yì běn shū.",
+    "tr": "Lütfen bana bir kitap ver.",
+    "en": "Please give me a book."
+   },
+   {
+    "zh": "他给我打电话。",
+    "py": "Tā gěi wǒ dǎ diànhuà.",
+    "tr": "Bana telefon ediyor.",
+    "en": "He calls me."
+   }
+  ],
+  "pitfalls": [
+   "给'den sonra kişi, sonra fiil gelir."
+  ],
+  "quiz": [
+   {
+    "stem": "请____我一本书。",
+    "correct": "给",
+    "wrong": [
+     "和",
+     "跟",
+     "对"
+    ],
+    "why": "Vermek için 给 kullanılır.",
+    "whyEn": "给 is used for giving."
+   }
+  ],
+  "pitfallsEn": [
+   "After 给 comes the person, then the verb."
+  ],
+  "patternEn": "给 + person + verb"
+ },
+ {
+  "id": "dui",
+  "l": 2,
+  "zh": "对 (duì)",
+  "tr": "「对」 doğru; ayrıca '-e karşı/-e' edatı: 对我很好 = bana karşı çok iyi.",
+  "en": "对 = correct; also 'towards/to'.",
+  "pattern": "对 + kişi + sıfat/fiil",
+  "examples": [
+   {
+    "zh": "他对我很好。",
+    "py": "Tā duì wǒ hěn hǎo.",
+    "tr": "Bana karşı çok iyi.",
+    "en": "He is very good to me."
+   },
+   {
+    "zh": "你说得对。",
+    "py": "Nǐ shuō de duì.",
+    "tr": "Doğru söylüyorsun.",
+    "en": "You are right."
+   }
+  ],
+  "pitfalls": [
+   "对'ın iki farklı işlevini karıştırma."
+  ],
+  "quiz": [
+   {
+    "stem": "他____我很好。",
+    "correct": "对",
+    "wrong": [
+     "给",
+     "跟",
+     "和"
+    ],
+    "why": "Birine karşı tutum için 对 kullanılır.",
+    "whyEn": "对 is used for an attitude toward someone."
+   }
+  ],
+  "pitfallsEn": [
+   "Don't confuse the two different functions of 对."
+  ],
+  "patternEn": "对 + person + adjective/verb"
+ },
+ {
+  "id": "mei2",
+  "l": 2,
+  "zh": "每 (měi)",
+  "tr": "「每」 her: 每天 her gün, 每个 her biri. Genelde 都 ile birlikte kullanılır.",
+  "en": "每 = every, often with 都.",
+  "pattern": "每 + 量词/isim + 都",
+  "examples": [
+   {
+    "zh": "我每天都很忙。",
+    "py": "Wǒ měi tiān dōu hěn máng.",
+    "tr": "Her gün çok meşgulüm.",
+    "en": "I am busy every day."
+   },
+   {
+    "zh": "每个学生都有书。",
+    "py": "Měi ge xuésheng dōu yǒu shū.",
+    "tr": "Her öğrencinin kitabı var.",
+    "en": "Every student has a book."
+   }
+  ],
+  "pitfalls": [
+   "每'den sonra genelde 都 gelir."
+  ],
+  "quiz": [
+   {
+    "stem": "我____天都很忙。",
+    "correct": "每",
+    "wrong": [
+     "都",
+     "也",
+     "很"
+    ],
+    "why": "Her anlamı için 每 kullanılır.",
+    "whyEn": "每 is used to mean “every”."
+   }
+  ],
+  "pitfallsEn": [
+   "都 usually follows 每."
+  ],
+  "patternEn": "每 + measure word/noun + 都"
+ },
+ {
+  "id": "yi-ye",
+  "l": 2,
+  "zh": "一…也/都…不",
+  "tr": "「一 + ölçü + 也/都 + 不/没 + fiil」 hiç ... değil: 一个也不认识 = hiçbirini tanımıyorum.",
+  "en": "一 + measure + 也/都 + negative = not even one.",
+  "pattern": "一 + 量词 + 也/都 + 不/没 + fiil",
+  "examples": [
+   {
+    "zh": "我一个也不认识。",
+    "py": "Wǒ yí ge yě bú rènshi.",
+    "tr": "Hiçbirini tanımıyorum.",
+    "en": "I don't know a single one."
+   },
+   {
+    "zh": "他一点也没吃。",
+    "py": "Tā yìdiǎn yě méi chī.",
+    "tr": "Hiç yemedi.",
+    "en": "He didn't eat a single bite."
+   }
+  ],
+  "pitfalls": [
+   "Olumsuz fiil gerekir."
+  ],
+  "quiz": [
+   {
+    "stem": "我一个____不认识。",
+    "correct": "也",
+    "wrong": [
+     "都",
+     "很",
+     "在"
+    ],
+    "why": "一...也/都...不 kalıbında 也 veya 都 kullanılır.",
+    "whyEn": "也 or 都 is used in the 一…也/都…不 pattern."
+   }
+  ],
+  "pitfallsEn": [
+   "A negative verb is required."
+  ],
+  "patternEn": "一 + measure word + 也/都 + 不/没 + verb"
+ },
+ {
+  "id": "yibian",
+  "l": 2,
+  "zh": "一边…一边…",
+  "tr": "「一边 A 一边 B」 aynı anda iki eylem: A yaparken B yapmak.",
+  "en": "一边 A 一边 B = doing A while doing B.",
+  "pattern": "一边 + fiil + 一边 + fiil",
+  "examples": [
+   {
+    "zh": "他一边走一边打电话。",
+    "py": "Tā yìbiān zǒu yìbiān dǎ diànhuà.",
+    "tr": "Yürürken telefonla konuşuyor.",
+    "en": "He talks on the phone while walking."
+   },
+   {
+    "zh": "我一边吃饭一边看电视。",
+    "py": "Wǒ yìbiān chīfàn yìbiān kàn diànshì.",
+    "tr": "Yemek yerken televizyon izliyorum.",
+    "en": "I watch TV while eating."
+   }
+  ],
+  "pitfalls": [
+   "İki eylem de aynı özneye ait olmalı."
+  ],
+  "quiz": [
+   {
+    "stem": "他一边走____打电话。",
+    "correct": "一边",
+    "wrong": [
+     "一起",
+     "然后",
+     "因为"
+    ],
+    "why": "Eşzamanlı eylem için 一边...一边 kullanılır.",
+    "whyEn": "一边…一边 is used for simultaneous actions."
+   }
+  ],
+  "pitfallsEn": [
+   "Both actions must belong to the same subject."
+  ],
+  "patternEn": "一边 + verb + 一边 + verb"
+ },
+ {
+  "id": "xian-ranhou",
+  "l": 2,
+  "zh": "先…然后…",
+  "tr": "「先 A，然后 B」 önce A, sonra B.",
+  "en": "First A, then B.",
+  "pattern": "先 + A + 然后 + B",
+  "examples": [
+   {
+    "zh": "我先吃饭，然后学习。",
+    "py": "Wǒ xiān chīfàn, ránhòu xuéxí.",
+    "tr": "Önce yemek yiyorum, sonra ders çalışıyorum.",
+    "en": "I eat first, then study."
+   },
+   {
+    "zh": "先洗手，然后吃饭。",
+    "py": "Xiān xǐ shǒu, ránhòu chīfàn.",
+    "tr": "Önce ellerini yıka, sonra yemek ye.",
+    "en": "Wash your hands first, then eat."
+   }
+  ],
+  "pitfalls": [
+   "然后 tek başına da kullanılabilir."
+  ],
+  "quiz": [
+   {
+    "stem": "我先吃饭，____学习。",
+    "correct": "然后",
+    "wrong": [
+     "因为",
+     "虽然",
+     "如果"
+    ],
+    "why": "Sıralama için 然后 kullanılır.",
+    "whyEn": "然后 is used for sequence."
+   }
+  ],
+  "pitfallsEn": [
+   "然后 can also be used on its own."
+  ],
+  "patternEn": "先 + A + 然后 + B"
+ },
+ {
+  "id": "yijing",
+  "l": 2,
+  "zh": "已经 (yǐjīng)",
+  "tr": "「已经」 çoktan, artık. Genelde 了 ile birlikte kullanılır.",
+  "en": "已经 = already, often with 了.",
+  "pattern": "已经 + fiil + 了",
+  "examples": [
+   {
+    "zh": "我已经吃饭了。",
+    "py": "Wǒ yǐjīng chīfàn le.",
+    "tr": "Çoktan yemek yedim.",
+    "en": "I have already eaten."
+   },
+   {
+    "zh": "他已经走了。",
+    "py": "Tā yǐjīng zǒu le.",
+    "tr": "O çoktan gitti.",
+    "en": "He has already left."
+   }
+  ],
+  "pitfalls": [
+   "已经 ile 了 sık kullanılır."
+  ],
+  "quiz": [
+   {
+    "stem": "我____吃饭了。",
+    "correct": "已经",
+    "wrong": [
+     "正在",
+     "刚刚",
+     "才"
+    ],
+    "why": "Çoktan anlamı için 已经 kullanılır.",
+    "whyEn": "已经 is used to mean “already”."
+   }
+  ],
+  "pitfallsEn": [
+   "已经 is often used with 了."
+  ],
+  "patternEn": "已经 + verb + 了"
+ },
+ {
+  "id": "hai",
+  "l": 2,
+  "zh": "还 / 还是 (hái / háishi)",
+  "tr": "还 hâlâ/ayrıca; 还是 yoksa (seçim sorusu) veya 'yine de'.",
+  "en": "还 = still/also; 还是 = or (choice) / still.",
+  "pattern": "还 + fiil / A 还是 B？",
+  "examples": [
+   {
+    "zh": "他还在睡觉。",
+    "py": "Tā hái zài shuìjiào.",
+    "tr": "Hâlâ uyuyor.",
+    "en": "He is still sleeping."
+   },
+   {
+    "zh": "你喝茶还是咖啡？",
+    "py": "Nǐ hē chá háishi kāfēi?",
+    "tr": "Çay mı kahve mi içersin?",
+    "en": "Do you drink tea or coffee?"
+   }
+  ],
+  "pitfalls": [
+   "Seçim sorusunda 还是, olumsuzda 或者 kullanılmaz."
+  ],
+  "quiz": [
+   {
+    "stem": "你喝茶____咖啡？",
+    "correct": "还是",
+    "wrong": [
+     "或者",
+     "因为",
+     "所以"
+    ],
+    "why": "Seçim sorusunda 还是 kullanılır.",
+    "whyEn": "还是 is used in choice questions."
+   }
+  ],
+  "pitfallsEn": [
+   "Use 还是 in choice questions; don't use 或者 in them."
+  ],
+  "patternEn": "还 + verb / A 还是 B?"
+ },
+ {
+  "id": "keneng",
+  "l": 2,
+  "zh": "可能 (kěnéng)",
+  "tr": "「可能」 belki, muhtemelen; isim olarak olasılık.",
+  "en": "可能 = maybe/possible.",
+  "pattern": "可能 + fiil/sıfat",
+  "examples": [
+   {
+    "zh": "他可能不来了。",
+    "py": "Tā kěnéng bù lái le.",
+    "tr": "Belki gelmez.",
+    "en": "He probably won't come."
+   },
+   {
+    "zh": "这可能是个问题。",
+    "py": "Zhè kěnéng shì ge wèntí.",
+    "tr": "Bu bir sorun olabilir.",
+    "en": "This may be a problem."
+   }
+  ],
+  "pitfalls": [
+   "可能 ile 也许 benzerdir."
+  ],
+  "quiz": [
+   {
+    "stem": "他____不来了。",
+    "correct": "可能",
+    "wrong": [
+     "一定",
+     "必须",
+     "已经"
+    ],
+    "why": "Olasılık için 可能 kullanılır.",
+    "whyEn": "可能 is used for possibility."
+   }
+  ],
+  "pitfallsEn": [
+   "可能 is similar to 也许."
+  ],
+  "patternEn": "可能 + verb/adjective"
+ },
+ {
+  "id": "juede",
+  "l": 2,
+  "zh": "觉得 / 认为",
+  "tr": "觉得 kişisel his/görüş; 认为 daha resmi görüş. İkisinden sonra cümle gelir.",
+  "en": "觉得 = feel/think; 认为 = believe (more formal).",
+  "pattern": "觉得/认为 + cümle",
+  "examples": [
+   {
+    "zh": "我觉得这个很好。",
+    "py": "Wǒ juéde zhège hěn hǎo.",
+    "tr": "Bence bu çok iyi.",
+    "en": "I think this is very good."
+   },
+   {
+    "zh": "我认为他是对的。",
+    "py": "Wǒ rènwéi tā shì duì de.",
+    "tr": "Onun haklı olduğunu düşünüyorum.",
+    "en": "I think he is right."
+   }
+  ],
+  "pitfalls": [
+   "觉得'den sonra 是 genelde gerekmez."
+  ],
+  "quiz": [
+   {
+    "stem": "我____这个很好。",
+    "correct": "觉得",
+    "wrong": [
+     "知道",
+     "认识",
+     "明白"
+    ],
+    "why": "Kişisel görüş için 觉得 kullanılır.",
+    "whyEn": "觉得 is used for a personal opinion."
+   }
+  ],
+  "pitfallsEn": [
+   "After 觉得, 是 is usually not needed."
+  ],
+  "patternEn": "觉得/认为 + sentence"
+ },
+ {
+  "id": "clf2",
+  "l": 2,
+  "zh": "量词 2 (条/张/双/间/位/名)",
+  "tr": "条 uzun/ince şeyler, 张 düz şeyler (kâğıt/masa), 双 çift, 间 oda, 位/名 kişi (saygılı).",
+  "en": "More classifiers: 条 long things, 张 flat things, 双 pairs, 间 rooms, 位/名 people.",
+  "pattern": "Sayı + 量词 + isim",
+  "examples": [
+   {
+    "zh": "一条鱼。",
+    "py": "Yì tiáo yú.",
+    "tr": "Bir balık.",
+    "en": "a fish"
+   },
+   {
+    "zh": "一张纸。",
+    "py": "Yì zhāng zhǐ.",
+    "tr": "Bir yaprak kâğıt.",
+    "en": "a piece of paper"
+   },
+   {
+    "zh": "一双鞋。",
+    "py": "Yì shuāng xié.",
+    "tr": "Bir çift ayakkabı.",
+    "en": "a pair of shoes"
+   }
+  ],
+  "pitfalls": [
+   "条 hayvanlar için de kullanılır: 一条狗."
+  ],
+  "quiz": [
+   {
+    "stem": "一____纸。",
+    "correct": "张",
+    "wrong": [
+     "条",
+     "双",
+     "间"
+    ],
+    "why": "Düz şeyler için 张 kullanılır.",
+    "whyEn": "张 is used for flat things."
+   }
+  ],
+  "pitfallsEn": [
+   "条 is also used for animals: 一条狗."
+  ],
+  "patternEn": "number + measure word + noun"
+ },
+ {
+  "id": "ba",
+  "l": 3,
+  "zh": "把字句 (bǎ)",
+  "tr": "「Özne + 把 + nesne + fiil + tamamlayıcı」 nesneyi öne çıkarır: X'i alıp ... yap. Fiil tek başına kalmaz.",
+  "en": "把 construction fronts the object; the verb needs a complement.",
+  "pattern": "Özne + 把 + nesne + fiil + ...",
+  "examples": [
+   {
+    "zh": "请把书放在桌子上。",
+    "py": "Qǐng bǎ shū fàng zài zhuōzi shàng.",
+    "tr": "Lütfen kitabı masaya koy.",
+    "en": "Please put the book on the table."
+   },
+   {
+    "zh": "他把窗户打开了。",
+    "py": "Tā bǎ chuānghu dǎkāi le.",
+    "tr": "Pencereyi açtı.",
+    "en": "He opened the window."
+   }
+  ],
+  "pitfalls": [
+   "把 cümlesinde fiil yalın kalmaz: 我把书放 yanlış; 我把书放在桌子上 doğru."
+  ],
+  "quiz": [
+   {
+    "stem": "请____书放在桌子上。",
+    "correct": "把",
+    "wrong": [
+     "被",
+     "让",
+     "给"
+    ],
+    "why": "Nesneyi öne alan yapı 把 ile kurulur.",
+    "whyEn": "The 把 construction moves the object forward."
+   }
+  ],
+  "pitfallsEn": [
+   "In a 把 sentence the verb cannot stand alone: 我把书放 is wrong; 我把书放在桌子上 is correct."
+  ],
+  "patternEn": "subject + 把 + object + verb + ..."
+ },
+ {
+  "id": "bei",
+  "l": 3,
+  "zh": "被字句 (bèi)",
+  "tr": "「A + 被 + B + fiil」 edilgen: A, B tarafından ...-ildi. B bilinmiyorsa 被 + fiil.",
+  "en": "A 被 B + verb = passive: A was ... by B.",
+  "pattern": "A + 被 + B + fiil",
+  "examples": [
+   {
+    "zh": "杯子被弟弟打破了。",
+    "py": "Bēizi bèi dìdi dǎpò le.",
+    "tr": "Bardak küçük kardeşim tarafından kırıldı.",
+    "en": "The cup was broken by my younger brother."
+   },
+   {
+    "zh": "我的手机被偷了。",
+    "py": "Wǒ de shǒujī bèi tōu le.",
+    "tr": "Telefonum çalındı.",
+    "en": "My phone was stolen."
+   }
+  ],
+  "pitfalls": [
+   "被 cümlesi genelde olumsuz/istenmeyen durumlar içindir."
+  ],
+  "quiz": [
+   {
+    "stem": "杯子____弟弟打破了。",
+    "correct": "被",
+    "wrong": [
+     "把",
+     "让",
+     "给"
+    ],
+    "why": "Edilgen yapı 被 ile kurulur.",
+    "whyEn": "The passive is formed with 被."
+   }
+  ],
+  "pitfallsEn": [
+   "被 sentences are usually for negative or unwanted situations."
+  ],
+  "patternEn": "A + 被 + B + verb"
+ },
+ {
+  "id": "budan",
+  "l": 3,
+  "zh": "不但…而且…",
+  "tr": "「不但 A，而且 B」 sadece A değil, ayrıca B.",
+  "en": "Not only A but also B.",
+  "pattern": "不但 + A + 而且 + B",
+  "examples": [
+   {
+    "zh": "他不但聪明，而且很努力。",
+    "py": "Tā búdàn cōngming, érqiě hěn nǔlì.",
+    "tr": "Sadece zeki değil, aynı zamanda çok çalışkan.",
+    "en": "He is not only smart but also very hard-working."
+   },
+   {
+    "zh": "这个不但好看，而且便宜。",
+    "py": "Zhège búdàn hǎokàn, érqiě piányi.",
+    "tr": "Bu sadece güzel değil, aynı zamanda ucuz.",
+    "en": "This is not only good-looking but also cheap."
+   }
+  ],
+  "pitfalls": [
+   "İki cümlede de aynı özne olmalı."
+  ],
+  "quiz": [
+   {
+    "stem": "他不但聪明，____很努力。",
+    "correct": "而且",
+    "wrong": [
+     "但是",
+     "因为",
+     "所以"
+    ],
+    "why": "Ek bilgi için 而且 kullanılır.",
+    "whyEn": "而且 is used for additional information."
+   }
+  ],
+  "pitfallsEn": [
+   "Both clauses must have the same subject."
+  ],
+  "patternEn": "不但 + A + 而且 + B"
+ },
+ {
+  "id": "ruguo",
+  "l": 3,
+  "zh": "如果…就…",
+  "tr": "「如果 A，就 B」 eğer A olursa, B olur.",
+  "en": "If A, then B.",
+  "pattern": "如果 + A + 就 + B",
+  "examples": [
+   {
+    "zh": "如果下雨，我就不去了。",
+    "py": "Rúguǒ xià yǔ, wǒ jiù bú qù le.",
+    "tr": "Yağmur yağarsa gitmem.",
+    "en": "If it rains, I won't go."
+   },
+   {
+    "zh": "如果你有时间，就来我家吧。",
+    "py": "Rúguǒ nǐ yǒu shíjiān, jiù lái wǒ jiā ba.",
+    "tr": "Vaktin olursa bize gel.",
+    "en": "If you have time, come to my home."
+   }
+  ],
+  "pitfalls": [
+   "就 ikinci cümlede, özneden sonra gelir."
+  ],
+  "quiz": [
+   {
+    "stem": "____下雨，我就不去了。",
+    "correct": "如果",
+    "wrong": [
+     "因为",
+     "虽然",
+     "但是"
+    ],
+    "why": "Koşul için 如果 kullanılır.",
+    "whyEn": "如果 is used for conditions."
+   }
+  ],
+  "pitfallsEn": [
+   "就 comes in the second clause, after the subject."
+  ],
+  "patternEn": "如果 + A + 就 + B"
+ },
+ {
+  "id": "zhiyao",
+  "l": 3,
+  "zh": "只要…就…",
+  "tr": "「只要 A，就 B」 yeter ki A olsun, B olur.",
+  "en": "As long as A, B.",
+  "pattern": "只要 + A + 就 + B",
+  "examples": [
+   {
+    "zh": "只要努力，就会成功。",
+    "py": "Zhǐyào nǔlì, jiù huì chénggōng.",
+    "tr": "Çabalarsan başarırsın.",
+    "en": "As long as you work hard, you will succeed."
+   },
+   {
+    "zh": "只要你有时间，我们就去。",
+    "py": "Zhǐyào nǐ yǒu shíjiān, wǒmen jiù qù.",
+    "tr": "Vaktin olduğu sürece gideriz.",
+    "en": "As long as you have time, we'll go."
+   }
+  ],
+  "pitfalls": [
+   "只要 ile 只有 karıştırılmasın: 只要 yeterli koşul."
+  ],
+  "quiz": [
+   {
+    "stem": "____努力，就会成功。",
+    "correct": "只要",
+    "wrong": [
+     "只有",
+     "如果",
+     "因为"
+    ],
+    "why": "Yeterli koşul için 只要 kullanılır.",
+    "whyEn": "只要 is used for a sufficient condition."
+   }
+  ],
+  "pitfallsEn": [
+   "Don't confuse 只要 with 只有: 只要 marks a sufficient condition."
+  ],
+  "patternEn": "只要 + A + 就 + B"
+ },
+ {
+  "id": "zhiyou",
+  "l": 3,
+  "zh": "只有…才…",
+  "tr": "「只有 A，才 B」 ancak A olursa B olur (tek koşul).",
+  "en": "Only if A, then B.",
+  "pattern": "只有 + A + 才 + B",
+  "examples": [
+   {
+    "zh": "只有你才能帮我。",
+    "py": "Zhǐyǒu nǐ cái néng bāng wǒ.",
+    "tr": "Bana ancak sen yardım edebilirsin.",
+    "en": "Only you can help me."
+   },
+   {
+    "zh": "只有努力，才能成功。",
+    "py": "Zhǐyǒu nǔlì, cái néng chénggōng.",
+    "tr": "Ancak çabalarsan başarabilirsin.",
+    "en": "Only by working hard can you succeed."
+   }
+  ],
+  "pitfalls": [
+   "只有 ile 就 değil, 才 kullanılır."
+  ],
+  "quiz": [
+   {
+    "stem": "只有努力，____能成功。",
+    "correct": "才",
+    "wrong": [
+     "就",
+     "也",
+     "都"
+    ],
+    "why": "只有...才 kalıbında 才 kullanılır.",
+    "whyEn": "才 is used in the 只有…才 pattern."
+   }
+  ],
+  "pitfallsEn": [
+   "With 只有 use 才, not 就."
+  ],
+  "patternEn": "只有 + A + 才 + B"
+ },
+ {
+  "id": "chule",
+  "l": 3,
+  "zh": "除了…以外，还/都…",
+  "tr": "「除了 A 以外，还 B」 A'dan başka ayrıca B; 「都」 ile 'A dahil hepsi'.",
+  "en": "Besides A, also B; with 都, including A.",
+  "pattern": "除了 + A + 以外 + 还/都 + ...",
+  "examples": [
+   {
+    "zh": "除了汉语，他还会英语。",
+    "py": "Chúle Hànyǔ, tā hái huì Yīngyǔ.",
+    "tr": "Çinceden başka İngilizce de biliyor.",
+    "en": "Besides Chinese, he also knows English."
+   },
+   {
+    "zh": "除了我，他们都去了。",
+    "py": "Chúle wǒ, tāmen dōu qù le.",
+    "tr": "Benim dışımda hepsi gitti.",
+    "en": "Except for me, they all went."
+   }
+  ],
+  "pitfalls": [
+   "还 = ek bilgi; 都 = hepsi dahil."
+  ],
+  "quiz": [
+   {
+    "stem": "除了汉语，他____会英语。",
+    "correct": "还",
+    "wrong": [
+     "都",
+     "才",
+     "就"
+    ],
+    "why": "Ek bilgi için 还 kullanılır.",
+    "whyEn": "还 is used for additional information."
+   }
+  ],
+  "pitfallsEn": [
+   "还 = additional information; 都 = all included."
+  ],
+  "patternEn": "除了 + A + 以外 + 还/都 + ..."
+ },
+ {
+  "id": "yuelaiyue",
+  "l": 3,
+  "zh": "越来越…",
+  "tr": "「越来越 + sıfat/fiil」 giderek daha ...",
+  "en": "越来越 + adjective = more and more ...",
+  "pattern": "越来越 + sıfat",
+  "examples": [
+   {
+    "zh": "天气越来越热了。",
+    "py": "Tiānqì yuèláiyuè rè le.",
+    "tr": "Hava giderek ısınıyor.",
+    "en": "The weather is getting hotter and hotter."
+   },
+   {
+    "zh": "他的汉语越来越好。",
+    "py": "Tā de Hànyǔ yuèláiyuè hǎo.",
+    "tr": "Çincesi giderek daha iyi oluyor.",
+    "en": "His Chinese is getting better and better."
+   }
+  ],
+  "pitfalls": [
+   "Genelde 了 ile birlikte kullanılır."
+  ],
+  "quiz": [
+   {
+    "stem": "天气____热了。",
+    "correct": "越来越",
+    "wrong": [
+     "越",
+     "更",
+     "最"
+    ],
+    "why": "Giderek artan değişim için 越来越 kullanılır.",
+    "whyEn": "越来越 is used for a gradual change."
+   }
+  ],
+  "pitfallsEn": [
+   "It is usually used with 了."
+  ],
+  "patternEn": "越来越 + adjective"
+ },
+ {
+  "id": "yue-yue",
+  "l": 3,
+  "zh": "越…越…",
+  "tr": "「越 A 越 B」 A arttıkça B artar: ne kadar ... o kadar ...",
+  "en": "The more A, the more B.",
+  "pattern": "越 + A + 越 + B",
+  "examples": [
+   {
+    "zh": "越吃越胖。",
+    "py": "Yuè chī yuè pàng.",
+    "tr": "Yedikçe şişmanlıyorsun.",
+    "en": "The more you eat, the fatter you get."
+   },
+   {
+    "zh": "越多越好。",
+    "py": "Yuè duō yuè hǎo.",
+    "tr": "Ne kadar çok o kadar iyi.",
+    "en": "The more, the better."
+   }
+  ],
+  "pitfalls": [
+   "İki ayrı sıfat/fiil kullanılır."
+  ],
+  "quiz": [
+   {
+    "stem": "越吃____胖。",
+    "correct": "越",
+    "wrong": [
+     "更",
+     "最",
+     "太"
+    ],
+    "why": "越...越 kalıbında ikinci 越 kullanılır.",
+    "whyEn": "The second 越 is used in the 越…越 pattern."
+   }
+  ],
+  "pitfallsEn": [
+   "Two different adjectives or verbs are used."
+  ],
+  "patternEn": "越 + A + 越 + B"
+ },
+ {
+  "id": "you-you",
+  "l": 3,
+  "zh": "又…又…",
+  "tr": "「又 A 又 B」 hem A hem B (aynı anda, genelde sıfat).",
+  "en": "Both A and B (simultaneously).",
+  "pattern": "又 + sıfat + 又 + sıfat",
+  "examples": [
+   {
+    "zh": "这个又便宜又好看。",
+    "py": "Zhège yòu piányi yòu hǎokàn.",
+    "tr": "Bu hem ucuz hem güzel.",
+    "en": "This is both cheap and good-looking."
+   },
+   {
+    "zh": "他又高又帅。",
+    "py": "Tā yòu gāo yòu shuài.",
+    "tr": "Hem uzun hem yakışıklı.",
+    "en": "He is both tall and handsome."
+   }
+  ],
+  "pitfalls": [
+   "又...又... aynı özneyi anlatır."
+  ],
+  "quiz": [
+   {
+    "stem": "这个又便宜____好看。",
+    "correct": "又",
+    "wrong": [
+     "也",
+     "都",
+     "还"
+    ],
+    "why": "Hem...hem... için 又...又 kullanılır.",
+    "whyEn": "又…又 is used for “both…and…”."
+   }
+  ],
+  "pitfallsEn": [
+   "又...又... describes the same subject."
+  ],
+  "patternEn": "又 + adjective + 又 + adjective"
+ },
+ {
+  "id": "yi-jiu",
+  "l": 3,
+  "zh": "一…就…",
+  "tr": "「一 A 就 B」 A olur olmaz B olur.",
+  "en": "As soon as A, B.",
+  "pattern": "一 + A + 就 + B",
+  "examples": [
+   {
+    "zh": "我一起床就吃饭。",
+    "py": "Wǒ yì qǐchuáng jiù chīfàn.",
+    "tr": "Yataktan kalkar kalkmaz yemek yerim.",
+    "en": "As soon as I get up, I eat."
+   },
+   {
+    "zh": "他一回家就睡觉。",
+    "py": "Tā yì huí jiā jiù shuìjiào.",
+    "tr": "Eve gelir gelmez uyur.",
+    "en": "As soon as he gets home, he sleeps."
+   }
+  ],
+  "pitfalls": [
+   "İki eylem arasında bekleme yok."
+  ],
+  "quiz": [
+   {
+    "stem": "我一起床____吃饭。",
+    "correct": "就",
+    "wrong": [
+     "才",
+     "都",
+     "也"
+    ],
+    "why": "Hemen ardından için 就 kullanılır.",
+    "whyEn": "就 is used for “right after”."
+   }
+  ],
+  "pitfallsEn": [
+   "There is no wait between the two actions."
+  ],
+  "patternEn": "一 + A + 就 + B"
+ },
+ {
+  "id": "lian",
+  "l": 3,
+  "zh": "连…都/也…",
+  "tr": "「连 A 都/也 B」 A bile B: vurgu. 连 çocuk bile biliyor.",
+  "en": "连 A 都/也 B = even A does B.",
+  "pattern": "连 + A + 都/也 + fiil",
+  "examples": [
+   {
+    "zh": "连小孩都知道。",
+    "py": "Lián xiǎohái dōu zhīdào.",
+    "tr": "Çocuk bile biliyor.",
+    "en": "Even a child knows."
+   },
+   {
+    "zh": "他连饭也没吃。",
+    "py": "Tā lián fàn yě méi chī.",
+    "tr": "Yemek bile yemedi.",
+    "en": "He didn't even eat."
+   }
+  ],
+  "pitfalls": [
+   "Olumsuzda 也 daha yaygın."
+  ],
+  "quiz": [
+   {
+    "stem": "____小孩都知道。",
+    "correct": "连",
+    "wrong": [
+     "和",
+     "跟",
+     "对"
+    ],
+    "why": "Bile anlamı için 连...都 kullanılır.",
+    "whyEn": "连…都 is used to mean “even”."
+   }
+  ],
+  "pitfallsEn": [
+   "也 is more common in negatives."
+  ],
+  "patternEn": "连 + A + 都/也 + verb"
+ },
+ {
+  "id": "shi-de",
+  "l": 3,
+  "zh": "是…的 (vurgu)",
+  "tr": "「是 + ... + 的」 geçmiş bir olayın zaman/yer/yöntemini vurgular.",
+  "en": "是 ... 的 emphasizes when/where/how something happened.",
+  "pattern": "是 + vurgu + 的",
+  "examples": [
+   {
+    "zh": "我是昨天来的。",
+    "py": "Wǒ shì zuótiān lái de.",
+    "tr": "Ben dün geldim (vurgu: dün).",
+    "en": "I came yesterday. (emphasis on when)"
+   },
+   {
+    "zh": "他是坐飞机来的。",
+    "py": "Tā shì zuò fēijī lái de.",
+    "tr": "O uçakla geldi.",
+    "en": "He came by plane."
+   }
+  ],
+  "pitfalls": [
+   "Olumsuzu 不是...的."
+  ],
+  "quiz": [
+   {
+    "stem": "我是昨天____的。",
+    "correct": "来",
+    "wrong": [
+     "去",
+     "在",
+     "有"
+    ],
+    "why": "是...的 kalıbında fiil 的'dan önce gelir.",
+    "whyEn": "In the 是…的 pattern the verb comes before 的."
+   }
+  ],
+  "pitfallsEn": [
+   "The negative is 不是...的."
+  ],
+  "patternEn": "是 + emphasis + 的",
+  "zhEn": "是…的 (emphasis)"
+ },
+ {
+  "id": "potential",
+  "l": 3,
+  "zh": "可能补语 得/不",
+  "tr": "「Fiil + 得/不 + sonuç」 yapılabilirlik: 看得懂 = anlayabilirim; 看不懂 = anlayamam.",
+  "en": "Verb + 得/不 + result = can/cannot achieve.",
+  "pattern": "Fiil + 得/不 + tamamlayıcı",
+  "examples": [
+   {
+    "zh": "我看得懂。",
+    "py": "Wǒ kàn de dǒng.",
+    "tr": "Anlayabiliyorum (okuduğumu).",
+    "en": "I can understand it when I read it."
+   },
+   {
+    "zh": "我听不懂。",
+    "py": "Wǒ tīng bu dǒng.",
+    "tr": "Anlayamıyorum (duyduğumu).",
+    "en": "I can't understand it when I listen."
+   }
+  ],
+  "pitfalls": [
+   "得 olumlu, 不 olumsuz olasılık."
+  ],
+  "quiz": [
+   {
+    "stem": "我看____懂。",
+    "correct": "得",
+    "wrong": [
+     "的",
+     "地",
+     "了"
+    ],
+    "why": "Yapabilirlik için fiil + 得 + tamamlayıcı kullanılır.",
+    "whyEn": "Verb + 得 + complement is used for ability."
+   }
+  ],
+  "pitfallsEn": [
+   "得 is positive possibility; 不 is negative possibility."
+  ],
+  "patternEn": "verb + 得/不 + complement"
+ },
+ {
+  "id": "directional",
+  "l": 3,
+  "zh": "趋向补语 (yön tamamlayıcıları)",
+  "tr": "来/去/起来/下去/出来/过来 fiile yön veya başlangıç/süreklilik katar.",
+  "en": "Directional complements add direction or aspect.",
+  "pattern": "Fiil + 来/去/起来/下去/出来...",
+  "examples": [
+   {
+    "zh": "他走进来了。",
+    "py": "Tā zǒu jìnlái le.",
+    "tr": "İçeri girdi.",
+    "en": "He walked in."
+   },
+   {
+    "zh": "请站起来。",
+    "py": "Qǐng zhàn qǐlái.",
+    "tr": "Lütfen ayağa kalk.",
+    "en": "Please stand up."
+   }
+  ],
+  "pitfalls": [
+   "起来 hem yön hem başlangıç bildirir."
+  ],
+  "quiz": [
+   {
+    "stem": "请站____。",
+    "correct": "起来",
+    "wrong": [
+     "下去",
+     "出来",
+     "过来"
+    ],
+    "why": "Ayağa kalkmak için 站起来 kullanılır.",
+    "whyEn": "站起来 is used to mean “stand up”."
+   }
+  ],
+  "pitfallsEn": [
+   "起来 indicates both direction and the start of an action."
+  ],
+  "patternEn": "verb + 来/去/起来/下去/出来...",
+  "zhEn": "趋向补语 (directional complements)"
+ },
+ {
+  "id": "result",
+  "l": 3,
+  "zh": "结果补语 (sonuç tamamlayıcıları)",
+  "tr": "完/到/好/见/懂 fiile sonuç katar: 吃完 bitirmek, 看见 görmek, 做好 tamamlamak.",
+  "en": "Result complements: 完 finish, 到 reach, 好 done, 见 see, 懂 understand.",
+  "pattern": "Fiil + 完/到/好/见/懂",
+  "examples": [
+   {
+    "zh": "我吃完了。",
+    "py": "Wǒ chī wán le.",
+    "tr": "Yemeği bitirdim.",
+    "en": "I have finished eating."
+   },
+   {
+    "zh": "作业做好了吗？",
+    "py": "Zuòyè zuò hǎo le ma?",
+    "tr": "Ödev bitti mi?",
+    "en": "Have you finished the homework?"
+   }
+  ],
+  "pitfalls": [
+   "Sonuç tamamlayıcısı fiilin anlamını değiştirir."
+  ],
+  "quiz": [
+   {
+    "stem": "我吃____了。",
+    "correct": "完",
+    "wrong": [
+     "得",
+     "地",
+     "着"
+    ],
+    "why": "Bitirmek için 吃完 kullanılır.",
+    "whyEn": "吃完 is used to mean “finish eating”."
+   }
+  ],
+  "pitfallsEn": [
+   "A result complement changes the meaning of the verb."
+  ],
+  "patternEn": "verb + 完/到/好/见/懂",
+  "zhEn": "结果补语 (result complements)"
+ },
+ {
+  "id": "verbcount",
+  "l": 3,
+  "zh": "动量词 次/遍/趟",
+  "tr": "次 kez (genel), 遍 baştan sona kez, 趟 gidiş-dönüş/yer için kez.",
+  "en": "次 = times, 遍 = through, 趟 = trip.",
+  "pattern": "Fiil + 次/遍/趟",
+  "examples": [
+   {
+    "zh": "我去过两次。",
+    "py": "Wǒ qù guo liǎng cì.",
+    "tr": "İki kez gittim.",
+    "en": "I have been there twice."
+   },
+   {
+    "zh": "请再读一遍。",
+    "py": "Qǐng zài dú yí biàn.",
+    "tr": "Lütfen bir kez daha oku.",
+    "en": "Please read it again."
+   }
+  ],
+  "pitfalls": [
+   "遍 baştan sona tamamlama vurgusu taşır."
+  ],
+  "quiz": [
+   {
+    "stem": "请再读一____。",
+    "correct": "遍",
+    "wrong": [
+     "次",
+     "趟",
+     "个"
+    ],
+    "why": "Baştan sona okuma için 遍 kullanılır.",
+    "whyEn": "遍 is used for reading from beginning to end."
+   }
+  ],
+  "pitfallsEn": [
+   "遍 emphasizes doing something from beginning to end."
+  ],
+  "patternEn": "verb + 次/遍/趟"
+ },
+ {
+  "id": "duration",
+  "l": 3,
+  "zh": "时量补语 (süre)",
+  "tr": "「Fiil + süre」 eylemin ne kadar sürdüğünü söyler: 我学了三年汉语.",
+  "en": "Verb + duration = how long an action lasted.",
+  "pattern": "Fiil + süre + (了)",
+  "examples": [
+   {
+    "zh": "我学了三年汉语。",
+    "py": "Wǒ xué le sān nián Hànyǔ.",
+    "tr": "Üç yıl Çince öğrendim.",
+    "en": "I studied Chinese for three years."
+   },
+   {
+    "zh": "他睡了八个小时。",
+    "py": "Tā shuì le bā ge xiǎoshí.",
+    "tr": "Sekiz saat uyudu.",
+    "en": "He slept for eight hours."
+   }
+  ],
+  "pitfalls": [
+   "Süre fiilden sonra gelir."
+  ],
+  "quiz": [
+   {
+    "stem": "我学了三年____。",
+    "correct": "汉语",
+    "wrong": [
+     "很",
+     "都",
+     "也"
+    ],
+    "why": "Süre + nesne sırası: fiil + süre + nesne.",
+    "whyEn": "Duration + object order: verb + duration + object."
+   }
+  ],
+  "pitfallsEn": [
+   "Duration comes after the verb."
+  ],
+  "patternEn": "verb + duration + (了)",
+  "zhEn": "时量补语 (duration)"
+ },
+ {
+  "id": "le2",
+  "l": 3,
+  "zh": "了 (durum değişikliği)",
+  "tr": "Cümle sonundaki 了 yeni durum/Değişim bildirir: 我明白了 = artık anladım.",
+  "en": "Sentence-final 了 marks a new state or change.",
+  "pattern": "Cümle + 了",
+  "examples": [
+   {
+    "zh": "我明白了。",
+    "py": "Wǒ míngbai le.",
+    "tr": "Artık anladım.",
+    "en": "I understand now."
+   },
+   {
+    "zh": "他不来了。",
+    "py": "Tā bù lái le.",
+    "tr": "Artık gelmiyor.",
+    "en": "He is not coming anymore."
+   }
+  ],
+  "pitfalls": [
+   "Fiil sonrası 了 bitmişlik; cümle sonu 了 değişim."
+  ],
+  "quiz": [
+   {
+    "stem": "我明白____。",
+    "correct": "了",
+    "wrong": [
+     "过",
+     "着",
+     "的"
+    ],
+    "why": "Yeni durum için cümle sonu 了 kullanılır.",
+    "whyEn": "Sentence-final 了 is used for a new situation."
+   }
+  ],
+  "pitfallsEn": [
+   "了 after the verb marks completion; 了 at the end of the sentence marks a change."
+  ],
+  "patternEn": "sentence + 了",
+  "zhEn": "了 (change of state)"
+ },
+ {
+  "id": "causative",
+  "l": 3,
+  "zh": "让 / 叫 / 使 (ettirgen)",
+  "tr": "「A 让/叫 B + fiil」 A, B'ye bir şey yaptırır. 使 daha yazılı: ...-e sebep olmak.",
+  "en": "让/叫/使 = make/let someone do something.",
+  "pattern": "A + 让/叫 + B + fiil",
+  "examples": [
+   {
+    "zh": "妈妈让我早点回家。",
+    "py": "Māma ràng wǒ zǎo diǎn huí jiā.",
+    "tr": "Annem erken eve dönmemi istedi.",
+    "en": "Mom told me to come home early."
+   },
+   {
+    "zh": "这个消息使我很高兴。",
+    "py": "Zhège xiāoxi shǐ wǒ hěn gāoxìng.",
+    "tr": "Bu haber beni çok sevindirdi.",
+    "en": "This news made me very happy."
+   }
+  ],
+  "pitfalls": [
+   "让/叫'den sonra kişi, sonra fiil gelir."
+  ],
+  "quiz": [
+   {
+    "stem": "妈妈____我早点回家。",
+    "correct": "让",
+    "wrong": [
+     "被",
+     "把",
+     "给"
+    ],
+    "why": "Yaptırmak için 让 kullanılır.",
+    "whyEn": "让 is used to make someone do something."
+   }
+  ],
+  "pitfallsEn": [
+   "After 让/叫 comes the person, then the verb."
+  ],
+  "patternEn": "A + 让/叫 + B + verb",
+  "zhEn": "让 / 叫 / 使 (causative)"
+ },
+ {
+  "id": "wei",
+  "l": 3,
+  "zh": "为 / 为了",
+  "tr": "为 '-için' (kişi/amaç), 为了 'amacıyla'. 为了 genelde cümle başında.",
+  "en": "为 = for; 为了 = in order to.",
+  "pattern": "为/为了 + amaç + ...",
+  "examples": [
+   {
+    "zh": "我为你高兴。",
+    "py": "Wǒ wèi nǐ gāoxìng.",
+    "tr": "Senin adına sevindim.",
+    "en": "I am happy for you."
+   },
+   {
+    "zh": "为了学好汉语，他很努力。",
+    "py": "Wèile xué hǎo Hànyǔ, tā hěn nǔlì.",
+    "tr": "Çinceyi iyi öğrenmek için çok çabalıyor.",
+    "en": "To learn Chinese well, he works very hard."
+   }
+  ],
+  "pitfalls": [
+   "为了'den sonra fiil/amaç gelir."
+  ],
+  "quiz": [
+   {
+    "stem": "____学好汉语，他很努力。",
+    "correct": "为了",
+    "wrong": [
+     "因为",
+     "虽然",
+     "如果"
+    ],
+    "why": "Amaç için 为了 kullanılır.",
+    "whyEn": "为了 is used for a purpose."
+   }
+  ],
+  "pitfallsEn": [
+   "After 为了 comes a verb or a purpose."
+  ],
+  "patternEn": "为/为了 + purpose + ..."
+ },
+ {
+  "id": "guanyu",
+  "l": 3,
+  "zh": "关于 / 对于",
+  "tr": "关于 hakkında (konu); 对于 ...-e gelince/karşı. Genelde cümle başında.",
+  "en": "关于 = about; 对于 = regarding/towards.",
+  "pattern": "关于/对于 + isim + ...",
+  "examples": [
+   {
+    "zh": "关于这个问题，我不清楚。",
+    "py": "Guānyú zhège wèntí, wǒ bù qīngchu.",
+    "tr": "Bu konu hakkında emin değilim.",
+    "en": "I am not clear about this question."
+   },
+   {
+    "zh": "对于我来说，这很难。",
+    "py": "Duìyú wǒ lái shuō, zhè hěn nán.",
+    "tr": "Bana göre bu çok zor.",
+    "en": "For me, this is very difficult."
+   }
+  ],
+  "pitfalls": [
+   "关于 konu, 对于 bakış açısı."
+  ],
+  "quiz": [
+   {
+    "stem": "____这个问题，我不清楚。",
+    "correct": "关于",
+    "wrong": [
+     "为了",
+     "因为",
+     "虽然"
+    ],
+    "why": "Konu hakkında için 关于 kullanılır.",
+    "whyEn": "关于 is used for “about a topic”."
+   }
+  ],
+  "pitfallsEn": [
+   "关于 is about a topic; 对于 is a point of view."
+  ],
+  "patternEn": "关于/对于 + noun + ..."
+ },
+ {
+  "id": "genju",
+  "l": 3,
+  "zh": "根据 (gēnjù)",
+  "tr": "「根据」 -e göre, dayanarak (kaynak/kanıt).",
+  "en": "根据 = according to / based on.",
+  "pattern": "根据 + kaynak + ...",
+  "examples": [
+   {
+    "zh": "根据天气预报，明天会下雨。",
+    "py": "Gēnjù tiānqì yùbào, míngtiān huì xià yǔ.",
+    "tr": "Hava tahminine göre yarın yağmur yağacak.",
+    "en": "According to the weather forecast, it will rain tomorrow."
+   },
+   {
+    "zh": "根据他的说法，这是对的。",
+    "py": "Gēnjù tā de shuōfǎ, zhè shì duì de.",
+    "tr": "Onun söylediğine göre bu doğru.",
+    "en": "According to what he says, this is right."
+   }
+  ],
+  "pitfalls": [
+   "根据'den sonra isim/kaynak gelir."
+  ],
+  "quiz": [
+   {
+    "stem": "____天气预报，明天会下雨。",
+    "correct": "根据",
+    "wrong": [
+     "关于",
+     "为了",
+     "对于"
+    ],
+    "why": "Kaynağa göre için 根据 kullanılır.",
+    "whyEn": "根据 is used for “according to a source”."
+   }
+  ],
+  "pitfallsEn": [
+   "After 根据 comes a noun or a source."
+  ],
+  "patternEn": "根据 + source + ..."
+ },
+ {
+  "id": "erqie",
+  "l": 3,
+  "zh": "而且 / 并且",
+  "tr": "而且 'ayrıca, üstelik'; 并且 daha yazılı ve fiil cümlelerinde.",
+  "en": "而且/并且 = moreover/and.",
+  "pattern": "A + 而且/并且 + B",
+  "examples": [
+   {
+    "zh": "他会说汉语，而且说得很好。",
+    "py": "Tā huì shuō Hànyǔ, érqiě shuō de hěn hǎo.",
+    "tr": "Çince konuşabiliyor, üstelik çok iyi konuşuyor.",
+    "en": "He can speak Chinese, and he speaks it very well."
+   },
+   {
+    "zh": "他学习努力，并且乐于助人。",
+    "py": "Tā xuéxí nǔlì, bìngqiě lèyú zhùrén.",
+    "tr": "Çalışkan, ayrıca yardımsever.",
+    "en": "He studies hard and is willing to help others."
+   }
+  ],
+  "pitfalls": [
+   "而且 genelde sıfat/fiil cümlesi ekler."
+  ],
+  "quiz": [
+   {
+    "stem": "他会说汉语，____说得很好。",
+    "correct": "而且",
+    "wrong": [
+     "但是",
+     "因为",
+     "所以"
+    ],
+    "why": "Ek olumlu bilgi için 而且 kullanılır.",
+    "whyEn": "而且 is used for additional positive information."
+   }
+  ],
+  "pitfallsEn": [
+   "而且 usually adds an adjective or verb clause."
+  ],
+  "patternEn": "A + 而且/并且 + B"
+ },
+ {
+  "id": "huozhe",
+  "l": 3,
+  "zh": "或者 / 还是",
+  "tr": "或者 olumlu cümlede 'veya'; 还是 soru cümlesinde 'yoksa'.",
+  "en": "或者 = or (statements); 还是 = or (questions).",
+  "pattern": "A 或者 B / A 还是 B？",
+  "examples": [
+   {
+    "zh": "我喝茶或者咖啡都可以。",
+    "py": "Wǒ hē chá huòzhě kāfēi dōu kěyǐ.",
+    "tr": "Çay veya kahve içebilirim.",
+    "en": "I can drink tea or coffee."
+   },
+   {
+    "zh": "你喝茶还是咖啡？",
+    "py": "Nǐ hē chá háishi kāfēi?",
+    "tr": "Çay mı kahve mi?",
+    "en": "Do you drink tea or coffee?"
+   }
+  ],
+  "pitfalls": [
+   "Soru cümlesinde 或者 kullanma."
+  ],
+  "quiz": [
+   {
+    "stem": "你喝茶____咖啡？",
+    "correct": "还是",
+    "wrong": [
+     "或者",
+     "而且",
+     "因为"
+    ],
+    "why": "Soru cümlesinde 还是 kullanılır.",
+    "whyEn": "还是 is used in question sentences."
+   }
+  ],
+  "pitfallsEn": [
+   "Don't use 或者 in a question."
+  ],
+  "patternEn": "A 或者 B / A 还是 B?"
+ },
+ {
+  "id": "dui-interest",
+  "l": 3,
+  "zh": "对…感兴趣",
+  "tr": "「对 + isim + 感兴趣」 bir şeye ilgi duymak.",
+  "en": "对 + noun + 感兴趣 = be interested in.",
+  "pattern": "对 + isim + 感兴趣",
+  "examples": [
+   {
+    "zh": "我对中国文化很感兴趣。",
+    "py": "Wǒ duì Zhōngguó wénhuà hěn gǎn xìngqù.",
+    "tr": "Çin kültürüne çok ilgi duyuyorum.",
+    "en": "I am very interested in Chinese culture."
+   },
+   {
+    "zh": "他对音乐不感兴趣。",
+    "py": "Tā duì yīnyuè bù gǎn xìngqù.",
+    "tr": "Müzikle ilgilenmiyor.",
+    "en": "He is not interested in music."
+   }
+  ],
+  "pitfalls": [
+   "感兴趣 bir kalıptır; 兴趣 isim olarak da kullanılır."
+  ],
+  "quiz": [
+   {
+    "stem": "我____中国文化很感兴趣。",
+    "correct": "对",
+    "wrong": [
+     "给",
+     "跟",
+     "和"
+    ],
+    "why": "İlgi için 对...感兴趣 kullanılır.",
+    "whyEn": "对…感兴趣 is used for interest."
+   }
+  ],
+  "pitfallsEn": [
+   "感兴趣 is a set pattern; 兴趣 can also be used as a noun."
+  ],
+  "patternEn": "对 + noun + 感兴趣"
+ },
+ {
+  "id": "xiang-wang",
+  "l": 3,
+  "zh": "向 / 往",
+  "tr": "向 '-e doğru/-e' (kişiye yön); 往 '-e doğru' (hareket yönü).",
+  "en": "向 = towards (person); 往 = towards (direction).",
+  "pattern": "向/往 + yön + fiil",
+  "examples": [
+   {
+    "zh": "向前走。",
+    "py": "Xiàng qián zǒu.",
+    "tr": "İleri yürü.",
+    "en": "Walk forward."
+   },
+   {
+    "zh": "往左转。",
+    "py": "Wǎng zuǒ zhuǎn.",
+    "tr": "Sola dön.",
+    "en": "Turn left."
+   }
+  ],
+  "pitfalls": [
+   "向 daha çok kişiye yönelme; 往 hareket yönü."
+  ],
+  "quiz": [
+   {
+    "stem": "____左转。",
+    "correct": "往",
+    "wrong": [
+     "从",
+     "到",
+     "离"
+    ],
+    "why": "Hareket yönü için 往 kullanılır.",
+    "whyEn": "往 is used for direction of movement."
+   }
+  ],
+  "pitfallsEn": [
+   "向 is more toward a person; 往 is the direction of movement."
+  ],
+  "patternEn": "向/往 + direction + verb"
+ },
+ {
+  "id": "qishi",
+  "l": 3,
+  "zh": "其实 (qíshí)",
+  "tr": "「其实」 aslında, gerçekte. Beklenmeyen gerçeği vurgular.",
+  "en": "其实 = actually/in fact.",
+  "pattern": "其实 + cümle",
+  "examples": [
+   {
+    "zh": "其实我不太喜欢这个。",
+    "py": "Qíshí wǒ bú tài xǐhuan zhège.",
+    "tr": "Aslında bunu pek sevmiyorum.",
+    "en": "Actually, I don't like this very much."
+   },
+   {
+    "zh": "其实他早就知道了。",
+    "py": "Qíshí tā zǎo jiù zhīdào le.",
+    "tr": "Aslında çoktan biliyordu.",
+    "en": "Actually, he knew long ago."
+   }
+  ],
+  "pitfalls": [
+   "其实 cümle başında kullanılır."
+  ],
+  "quiz": [
+   {
+    "stem": "____我不太喜欢这个。",
+    "correct": "其实",
+    "wrong": [
+     "因为",
+     "虽然",
+     "如果"
+    ],
+    "why": "Aslında anlamı için 其实 kullanılır.",
+    "whyEn": "其实 is used to mean “actually”."
+   }
+  ],
+  "pitfallsEn": [
+   "其实 is used at the beginning of a sentence."
+  ],
+  "patternEn": "其实 + sentence"
+ },
+ {
+  "id": "zuihao",
+  "l": 3,
+  "zh": "最好 (zuìhǎo)",
+  "tr": "「最好 + fiil」 en iyisi ...; tavsiye/uyarı.",
+  "en": "最好 + verb = had better / best to.",
+  "pattern": "最好 + fiil",
+  "examples": [
+   {
+    "zh": "你最好早点休息。",
+    "py": "Nǐ zuìhǎo zǎo diǎn xiūxi.",
+    "tr": "En iyisi erken dinlen.",
+    "en": "You had better rest a little earlier."
+   },
+   {
+    "zh": "最好现在就走。",
+    "py": "Zuìhǎo xiànzài jiù zǒu.",
+    "tr": "En iyisi şimdi gitmek.",
+    "en": "It's best to leave now."
+   }
+  ],
+  "pitfalls": [
+   "最好 ile 最 (en) karıştırılmasın."
+  ],
+  "quiz": [
+   {
+    "stem": "你____早点休息。",
+    "correct": "最好",
+    "wrong": [
+     "最",
+     "更",
+     "太"
+    ],
+    "why": "Tavsiye için 最好 kullanılır.",
+    "whyEn": "最好 is used for advice."
+   }
+  ],
+  "pitfallsEn": [
+   "Don't confuse 最好 with 最 ('most')."
+  ],
+  "patternEn": "最好 + verb"
+ }
+]

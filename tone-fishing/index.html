@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>鱼课堂</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;600;800&family=Noto+Serif+SC:wght@700&family=ZCOOL+XiaoWei&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!--BODY-START-->
+<div id="app">
+  <header class="hud">
+    <div class="brand">
+      <button class="brand-home" id="brandHome" type="button" data-i18n-aria="brandHome"><span class="seal" aria-hidden="true">鱼</span><h1 data-i18n="brand">鱼课堂</h1></button>
+      <span class="level-chip" id="levelChip" hidden>第一关</span>
+      <span class="badge" id="demoBadge" hidden data-i18n="demoBadge">示范模式</span>
+    </div>
+    <div class="hud-stats">
+      <div class="mic-meter" id="micMeter" data-i18n-aria="mic" aria-label="麦克风"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="stat game-only"><span class="stat-label" data-i18n="score">得分</span><span class="stat-value" id="score">0</span></div>
+      <div class="stat game-only"><span class="stat-label" data-i18n="combo">连胜</span><span class="stat-value" id="combo">0</span></div>
+      <button class="btn ghost small" id="homeBtn" type="button" hidden data-i18n="backHome">返回首页</button>
+      <button class="btn ghost small" id="settingsBtn" type="button" data-i18n="settingsBtn">设置</button>
+    </div>
+  </header>
+
+  <main class="home" id="homeView">
+    <section class="home-hero">
+      <p class="home-kicker" data-i18n="homeKicker">汉语拼音 · 声母 · 韵母 · 声调</p>
+      <h2 class="home-title" data-i18n="brand">鱼课堂</h2>
+      <div class="home-swim" aria-hidden="true">
+        <svg viewBox="0 0 600 40" preserveAspectRatio="none"><path d="M0 24 Q37 12 75 24 T150 24 T225 24 T300 24 T375 24 T450 24 T525 24 T600 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <span class="swimmer" id="homeFish"></span>
+      </div>
+      <p class="home-sub" data-i18n="homeSub">先在课堂里学口型和声调，再到湖边玩小游戏、用声音钓鱼。</p>
+      <button class="yu-pun" id="yuPun" type="button"><b>鱼</b> yú <span>·</span> <b>雨</b> yǔ <small data-i18n="yuPunSmall">听得出来吗？</small></button>
+    </section>
+    <div class="home-cards">
+      <button class="home-card lessons" id="goLessons" type="button">
+        <span class="hc-art" aria-hidden="true">
+          <span class="hc-letters"><i>a</i><i>o</i><i>e</i><i>i</i><i>u</i><i>ü</i></span>
+          <span class="hc-tones" id="homeToneGlyphs"></span>
+        </span>
+        <span class="hc-body">
+          <span class="hc-kicker" data-i18n="lessonsKicker">课堂</span>
+          <span class="hc-title" data-i18n="lessonsTitle">拼音课堂</span>
+          <span class="hc-desc" data-i18n="lessonsDesc">单韵母、四个声调、声母、复韵母。想学哪一课，就选哪一课。</span>
+          <span class="hc-progress" id="homeProgress"></span>
+          <span class="btn big hc-btn" data-i18n="enterClass">进入课堂</span>
+        </span>
+      </button>
+      <button class="home-card game" id="goGame" type="button">
+        <span class="hc-art lake-art" aria-hidden="true">
+          <svg viewBox="0 0 320 150" preserveAspectRatio="xMidYMid slice">
+            <rect width="320" height="62" fill="#cfe3df"/>
+            <path d="M0 62 Q40 30 80 48 T160 40 T240 46 T320 38 V62 Z" fill="#a9c4be"/>
+            <rect y="62" width="320" height="88" fill="#3f8580"/>
+            <g stroke="rgba(255,255,255,.35)" stroke-width="2" stroke-linecap="round"><path d="M30 92h30M210 84h40M120 128h36M250 120h28"/></g>
+            <path d="M58 150 L58 100 L96 100 L96 150" fill="#8a6a4a"/>
+            <path d="M84 98 Q150 20 214 70" fill="none" stroke="#5a3b22" stroke-width="3"/>
+            <path d="M214 70 L214 104" stroke="rgba(30,30,30,.55)" stroke-width="1.2"/>
+            <g transform="translate(214 112)"><ellipse rx="22" ry="9" fill="#e2582f"/><path d="M-20 0 l-12 -8 v16z" fill="#e2582f"/><circle cx="12" cy="-2" r="2.2" fill="#1b1b1b"/></g>
+          </svg>
+        </span>
+        <span class="hc-body">
+          <span class="hc-kicker" data-i18n="gameKicker">游戏</span>
+          <span class="hc-title" data-i18n="gameTitle">小游戏</span>
+          <span class="hc-desc" data-i18n="gameDesc">声调钓鱼：用声音钓鱼。听声捞鱼、找不同：不用麦克风，练耳朵。</span>
+          <span class="btn big hc-btn" data-i18n="goPlay">去玩游戏</span>
+        </span>
+      </button>
+    </div>
+    <button class="home-tank" id="goTank" type="button">
+      <span class="ht-fish" id="homeTankFish"></span>
+      <span class="ht-text"><b data-i18n="myTank">我的鱼缸</b><small id="homeTankCount"></small></span>
+      <span class="ht-go" data-i18n="seeIt">去看看</span>
+    </button>
+    <p class="privacy" data-i18n="privacy">你的声音仅用于实时声调分析，不会上传到服务器。</p>
+  </main>
+
+  <main class="catalog" id="catalogView" hidden></main>
+  <main class="catalog" id="gamesView" hidden></main>
+  <main class="catalog" id="tankView" hidden></main>
+  <main class="lesson" id="miniView" hidden></main>
+
+  <main class="stage" id="stageView" hidden>
+    <section class="panel">
+      <div class="card">
+        <div class="tianzige"><span class="hanzi" id="hanzi">马</span></div>
+        <div class="card-info">
+          <div class="pinyin" id="pinyin">mǎ</div>
+          <div class="tone-name"><span id="toneName">第三声</span><span class="alias" id="toneAlias">上声 · 214</span></div>
+          <div class="glyph" id="toneGlyph"></div>
+        </div>
+      </div>
+
+      <div class="graph-wrap">
+        <div class="graph-head">
+          <span class="legend legend-target" id="legendTarget"><i></i><span data-i18n="toneRef">目标声调</span></span>
+          <span class="legend legend-you"><i></i><span data-i18n="yourRef">你的发音</span></span>
+          <span class="match"><span data-i18n="matchLabel">匹配度</span> <b id="matchVal">—</b></span>
+        </div>
+        <canvas id="pitchGraph"></canvas>
+      </div>
+
+      <div class="feedback" aria-live="polite">
+        <p class="fb-main" id="fbMain" data-i18n="sayRead">请读出这个字</p>
+        <p class="fb-detail" id="fbDetail"></p>
+      </div>
+
+      <div class="controls">
+        <div class="chances" id="chances" aria-hidden="true"></div>
+        <button type="button" class="mic-toggle" id="gameMic" aria-pressed="false"><span class="mic-dot" aria-hidden="true"></span><span class="mic-label" data-i18n="openMic">按一下，打开麦克风</span></button>
+        <div class="buttons">
+          <button class="btn" id="demoRightBtn" type="button" hidden data-i18n="demoRightBtn">示范正确发音</button>
+          <button class="btn ghost" id="demoWrongBtn" type="button" hidden data-i18n="demoWrongBtn">示范错误发音</button>
+          <button class="btn" id="retryBtn" type="button" hidden data-i18n="retryWord">再试一次</button>
+          <button class="btn" id="nextBtn" type="button" hidden data-i18n="nextWord">下一题</button>
+          <button class="btn ghost" id="listenBtn" type="button" data-i18n="listenDemo">听声调示范</button>
+          <button class="btn text" id="skipBtn" type="button" data-i18n="skipWord">跳过</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="lake">
+      <canvas id="scene"></canvas>
+      <div class="banner" id="banner" hidden></div>
+      <div class="powerbar" id="powerbar">
+        <span class="pb-label" data-i18n="power">声调蓄力</span>
+        <div class="pb-track"><div class="pb-fill" id="pbFill"></div></div>
+        <span class="pb-val" id="pbVal">0%</span>
+      </div>
+    </section>
+  </main>
+
+  <main class="lesson" id="lessonView" hidden></main>
+
+  <div class="overlay" id="titleOverlay" hidden>
+    <div class="sheet title-sheet">
+      <div class="title-head">
+        <span class="seal big" aria-hidden="true">声</span>
+        <div>
+          <h2 class="title" data-i18n="title">声调钓鱼</h2>
+          <p class="subtitle" data-i18n="subtitle">说对声调，钓到鱼儿</p>
+        </div>
+      </div>
+      <div class="tone-legend" id="toneLegend"></div>
+      <p class="section-label" data-i18n="chooseLevelLabel">选择关卡</p>
+      <div class="levels" id="levels"></div>
+      <div class="buttons center">
+        <button class="btn big" id="startBtn" type="button" data-i18n="startGame">开始游戏</button>
+        <button class="btn ghost big" id="titleBack" type="button" data-i18n="backMini">返回小游戏</button>
+      </div>
+      <p class="first-note" id="firstNote" data-i18n="firstNote">还没学过声调？可以先去拼音课堂学“四个声调”。</p>
+      <p class="privacy" data-i18n="privacy">你的声音仅用于实时声调分析，不会上传到服务器。</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="micOverlay" hidden>
+    <div class="sheet mic-sheet">
+      <div class="mic-icon" aria-hidden="true"></div>
+      <p class="mic-msg" id="micMsg">请允许使用麦克风。</p>
+      <p class="privacy" data-i18n="privacy">你的声音仅用于实时声调分析，不会上传到服务器。</p>
+      <div class="buttons center">
+        <button class="btn" id="micRetryBtn" type="button" hidden data-i18n="retry">重新尝试</button>
+        <button class="btn ghost" id="micDemoBtn" type="button" hidden data-i18n="useDemo">使用示范声音</button>
+        <button class="btn text" id="micBackBtn" type="button" data-i18n="backHome">返回首页</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="settingsOverlay" hidden>
+    <div class="sheet settings-sheet">
+      <h3 data-i18n="settingsTitle">设置</h3>
+      <p class="section-label" data-i18n="language">界面语言</p>
+      <div class="seg" id="segLang">
+        <button type="button" data-v="tr">Türkçe</button>
+        <button type="button" data-v="en">English</button>
+        <button type="button" data-v="zh">中文</button>
+      </div>
+      <p class="section-label" data-i18n="theme">主题</p>
+      <div class="seg" id="segTheme">
+        <button type="button" data-v="light" data-i18n="themeLight">浅色</button>
+        <button type="button" data-v="dark" data-i18n="themeDark">深色</button>
+      </div>
+      <p class="section-label" data-i18n="strictness">判定标准</p>
+      <div class="seg" id="segStrict">
+        <button type="button" data-v="lenient" data-i18n="lenient">宽松</button>
+        <button type="button" data-v="standard" data-i18n="standard">标准</button>
+        <button type="button" data-v="strict" data-i18n="strict">严格</button>
+      </div>
+      <p class="section-label" data-i18n="sensitivity">麦克风灵敏度</p>
+      <div class="seg" id="segSens">
+        <button type="button" data-v="high" data-i18n="sensHigh">高</button>
+        <button type="button" data-v="medium" data-i18n="sensMedium">中</button>
+        <button type="button" data-v="low" data-i18n="sensLow">低</button>
+      </div>
+      <p class="section-label" data-i18n="diagTitle">声音诊断</p>
+      <div class="diag" id="diag">
+        <p id="diagText" data-i18n="diagEmpty">还没有发音记录。读一个字以后，这里会显示识别结果。</p>
+        <button class="btn ghost small" id="diagCopy" type="button" data-i18n="diagCopy">复制诊断数据</button>
+        <textarea id="diagArea" readonly hidden aria-label="诊断数据"></textarea>
+        <p class="diag-note" data-i18n="diagNote">诊断数据只包含音高数字，不包含声音。识别不准时可以复制给开发者。</p>
+      </div>
+      <div class="buttons">
+        <button class="btn" id="settingsDone" type="button" data-i18n="settingsDone">完成</button>
+        <button class="btn ghost" id="settingsBack" type="button" data-i18n="settingsBack">返回首页</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!--BODY-END-->
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
