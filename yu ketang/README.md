@@ -8,7 +8,7 @@ Bu sürüm, Claude olmadan da çalışır. Varsayılan olarak **tamamen çevrimd
    - `鱼课堂 · 鱼老师 AI 智能体.html`
    - `yu-data.js` (978 kelime + 77 gramer noktası + 53 ders)
 2. HTML dosyasına çift tıkla. `file://` üzerinden çalışır, sunucu gerekmez.
-3. Ana sayfadaki **鱼老师 · HSK** kartına gir.
+3. Uygulama doğrudan **鱼老师 · AI 智能体** ekranıyla açılır. Derslere, oyunlara ve balık koleksiyonuna gitmek için sağ üstteki **返回首页** düğmesini kullan. Adrese `#home` eklersen doğrudan ana sayfa açılır.
 
 `yu-data.js` yoksa sayfa yine açılır ama üstte “Veri yüklenmedi” uyarısı görünür; kelime/gramer pratiği çalışmaz.
 
@@ -130,8 +130,7 @@ node src/test-offline.js
 
 | Dosya | Açıklama |
 | --- | --- |
-| `鱼课堂 · 鱼老师 AI 智能体.html` | Ana uygulama (değiştirilmiş sürüm) |
-| `鱼课堂 · 鱼老师 AI 智能体.original.html` | Yedek: orijinal Claude sürümü |
+| `鱼课堂 · 鱼老师 AI 智能体.html` | Ana uygulama (değiştirilmiş sürüm); açılışta AI 智能体 ekranı gelir |
 | `yu-data.js` | Üretilen kelime + gramer + ders verisi |
 | `build.py` | Veri üretici (kelime, gramer, ders birleştirme) |
 | `apply.py` | HTML'e modül/CSS uygulayıcı |

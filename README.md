@@ -9,7 +9,7 @@ Bu depo iki ilişkili tarayıcı uygulamasını bir arada tutar:
 
 ## Hızlı başlangıç
 
-- **Tek dosya, kurulum yok:** `yu ketang/鱼课堂 · 鱼老师 AI 智能体.html` dosyasını çift tıkla. Yanındaki `yu-data.js` aynı klasörde olmalı.
+- **Tek dosya, kurulum yok:** `yu ketang/鱼课堂 · 鱼老师 AI 智能体.html` dosyasını çift tıkla. Yanındaki `yu-data.js` aynı klasörde olmalı. Uygulama doğrudan AI 智能体 ekranıyla açılır; ders ve oyunlar için **返回首页**. Ana sayfayla açmak için adrese `#home` ekle.
 - **tone-fishing tek dosya:** `tone-fishing/dist/tone-fishing.html` dosyasını çift tıkla.
 - **GitHub Pages:** kök `index.html`, `yu ketang/鱼课堂 · 鱼老师 AI 智能体.html` dosyasına yönlendirir; siteye girince doğrudan 鱼老师 AI 智能体 açılır. `tone-fishing/dist/tone-fishing.html` ayrıca doğrudan açılabilir.
 - **Geliştirme:** `tone-fishing/README.md` ve `yu ketang/README.md` içindeki komutlar.

@@ -13073,6 +13073,8 @@ $('titleBack').onclick = () => openGames();
 renderHome();
 applyI18n();
 showView('home');
+// The site entry opens the AI agent straight away; the home screen stays one tap away.
+if (location.hash !== '#home') hskModule.open();
 
 const renderLevels = () => ui.renderLevels(selectedLevel, (lvl) => { selectedLevel = lvl; renderLevels(); });
 renderLevels();
