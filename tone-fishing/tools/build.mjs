@@ -64,6 +64,7 @@ ${script}
 </body>
 </html>
 `;
+fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist/tone-fishing.html'), full);
 
 const artifact = `<title>鱼课堂</title>

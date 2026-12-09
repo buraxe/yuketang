@@ -90,7 +90,7 @@ assets/img/             pictures from the class slides
 tests/                  offline tests (Node 18+); real-voice tests need tests/fetch-real-data.py
 tools/build.mjs         bundles everything into one HTML file
 tools/build-hanzi-data.mjs  regenerates hanziGameData.js from hanzi-writer-data
-dist/                   built single-file versions
+dist/                   locally built single-file bundle (not committed)
 ```
 
 ## How tone detection works
@@ -335,9 +335,9 @@ python3 -m http.server 8000
 
 Or with Node: `npx serve .`
 
-**No server at all:** open `dist/tone-fishing.html` by double-clicking it. It is the
-same game bundled into one file. Rebuild it after code changes with
-`node tools/build.mjs`.
+**No server at all:** build the single-file bundle with `node tools/build.mjs` and open
+`dist/tone-fishing.html` by double-clicking it. The bundle is a local build artifact and
+is not committed; the site entry point is the combined app in `../yu ketang/`.
 
 ## 2. Granting microphone permission
 
@@ -353,8 +353,12 @@ Click 开始游戏. The browser asks for the microphone; choose Allow.
 
 ## 3. Deploying as a static website
 
-Upload the folder as-is (`index.html`, `style.css`, `js/`) or just
-`dist/tone-fishing.html` renamed to `index.html`. No build step is required.
+Upload the `tone-fishing/` folder as-is (`index.html`, `style.css`, `js/`). No build step
+is required.
+
+The main site in this repo is the combined app: GitHub Pages serves the root
+`index.html`, which opens `yu ketang/鱼课堂 · 鱼老师 AI 智能体.html` (lessons, AI agent
+and the embedded 小游戏).
 
 - **GitHub Pages:** push to a repo → Settings → Pages → deploy from the branch root.
 - **Netlify / Cloudflare Pages:** drag the folder into the dashboard, or connect the
