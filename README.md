@@ -26,7 +26,7 @@ python build.py
 node src/test-offline.js
 ```
 
-`yu ketang` HTML'i, `tone-fishing` için yerelde üretilen `dist/tone-fishing.html` içindeki script bloğu ana HTML'e birleştirilerek güncellenir (derleme çıktısı depoya eklenmez); ayrıntılar `yu ketang/README.md` içindedir.
+`yu ketang` kodu `js/` altında yükleme sırasıyla numaralı dosyalara ayrılmıştır; veri blokları `js/data/`, stiller `css/` altındadır. `tone-fishing` için yerelde üretilen `dist/tone-fishing.html` içindeki script bloğu ilgili `js/` dosyalarına aktarılır (derleme çıktısı depoya eklenmez); ayrıntılar `yu ketang/README.md` içindedir.
 
 ## Testler
 

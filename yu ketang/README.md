@@ -114,12 +114,14 @@ node src/test-offline.js        # çevrimdışı motoru ve soru üretimini test 
 
 ### Gömülü 小游戏 (tone-fishing)
 
-Ana HTML'deki 小游戏 hub'ı ve **汉字忍者** oyunu `../tone-fishing` kaynağından gelir; oyun kodu değişince tek dosyalı paket yeniden üretilip ana HTML'deki büyük script ile birleştirilir:
+Ana HTML'deki 小游戏 hub'ı ve **汉字忍者** oyunu `../tone-fishing` kaynağından gelir; oyun kodu değişince tek dosyalı paket yeniden üretilir ve ilgili dosyalara aktarılır:
 
 ```powershell
 cd ..\tone-fishing
 node tools/build.mjs          # dist/tone-fishing.html
-# üretilen script bloğunu ana HTML'deki büyük script ile birleştir
+# üretilen script bloğunu şu dosyalara aktar:
+#   js/12-fish.js, js/17-hanzi-ninja.js, js/18-games.js,
+#   js/11-clips.js (ses/klip katmanı), js/data/syllable-audio.js
 cd ..\yu ketang
 node src/test-offline.js
 ```
@@ -130,19 +132,50 @@ node src/test-offline.js
 
 | Dosya | Açıklama |
 | --- | --- |
-| `鱼课堂 · 鱼老师 AI 智能体.html` | Ana uygulama (markup + uygulama script'i); açılışta AI 智能体 ekranı gelir |
+| `鱼课堂 · 鱼老师 AI 智能体.html` | Ana uygulama: yalnızca markup + sıralı `<script>` etiketleri; açılışta ana ekran gelir |
 | `css/base.css` | Küçük taban sıfırlama (eski `<head>` style bloğu) |
 | `css/app.css` | Uygulamanın tüm stilleri (eski gövde `<style>` bloğu) |
 | `data/yu-data.js` | Üretilen kelime + gramer + ders verisi |
+| `js/01-config.js` … `js/19-app.js` | Uygulama kodu, yükleme sırasıyla 19 dosya (aşağıda) |
+| `js/data/lesson-images.js` | Ders slayt görselleri (üretilmiş, base64) |
+| `js/data/syllable-audio.js` | Hece ses kayıtları (üretilmiş, base64) |
 | `js/data/strokes-hsk.js` | Üretilen 654 karakterlik 笔顺 geometrisi (653 HSK + 永) |
+| `js/data/hanzi-strokes.js` | 汉字忍者 için hanzi vuruş geometrisi (üretilmiş) |
 | `build.py` | Veri üretici (kelime, gramer, ders birleştirme) |
-| `src/hsk-module.js` | AI modülünün okunabilir kaynağı (HTML'deki gömülü kopyayla aynı) |
+| `src/hsk-module.js` | AI modülünün test kaynağı (`src/test-offline.js` bunu okur) |
 | `src/grammar.json` | Gramer bankası |
 | `src/lessons.json` | Ders programı (30 temalı ders; Türkçe + İngilizce başlık/hedef/diyalog) |
 | `src/tr_*.json` | Türkçe karşılıklar |
 | `src/yu-chars.txt` | HSK 1–3 kelimelerindeki 653 benzersiz karakter (HSK sırasıyla) |
 | `tools/build_strokes.py` | hanzi-writer-data paketinden `js/data/strokes-hsk.js` üretir |
 | `src/test-offline.js` | Node test betiği (笔顺 kapsamı dahil) |
+
+### Kod dosyaları (yükleme sırası — değiştirmeyin)
+
+| Dosya | İçerik |
+| --- | --- |
+| `js/01-config.js` | Ayar sabitleri (`CONFIG`) |
+| `js/02-audio-dsp.js` | Ses grafiği + YIN perde algılama |
+| `js/03-state.js` | Dil ve tema durumu |
+| `js/04-tones.js` | Ton modelleri, ünlü sentezi, ses efektleri |
+| `js/05-scene.js` | Göl sahnesi |
+| `js/06-strings.js` | Oyuncu metinleri (TR/EN/ZH) |
+| `js/07-analysis.js` | Cümle bölme, ton sınıflandırma, olta dolumu |
+| `js/08-targets.js` | Kelime listesi, hedef üretimi, puanlama |
+| `js/09-ui.js` | DOM bağları, ton çizimi, ipuçları, deneme kaydı |
+| `js/10-game.js` | Oyun döngüsü + perde grafiği |
+| `js/data/lesson-images.js` | Ders görselleri (üretilmiş) |
+| `js/data/syllable-audio.js` | Hece sesleri (üretilmiş) |
+| `js/11-clips.js` | Pinyin işaretleme, klipler, konuşma, ton çubuğu, ağız şekilleri |
+| `js/12-fish.js` | Balık türleri ve koleksiyon |
+| `js/13-pinyin-lessons.js` | 拼音课堂 içeriği ve ders listesi |
+| `js/14-fish-cards.js` | Balık kartları ve bildirimler |
+| `js/15-initials.js` | 声母 (başlangıç sesleri) |
+| `js/16-lesson.js` | Ders yürütücü |
+| `js/data/hanzi-strokes.js` | Hanzi vuruş geometrisi (üretilmiş) |
+| `js/17-hanzi-ninja.js` | Vuruş eşleştirme + 汉字忍者 |
+| `js/18-games.js` | Koi çizimi, ders kataloğu, oyun merkezi, dinleme/fark oyunları, 鱼缸 |
+| `js/19-app.js` | Ekran geçişleri, ayarlar, olay bağları, ana döngü |
 
 ## Çevrimdışı motorun sınırları
 
