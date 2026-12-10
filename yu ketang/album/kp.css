@@ -1,0 +1,146 @@
+/* 鱼课堂 — 我的卡册 (card album), all classes are kp- prefixed.
+   Colours come from the existing theme variables, so light/dark just work. */
+
+.kp-home-tank { background: linear-gradient(100deg, #a8492f, #7a3326); }
+.kp-ht-cards { display: flex; gap: 4px; }
+.kp-ht-cards i {
+  font-style: normal; display: grid; place-items: center;
+  width: 34px; height: 46px; border-radius: 6px;
+  font-family: var(--hanzi); font-size: 20px; line-height: 1;
+  background: linear-gradient(160deg, #f6e7c8, #e0c391);
+  color: #5a3b22; box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+  transform: rotate(-8deg);
+}
+.kp-ht-cards i:nth-child(2) { transform: rotate(3deg) translateY(-3px); background: linear-gradient(160deg, #f3d9d3, #d9a396); }
+.kp-ht-cards i:nth-child(3) { transform: rotate(11deg) translateY(1px); background: linear-gradient(160deg, #d9ece7, #a8cfc6); }
+
+/* ---------- album screen ---------- */
+.kp-album { display: flex; flex-direction: column; gap: 14px; max-width: 1080px; margin: 0 auto; width: 100%; }
+.kp-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.kp-title { margin: 0; font-family: var(--display); font-weight: 400; font-size: clamp(28px, 4vw, 40px); letter-spacing: .06em; }
+.kp-desc { margin: 4px 0 0; color: var(--ink-soft); font-size: 15px; line-height: 1.5; max-width: 60ch; }
+.kp-total { display: flex; align-items: baseline; gap: 6px; color: var(--ink-soft); font-weight: 700; }
+.kp-total b { font-size: 30px; color: var(--jade-deep); font-variant-numeric: tabular-nums; }
+.kp-total span { font-size: 15px; }
+
+.kp-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.kp-tab {
+  font: inherit; cursor: pointer; display: inline-flex; align-items: baseline; gap: 6px;
+  padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--ink); font-weight: 700;
+}
+.kp-tab small { font-weight: 700; font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.kp-tab[aria-selected="true"] { background: var(--jade); border-color: var(--jade); color: #fff; }
+.kp-tab[aria-selected="true"] small { color: rgba(255, 255, 255, .85); }
+.kp-tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.kp-progress { display: flex; flex-direction: column; gap: 6px; }
+.kp-prog-top { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; color: var(--ink-soft); font-size: 14px; }
+.kp-prog-top b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.kp-bar { height: 10px; border-radius: 999px; background: var(--mist); overflow: hidden; }
+.kp-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--jade), var(--jade-deep)); transition: width .25s ease; }
+
+/* ---------- card grid ---------- */
+.kp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; }
+.kp-card {
+  position: relative; font: inherit; cursor: pointer; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  aspect-ratio: 3 / 4; padding: 10px 8px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.kp-card:hover { transform: translateY(-2px); border-color: var(--jade); box-shadow: 0 10px 20px -16px rgba(31, 42, 46, .7); }
+.kp-card:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.kp-card-hanzi { font-family: var(--hanzi); font-size: clamp(24px, 4vw, 30px); line-height: 1.1; }
+.kp-card-pinyin { font-size: 13px; color: var(--jade-deep); font-weight: 700; }
+.kp-card-foot { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--ink-soft); text-transform: uppercase; }
+.kp-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--kp-1, var(--jade)); }
+.kp-copies { position: absolute; top: 6px; right: 8px; font-size: 11px; font-weight: 800; color: var(--ink-soft); }
+
+/* Rarity frames: one colour pair per tier, kept separate from the fish .r-* names. */
+.kp-r-bronze  { --kp-1: #a9764b; --kp-2: #e0bb95; }
+.kp-r-silver  { --kp-1: #7f92a3; --kp-2: #d4dee6; }
+.kp-r-gold    { --kp-1: #c2912c; --kp-2: #f4dc9a; }
+.kp-r-jade    { --kp-1: #2c8f7d; --kp-2: #a9e3d5; }
+.kp-r-diamond { --kp-1: #4a6f9c; --kp-2: #bfe0f4; }
+
+.kp-card.is-owned {
+  border: 2px solid var(--kp-1);
+  background:
+    linear-gradient(155deg, color-mix(in srgb, var(--kp-2) 30%, var(--panel)), var(--panel) 62%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kp-2) 55%, transparent), 0 8px 18px -16px rgba(31, 42, 46, .8);
+}
+.kp-card.is-owned .kp-card-hanzi { color: var(--ink); text-shadow: 0 1px 0 color-mix(in srgb, var(--kp-2) 65%, transparent); }
+.kp-card.is-owned .kp-card-foot { color: var(--kp-1); }
+
+/* Static holographic hint on the top tiers; nothing animates, phones stay cool. */
+.kp-card.kp-r-jade::after,
+.kp-card.kp-r-diamond::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, color-mix(in srgb, var(--kp-2) 45%, transparent) 46%, transparent 62%);
+  opacity: .8;
+}
+.kp-card.kp-r-diamond::after {
+  background:
+    linear-gradient(115deg, transparent 26%, color-mix(in srgb, #ffd7e2 40%, transparent) 40%,
+      color-mix(in srgb, var(--kp-2) 45%, transparent) 52%, transparent 68%);
+}
+.kp-card.kp-r-diamond:hover::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .kp-card, .kp-bar i { transition: none; }
+  .kp-card:hover { transform: none; }
+}
+
+.kp-more { display: flex; justify-content: center; padding: 4px 0 10px; }
+
+/* ---------- detail sheet ---------- */
+.kp-modal {
+  position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
+  padding: 16px; background: rgba(12, 26, 30, .55);
+}
+.kp-sheet {
+  position: relative; width: min(560px, 100%); max-height: 88vh; overflow: auto;
+  background: var(--panel); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 22px;
+  padding: 22px 22px 18px; display: flex; flex-direction: column; gap: 16px;
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .6);
+}
+.kp-sheet.kp-r-bronze, .kp-sheet.kp-r-silver, .kp-sheet.kp-r-gold,
+.kp-sheet.kp-r-jade, .kp-sheet.kp-r-diamond {
+  border-top: 5px solid var(--kp-1);
+}
+.kp-close {
+  position: absolute; top: 10px; right: 10px; z-index: 2;
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line);
+  background: var(--panel); color: var(--ink-soft); font: inherit; font-size: 22px; line-height: 1;
+  cursor: pointer;
+}
+.kp-close:hover { color: var(--ink); border-color: var(--jade); }
+.kp-close:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.kp-face { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0 4px; }
+.kp-face-hanzi { font-family: var(--hanzi); font-size: clamp(56px, 12vw, 84px); line-height: 1.05; }
+.kp-face-trad { font-family: var(--hanzi); font-size: 20px; color: var(--ink-soft); }
+.kp-face-pinyin { font-size: 22px; font-weight: 800; color: var(--jade-deep); }
+.kp-face-meta { font-size: 13px; font-weight: 800; letter-spacing: .06em; color: var(--ink-soft); text-transform: uppercase; }
+.kp-hint { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--mist); color: var(--ink-soft); font-size: 14px; text-align: center; }
+
+.kp-facts { margin: 0; display: grid; gap: 8px; }
+.kp-fact { display: grid; grid-template-columns: 120px 1fr; gap: 10px; padding: 8px 0; border-top: 1px dashed var(--line); }
+.kp-fact:first-child { border-top: 0; }
+.kp-fact dt { font-size: 13px; font-weight: 800; color: var(--ink-soft); letter-spacing: .03em; }
+.kp-fact dd { margin: 0; font-size: 15px; line-height: 1.5; }
+.kp-fact-status dd { font-weight: 800; color: var(--kp-1, var(--jade-deep)); }
+
+@media (max-width: 560px) {
+  .kp-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
+  .kp-card { border-radius: 12px; padding: 8px 6px; }
+  .kp-card-foot { font-size: 10px; }
+  .kp-fact { grid-template-columns: 1fr; gap: 2px; }
+  .kp-sheet { padding: 18px 16px 14px; border-radius: 18px; }
+}
+
+[data-theme="dark"] .kp-card.is-owned {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--kp-2) 20%, var(--panel)), var(--panel) 66%);
+}
+[data-theme="dark"] .kp-sheet { background: var(--panel); }

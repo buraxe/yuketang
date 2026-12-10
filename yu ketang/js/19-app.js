@@ -2474,7 +2474,7 @@ const hskModule = (() => {
 })();
 
 // ---------- screens ----------
-const VIEWS = { home: 'homeView', catalog: 'catalogView', lesson: 'lessonView', game: 'stageView', games: 'gamesView', mini: 'miniView', tank: 'tankView', hsk: 'hskView' };
+const VIEWS = { home: 'homeView', catalog: 'catalogView', lesson: 'lessonView', game: 'stageView', games: 'gamesView', mini: 'miniView', tank: 'tankView', hsk: 'hskView', album: 'albumView' };
 const CHIP = {
   get catalog() { return S.lessonsTitle; },
   get lesson() { return S.lessonsTitle; },
@@ -2482,6 +2482,7 @@ const CHIP = {
   get mini() { return S.gameTitle; },
   get tank() { return S.myTank; },
   get hsk() { return S.hskEntry; },
+  get album() { return S.albumTitle; },
 };
 
 /** Fill every `data-i18n` element with the current language string. */
@@ -2505,6 +2506,7 @@ function refreshLang() {
   else if (mode === 'catalog') openCatalog();
   else if (mode === 'games') openGames();
   else if (mode === 'tank') openTank();
+  else if (mode === 'album') { if (window.KP && KP.render) KP.render(); }
   else if (mode === 'lesson' && lesson.lesson) lesson.open(lesson.lesson);
   else if (mode === 'mini') { /* mini games reload themselves */ }
   showView(mode === 'title' ? 'game' : mode);
@@ -2532,6 +2534,8 @@ function renderHome() {
   $('homeTankCount').textContent = ownedCount()
     ? tri(`${SPECIES.length} türden ${ownedCount()} tanesi, toplam ${totalCards()} kart`, `${ownedCount()} of ${SPECIES.length} species, ${totalCards()} cards in total`, `已经收集 ${ownedCount()} / ${SPECIES.length} 种鱼，共 ${totalCards()} 张鱼卡`)
     : tri(`Balık tut, oyna, ders çalış; ${SPECIES.length} tür kart topla`, `Fish, play, study; collect ${SPECIES.length} species`, `钓鱼、做游戏、上课，收集 ${SPECIES.length} 种鱼卡`);
+  const albumCount = $('homeAlbumCount');
+  if (albumCount) albumCount.textContent = window.KP && KP.homeSummary ? KP.homeSummary() : S.albumEntrySub;
   $('homeTankFish').innerHTML = ['goldfish', 'clown', 'sturgeon'].map((id) => speciesSVG(id, { size: 52 })).join('');
   $('homeToneGlyphs').innerHTML = [1, 2, 3, 4].map((k) => toneGlyphSVG(k, { width: 54, height: 30, stroke: 4, staff: false })).join('');
 }
@@ -2546,6 +2550,7 @@ function leaveAll() {
   oddGame.stop();
   hskModule.stop();
   stopTank();
+  if (window.KP && KP.stop) KP.stop();
 }
 
 function goHome() {
@@ -2652,6 +2657,12 @@ function openTank() {
   renderTank($('tankView'), { onGames: () => openGames(), onLessons: () => openCatalog() });
 }
 
+function openAlbum() {
+  leaveAll();
+  showView('album');
+  if (window.KP && KP.render) KP.render();
+}
+
 /** Game start screen: level choice over the live lake. */
 function openGame() {
   leaveAll();
@@ -2676,6 +2687,7 @@ $('yuPun').onclick = async () => {
 $('goGame').onclick = () => openGames();
 $('goTank').onclick = () => openTank();
 $('goHsk').onclick = () => hskModule.open();
+$('goAlbum').onclick = () => openAlbum();
 $('brandHome').onclick = () => goHome();
 $('titleBack').onclick = () => openGames();
 renderHome();
@@ -2843,5 +2855,13 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 
-return {  };
+/* Read-only bridge. The album and later modules load after this file and need
+   a handful of internals; nothing else leaves this IIFE. */
+window.YU = {
+  S, tri, getLang, store, showView, leaveAll, renderHome,
+  VIEWS, CHIP, hskModule, lessonsDone, lessonProgress,
+  fish: { draw, award, ownedCount, totalCards, SPECIES, speciesSVG },
+};
+
+return { showView, leaveAll, openAlbum, renderHome };
 })();

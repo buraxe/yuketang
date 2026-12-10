@@ -9,8 +9,9 @@ Bu sürüm, Claude olmadan da çalışır. Varsayılan olarak **tamamen çevrimd
    - `data/yu-data.js` (978 kelime + 77 gramer noktası + 53 ders)
    - `css/base.css`, `css/app.css`
    - `js/data/strokes-hsk.js` (笔顺 geometrisi)
+   - `album/` (我的卡册: `kp-config.js`, `kp-vocab.js`, `kp-cards.js`, `kp-album.js`, `kp.css`)
 2. HTML dosyasına çift tıkla. `file://` üzerinden çalışır, sunucu gerekmez; alt klasörler HTML'in yanında olmalıdır.
-3. Uygulama **ana ekranla** açılır (拼音课堂, 小游戏, 鱼老师 · AI 智能体, 我的鱼缸). AI 智能体 ekranına **去练习** düğmesiyle, derslere **进入课堂** ile geçilir; her ekrandan sağ üstteki **返回首页** ile ana ekrana dönülür.
+3. Uygulama **ana ekranla** açılır (拼音课堂, 小游戏, 鱼老师 · AI 智能体, 我的卡册, 我的鱼缸). AI 智能体 ekranına **去练习** düğmesiyle, derslere **进入课堂** ile, karta **去翻卡** ile geçilir; her ekrandan sağ üstteki **返回首页** ile ana ekrana dönülür.
 
 `data/yu-data.js` yoksa sayfa yine açılır ama üstte “Veri yüklenmedi” uyarısı görünür; kelime/gramer pratiği çalışmaz.
 
@@ -30,6 +31,7 @@ Dil ve tema tercihi `localStorage`'da (`yu-lang`, `tone-fishing-theme`) tutulur;
 - **词库** — 978 kelimeyi Çince, pinyin, Türkçe veya İngilizce ile ara; HSK 1/2/3 seviyeleri arasında geçiş yap; dokununca sesli okunur.
 - **汉字课** — 12 slaytlık genel sunum: 汉字 tarihi (甲骨文 → 金文 → 小篆 → 隶书 → 楷书), 六书, temel 笔画 (永字八法), 笔顺 kuralları, yapı, 部首 ve 形声字. Her slaytta büyük örnek karakter ve kendiliğinden yazılan 笔顺; ok tuşları / düğmelerle ilerleme, tam ekran.
 - **汉字教学** — HSK 1–3 kelimelerindeki **653 karakterin tamamı** (artı 永字八法 için 永) yani 654 karakter için kendiliğinden yazılan 笔顺 animasyonu. Sunum için büyük ekran, tekrar, duraklatma, hız ve tam ekran var. HSK 1/2/3 filtresi ve Çince/pinyin/anlam araması. Kısayollar: `Space` tekrar, `←` `→` önceki/sonraki karakter.
+- **我的卡册** — HSK 1–3 kelimelerinin tamamı (978) kart ızgarasında durur: her kartta hanzi + pinyin yazılıdır, hiçbir kelime kilitli veya soluk değildir. HSK 1/2/3 sekmeleri, seviye ilerleme çubuğu ve 60 kartlık sayfalama vardır. Paketten çıkan kelime aynı kartın üzerine nadirlik çerçevesi (青铜 → 白银 → 黄金 → 翡翠 → 钻石), kopya sayısı ve üst iki kademede sabit holografik parlaklık ekler. Karta dokununca pinyin, Türkçe/İngilizce anlam, 繁体, numaralı pinyin, 量词 ve 词性 bilgisi açılır. Kartlar `yuketang.cards.v1` anahtarında saklanır; nadirlik yalnızca paketlerden gelir (paketler sonraki adımda). Paketler gelene kadar kart yüzünü denemek için tarayıcı konsolunda `KP.grant('1-爱', 'gold')` yazabilirsin (`bronze`, `silver`, `gold`, `jade`, `diamond`).
 - **小游戏 · 汉字忍者** — 小游戏 hub'ında Fruit Ninja tarzı vuruş sırası oyunu. Para keseleri sağdan sola uçar ve ortada durur; üzerindeki hanziyi fare, parmak veya kalemle doğru sırada çizince kese yarılır ve altınlar saçılır. 3 can, sonsuz tur; puan = vuruş × 10 × kombo (en fazla ×1.5), her seviyenin en iyi puanı saklanır. Kolay HSK 1 (248 karakter, soluk çizgi + başlangıç noktası + numaralar), Normal HSK 1-2 (371, yalnızca başlangıç noktası), Zor HSK 1-3 (653, ipucu yok). HUD'da ses aç/kapat düğmesi vardır.
 - **词语练习** — HSK 1/2/3 kelime testi (5 soru). Anlam, pinyin, karakter ve ölçü sözcüğü soruları karışık gelir.
 - **语法练习** — HSK 1/2/3 gramer testi (5 soru).
@@ -175,7 +177,14 @@ node src/test-offline.js
 | `js/data/hanzi-strokes.js` | Hanzi vuruş geometrisi (üretilmiş) |
 | `js/17-hanzi-ninja.js` | Vuruş eşleştirme + 汉字忍者 |
 | `js/18-games.js` | Koi çizimi, ders kataloğu, oyun merkezi, dinleme/fark oyunları, 鱼缸 |
-| `js/19-app.js` | Ekran geçişleri, ayarlar, olay bağları, ana döngü |
+| `js/19-app.js` | Ekran geçişleri, ayarlar, olay bağları, ana döngü; sonunda salt okunur `window.YU` köprüsü |
+| `album/kp-config.js` | 我的卡册 sabitleri: nadirlikler, paket olasılıkları, inci ödülleri, balık yemi eğrisi |
+| `album/kp-vocab.js` | 978 kelimeyi `data/yu-data.js`'ten türetir (kopya veri yok) |
+| `album/kp-cards.js` | `yuketang.cards.v1` sahiplik deposu (sürümlü, try/catch) |
+| `album/kp-album.js` | 我的卡册 ekranı: sekmeler, ızgara, ilerleme, detay sayfası |
+| `album/kp.css` | Yalnızca `kp-` önekli albüm stilleri |
+
+`album/` dosyaları `js/19-app.js`'ten **sonra** yüklenir; `window.YU` köprüsü ve `KP` ad alanı olmadan çalışmazlar.
 
 ## Çevrimdışı motorun sınırları
 
