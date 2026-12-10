@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Build src/strokes-hsk.js for every character in the HSK 1-3 word list.
+"""Build js/data/strokes-hsk.js for every character in the HSK 1-3 word list.
 
 Source geometry: hanzi-writer-data 2.0.1 (Arphic Public License), unpacked
 locally so the build is offline and reproducible.
@@ -18,7 +18,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CHARS = os.path.join(ROOT, "src", "yu-chars.txt")
-OUT = os.path.join(ROOT, "src", "strokes-hsk.js")
+OUT = os.path.join(ROOT, "js", "data", "strokes-hsk.js")
 BUILDER = os.path.join(ROOT, "..", "hsk tcg", "tools", "build_strokes_data.py")
 DEFAULT_PKG = os.path.join(os.environ.get("TEMP", ""), "opencode", "hwd", "package")
 

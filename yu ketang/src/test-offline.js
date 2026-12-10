@@ -11,8 +11,8 @@ global.leaveAll = () => {};
 global.miniOpt = { onCard: () => ({}) };
 
 const here = __dirname;
-const dataJs = fs.readFileSync(path.join(here, '..', 'yu-data.js'), 'utf8');
-const strokesJs = fs.readFileSync(path.join(here, 'strokes-hsk.js'), 'utf8');
+const dataJs = fs.readFileSync(path.join(here, '..', 'data', 'yu-data.js'), 'utf8');
+const strokesJs = fs.readFileSync(path.join(here, '..', 'js', 'data', 'strokes-hsk.js'), 'utf8');
 const modJs = fs.readFileSync(path.join(here, 'hsk-module.js'), 'utf8');
 
 let hsk;

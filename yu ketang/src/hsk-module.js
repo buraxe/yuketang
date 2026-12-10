@@ -1248,7 +1248,7 @@ const hskModule = (() => {
   }
 
   function statusText() {
-    if (!HAS_DATA) return L('Veri yüklenmedi: yu-data.js dosyasının bu sayfayla aynı klasörde olduğundan emin ol.', 'Word data not loaded: keep yu-data.js in the same folder.', '词库未加载：请确认 yu-data.js 和本页在同一个文件夹。');
+    if (!HAS_DATA) return L('Veri yüklenmedi: data/yu-data.js dosyasının bu sayfayla aynı klasörde olduğundan emin ol.', 'Word data not loaded: keep data/yu-data.js next to this page.', '词库未加载：请确认 data/yu-data.js 和本页在同一个文件夹。');
     if (P.provider === 'gemini') {
       if (P.geminiKey) return L('Gemini yapılandırıldı. Çevrimdışı banka yine yedek olarak kullanılır.', 'Gemini is configured. The offline bank is still the fallback.', 'Gemini 已配置。离线词库仍会作为兜底。');
       return L('Gemini API Key henüz yok; çevrimdışı motor kullanılacak.', 'No Gemini API key yet; the offline engine will be used.', 'Gemini 还没有 API Key，会自动使用离线引擎。');

@@ -4,13 +4,15 @@ Bu sürüm, Claude olmadan da çalışır. Varsayılan olarak **tamamen çevrimd
 
 ## Hızlı başlangıç
 
-1. Şu iki dosyayı **aynı klasörde** tut:
-   - `鱼课堂 · 鱼老师 AI 智能体.html`
-   - `yu-data.js` (978 kelime + 77 gramer noktası + 53 ders)
-2. HTML dosyasına çift tıkla. `file://` üzerinden çalışır, sunucu gerekmez.
+1. Klasör yapısını **birlikte** tut:
+   - `鱼课堂 · 鱼老师 AI 智能体.html` (ana sayfa)
+   - `data/yu-data.js` (978 kelime + 77 gramer noktası + 53 ders)
+   - `css/base.css`, `css/app.css`
+   - `js/data/strokes-hsk.js` (笔顺 geometrisi)
+2. HTML dosyasına çift tıkla. `file://` üzerinden çalışır, sunucu gerekmez; alt klasörler HTML'in yanında olmalıdır.
 3. Uygulama doğrudan **鱼老师 · AI 智能体** ekranıyla açılır. Derslere, oyunlara ve balık koleksiyonuna gitmek için sağ üstteki **返回首页** düğmesini kullan. Adrese `#home` eklersen doğrudan ana sayfa açılır.
 
-`yu-data.js` yoksa sayfa yine açılır ama üstte “Veri yüklenmedi” uyarısı görünür; kelime/gramer pratiği çalışmaz.
+`data/yu-data.js` yoksa sayfa yine açılır ama üstte “Veri yüklenmedi” uyarısı görünür; kelime/gramer pratiği çalışmaz.
 
 ## Dil seçimi ve tema
 
@@ -101,26 +103,24 @@ Kaynaklar:
 Komutlar (proje klasöründe):
 
 ```powershell
-python build.py     # yu-data.js üretir, eksik Türkçe/pinyin varsa uyarır
-python tools/build_strokes.py   # src/yu-chars.txt -> src/strokes-hsk.js (653 HSK + 永)
-python apply.py     # modülü + CSS + 笔顺 verisini HTML'e uygular (tekrar çalıştırılabilir)
-node src/test-offline.js   # çevrimdışı motoru ve soru üretimini test eder
+python build.py                 # data/yu-data.js üretir, eksik Türkçe/pinyin varsa uyarır
+python tools/build_strokes.py   # src/yu-chars.txt -> js/data/strokes-hsk.js (653 HSK + 永)
+node src/test-offline.js        # çevrimdışı motoru ve soru üretimini test eder
 ```
 
-`tools/build_strokes.py`, hanzi-writer-data 2.0.1 paketini (Arphic Public License) yerel olarak okur. Varsayılan paket yolu `%TEMP%\opencode\hwd\package`; başka bir yerdeyse ilk argüman olarak ver. Kelime listesi değişirse `src/yu-chars.txt` yeniden üretilmelidir (yu-data.js'deki tüm tek karakterler, HSK sırasıyla).
+`tools/build_strokes.py`, hanzi-writer-data 2.0.1 paketini (Arphic Public License) yerel olarak okur. Varsayılan paket yolu `%TEMP%\opencode\hwd\package`; başka bir yerdeyse ilk argüman olarak ver. Kelime listesi değişirse `src/yu-chars.txt` yeniden üretilmelidir (`data/yu-data.js`'deki tüm tek karakterler, HSK sırasıyla).
 
 `build.py` çıktısı: 978 kelime (HSK 1: 294, HSK 2: 197 yeni, HSK 3: 487 yeni), 77 gramer noktası ve 53 ders. Tüm kelimeler en az bir derste yer alır; `build.py` bilinmeyen kelime/gramer kimliği görürse hata verip durur.
 
 ### Gömülü 小游戏 (tone-fishing)
 
-Ana HTML'deki 小游戏 hub'ı ve **汉字忍者** oyunu `../tone-fishing` kaynağından gelir; oyun kodu değişince tek dosyalı paket yeniden üretilip ana HTML'deki büyük script ile birleştirilir, ardından `apply.py` çalıştırılır:
+Ana HTML'deki 小游戏 hub'ı ve **汉字忍者** oyunu `../tone-fishing` kaynağından gelir; oyun kodu değişince tek dosyalı paket yeniden üretilip ana HTML'deki büyük script ile birleştirilir:
 
 ```powershell
 cd ..\tone-fishing
 node tools/build.mjs          # dist/tone-fishing.html
 # üretilen script bloğunu ana HTML'deki büyük script ile birleştir
 cd ..\yu ketang
-python apply.py               # modül + CSS + 笔顺 verisini yeniden uygular
 node src/test-offline.js
 ```
 
@@ -130,17 +130,18 @@ node src/test-offline.js
 
 | Dosya | Açıklama |
 | --- | --- |
-| `鱼课堂 · 鱼老师 AI 智能体.html` | Ana uygulama (değiştirilmiş sürüm); açılışta AI 智能体 ekranı gelir |
-| `yu-data.js` | Üretilen kelime + gramer + ders verisi |
+| `鱼课堂 · 鱼老师 AI 智能体.html` | Ana uygulama (markup + uygulama script'i); açılışta AI 智能体 ekranı gelir |
+| `css/base.css` | Küçük taban sıfırlama (eski `<head>` style bloğu) |
+| `css/app.css` | Uygulamanın tüm stilleri (eski gövde `<style>` bloğu) |
+| `data/yu-data.js` | Üretilen kelime + gramer + ders verisi |
+| `js/data/strokes-hsk.js` | Üretilen 654 karakterlik 笔顺 geometrisi (653 HSK + 永) |
 | `build.py` | Veri üretici (kelime, gramer, ders birleştirme) |
-| `apply.py` | HTML'e modül/CSS uygulayıcı |
-| `src/hsk-module.js` | AI modülü: çevrimdışı motor, API'ler, dersler, 汉字课 sunumu, 笔顺 animasyonu, hızlı soru penceresi |
+| `src/hsk-module.js` | AI modülünün okunabilir kaynağı (HTML'deki gömülü kopyayla aynı) |
 | `src/grammar.json` | Gramer bankası |
 | `src/lessons.json` | Ders programı (30 temalı ders; Türkçe + İngilizce başlık/hedef/diyalog) |
 | `src/tr_*.json` | Türkçe karşılıklar |
 | `src/yu-chars.txt` | HSK 1–3 kelimelerindeki 653 benzersiz karakter (HSK sırasıyla) |
-| `src/strokes-hsk.js` | Üretilen 654 karakterlik 笔顺 geometrisi (653 HSK + 永) |
-| `tools/build_strokes.py` | hanzi-writer-data paketinden `strokes-hsk.js` üretir |
+| `tools/build_strokes.py` | hanzi-writer-data paketinden `js/data/strokes-hsk.js` üretir |
 | `src/test-offline.js` | Node test betiği (笔顺 kapsamı dahil) |
 
 ## Çevrimdışı motorun sınırları
