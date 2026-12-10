@@ -10,7 +10,7 @@ Bu sürüm, Claude olmadan da çalışır. Varsayılan olarak **tamamen çevrimd
    - `css/base.css`, `css/app.css`
    - `js/data/strokes-hsk.js` (笔顺 geometrisi)
 2. HTML dosyasına çift tıkla. `file://` üzerinden çalışır, sunucu gerekmez; alt klasörler HTML'in yanında olmalıdır.
-3. Uygulama doğrudan **鱼老师 · AI 智能体** ekranıyla açılır. Derslere, oyunlara ve balık koleksiyonuna gitmek için sağ üstteki **返回首页** düğmesini kullan. Adrese `#home` eklersen doğrudan ana sayfa açılır.
+3. Uygulama **ana ekranla** açılır (拼音课堂, 小游戏, 鱼老师 · AI 智能体, 我的鱼缸). AI 智能体 ekranına **去练习** düğmesiyle, derslere **进入课堂** ile geçilir; her ekrandan sağ üstteki **返回首页** ile ana ekrana dönülür.
 
 `data/yu-data.js` yoksa sayfa yine açılır ama üstte “Veri yüklenmedi” uyarısı görünür; kelime/gramer pratiği çalışmaz.
 

@@ -9,8 +9,8 @@ Bu depo iki ilişkili tarayıcı uygulamasını bir arada tutar:
 
 ## Hızlı başlangıç
 
-- **Kurulum yok:** `yu ketang/鱼课堂 · 鱼老师 AI 智能体.html` dosyasını çift tıkla; yanındaki `css/`, `js/`, `data/` klasörleri aynı yerde olmalı. Uygulama doğrudan AI 智能体 ekranıyla açılır; ders ve oyunlar için **返回首页**. Ana sayfayla açmak için adrese `#home` ekle.
-- **GitHub Pages:** kök `index.html`, `yu ketang/鱼课堂 · 鱼老师 AI 智能体.html` dosyasına yönlendirir; siteye girince doğrudan 鱼老师 AI 智能体 açılır.
+- **Kurulum yok:** `yu ketang/鱼课堂 · 鱼老师 AI 智能体.html` dosyasını çift tıkla; yanındaki `css/`, `js/`, `data/` klasörleri aynı yerde olmalı. Uygulama ana ekranla açılır (拼音课堂, 小游戏, 鱼老师, 我的鱼缸); AI 智能体 ekranına **去练习** düğmesiyle geçilir.
+- **GitHub Pages:** kök `index.html`, `yu ketang/鱼课堂 · 鱼老师 AI 智能体.html` dosyasına yönlendirir; siteye girince ana ekran açılır.
 - **Geliştirme:** `tone-fishing/README.md` ve `yu ketang/README.md` içindeki komutlar.
 
 ## Yeniden üretim
