@@ -16,11 +16,34 @@
     };
   }
 
+  function cleanEntry(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    var rar = KP.rarity(raw.rarity);
+    if (!rar) return null;
+    var copies = Math.floor(Number(raw.copies));
+    if (!isFinite(copies) || copies < 1) copies = 1;
+    var holo = Math.floor(Number(raw.holo));
+    if (!isFinite(holo) || holo < 1) holo = 1;
+    return {
+      rarity: rar.id,
+      copies: copies,
+      holo: Math.min(holo, KP.CONFIG.cards.holoMax),
+      first: Number(raw.first) || Date.now(),
+    };
+  }
+
   function normalize(raw) {
     var state = blank();
     if (!raw || typeof raw !== 'object') return state;
     if (raw.v !== KP.STORAGE.version) return state; // future: migrate here
-    if (raw.owned && typeof raw.owned === 'object') state.owned = raw.owned;
+    if (raw.owned && typeof raw.owned === 'object') {
+      var owned = {};
+      Object.keys(raw.owned).forEach(function (id) {
+        var e = cleanEntry(raw.owned[id]);
+        if (e) owned[id] = e;
+      });
+      state.owned = owned;
+    }
     if (raw.mastery && typeof raw.mastery === 'object') state.mastery = raw.mastery;
     if (raw.progress && typeof raw.progress === 'object') state.progress = raw.progress;
     if (raw.packs && typeof raw.packs === 'object') state.packs = raw.packs;
@@ -49,18 +72,41 @@
     return state.owned[wordId] || null;
   }
 
-  /* One copy of a card. Copies above 1 are kept; the fuse step reads them. */
+  /* Every 5 copies of a card become 1 card of the next rarity. A diamond has
+     no next rarity, so extra copies raise its holo tier instead (2 copies →
+     +1, capped by cards.holoMax). */
+  function fuseEntry(entry) {
+    var guard = 0;
+    while (guard++ < 20) {
+      var rar = KP.rarity(entry.rarity);
+      if (!rar || rar.id === 'diamond' || (entry.copies || 0) < 5) break;
+      var next = KP.RARITIES[KP.RARITIES.indexOf(rar) + 1];
+      if (!next) break;
+      entry.copies -= 4;              // five old copies leave one new card
+      entry.rarity = next.id;
+      entry.holo = 1;
+    }
+    if (entry.rarity === 'diamond' && entry.copies > 1) {
+      entry.holo = Math.min(KP.CONFIG.cards.holoMax, (entry.holo || 1) + entry.copies - 1);
+      entry.copies = 1;
+    }
+    return entry;
+  }
+
+  /* One copy of a card, then fuse whatever reached the threshold. */
   function addCopy(state, wordId, rarityId) {
     var prev = state.owned[wordId];
     var rar = KP.rarity(rarityId) || KP.rarity('bronze');
     if (!prev) {
-      state.owned[wordId] = { rarity: rar.id, copies: 1, first: Date.now() };
+      state.owned[wordId] = fuseEntry({ rarity: rar.id, copies: 1, holo: 1, first: Date.now() });
     } else {
       prev.copies = (prev.copies || 1) + 1;
+      if (!prev.holo) prev.holo = 1;
       // never downgrade a card that was already rarer
       var a = KP.rarity(prev.rarity);
       var b = rar;
       if (a && b && b.weight < a.weight) prev.rarity = b.id;
+      fuseEntry(prev);
     }
     return state.owned[wordId];
   }
@@ -98,10 +144,12 @@
   KP.cards = {
     key: KEY,
     blank: blank,
+    normalize: normalize,
     load: load,
     save: save,
     entry: entry,
     addCopy: addCopy,
+    fuseEntry: fuseEntry,
     grant: grant,
     summary: summary,
     levelStats: levelStats,

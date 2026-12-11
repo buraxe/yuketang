@@ -9,7 +9,7 @@ Bu sürüm, Claude olmadan da çalışır. Varsayılan olarak **tamamen çevrimd
    - `data/yu-data.js` (978 kelime + 77 gramer noktası + 53 ders)
    - `css/base.css`, `css/app.css`
    - `js/data/strokes-hsk.js` (笔顺 geometrisi)
-   - `album/` (我的卡册: `kp-config.js`, `kp-vocab.js`, `kp-cards.js`, `kp-album.js`, `kp.css`)
+   - `album/` (我的卡册: `kp-config.js`, `kp-vocab.js`, `kp-cards.js`, `kp-profile.js`, `kp-packs.js`, `kp-album.js`, `kp.css`)
 2. HTML dosyasına çift tıkla. `file://` üzerinden çalışır, sunucu gerekmez; alt klasörler HTML'in yanında olmalıdır.
 3. Uygulama **ana ekranla** açılır (拼音课堂, 小游戏, 鱼老师 · AI 智能体, 我的卡册, 我的鱼缸). AI 智能体 ekranına **去练习** düğmesiyle, derslere **进入课堂** ile, karta **去翻卡** ile geçilir; her ekrandan sağ üstteki **返回首页** ile ana ekrana dönülür.
 
@@ -31,7 +31,11 @@ Dil ve tema tercihi `localStorage`'da (`yu-lang`, `tone-fishing-theme`) tutulur;
 - **词库** — 978 kelimeyi Çince, pinyin, Türkçe veya İngilizce ile ara; HSK 1/2/3 seviyeleri arasında geçiş yap; dokununca sesli okunur.
 - **汉字课** — 12 slaytlık genel sunum: 汉字 tarihi (甲骨文 → 金文 → 小篆 → 隶书 → 楷书), 六书, temel 笔画 (永字八法), 笔顺 kuralları, yapı, 部首 ve 形声字. Her slaytta büyük örnek karakter ve kendiliğinden yazılan 笔顺; ok tuşları / düğmelerle ilerleme, tam ekran.
 - **汉字教学** — HSK 1–3 kelimelerindeki **653 karakterin tamamı** (artı 永字八法 için 永) yani 654 karakter için kendiliğinden yazılan 笔顺 animasyonu. Sunum için büyük ekran, tekrar, duraklatma, hız ve tam ekran var. HSK 1/2/3 filtresi ve Çince/pinyin/anlam araması. Kısayollar: `Space` tekrar, `←` `→` önceki/sonraki karakter.
-- **我的卡册** — HSK 1–3 kelimelerinin tamamı (978) kart ızgarasında durur: kartlar balık kartları gibi mini ticaret kartı görünümündedir (nadirlik çerçevesi, kâğıt iç panel, HSK köşesi, seri numarası ve kopya sayısı). Henüz paketten çıkmamış kelimeler çerçevesiz düz kart olarak durur; hiçbir kelime kilitli veya soluk değildir. HSK 1/2/3 sekmeleri, seviye ilerleme çubuğu ve 60 kartlık sayfalama vardır. Paketten çıkan kelime aynı kartın üzerine nadirlik çerçevesi (青铜 → 白银 → 黄金 → 翡翠 → 钻石) ve kopya sayısı ekler; üst iki kademede sabit holografik parlaklık olur. Fareyle kartın üzerine gelince hafif bir eğim (tilt) oluşur, elmas kartlardaki parıltılar bu eğimi izler; `prefers-reduced-motion` ve dokunmatik cihazlarda eğim kapanır. Karta dokununca aynı kart büyütülmüş olarak açılır: büyük hanzi, pinyin, **o anki arayüz dilinde** anlam (Türkçe/English; 中文 modunda 繁体), 繁体, numaralı pinyin ve 量词 gösterilir; büyük kart da fareyi izleyerek eğilir, altın/yeşim/gümüşte ışık parlaması, elmasta tilti izleyen parıltılar vardır. Kartlar `yuketang.cards.v1` anahtarında saklanır; nadirlik yalnızca paketlerden gelir (paketler sonraki adımda). Paketler gelene kadar kart yüzünü denemek için tarayıcı konsolunda `KP.grant('1-爱', 'gold')` yazabilirsin (`bronze`, `silver`, `gold`, `jade`, `diamond`).
+- **我的卡册** — HSK 1–3 kelimelerinin tamamı (978) kart ızgarasında durur: kartlar balık kartları gibi mini ticaret kartı görünümündedir (nadirlik çerçevesi, kâğıt iç panel, HSK köşesi, seri numarası ve kopya sayısı). Henüz paketten çıkmamış kelimeler çerçevesiz düz kart olarak durur; hiçbir kelime kilitli veya soluk değildir. HSK 1/2/3 sekmeleri, seviye ilerleme çubuğu ve 60 kartlık sayfalama vardır. Paketten çıkan kelime aynı kartın üzerine nadirlik çerçevesi (青铜 → 白银 → 黄金 → 翡翠 → 钻石) ve kopya sayısı ekler; üst iki kademede sabit holografik parlaklık olur. Fareyle kartın üzerine gelince hafif bir eğim (tilt) oluşur, elmas kartlardaki parıltılar bu eğimi izler; `prefers-reduced-motion` ve dokunmatik cihazlarda eğim kapanır. Karta dokununca aynı kart büyütülmüş olarak açılır: büyük hanzi, pinyin, **o anki arayüz dilinde** anlam (Türkçe/English; 中文 modunda 繁体), 繁体, numaralı pinyin ve 量词 gösterilir; büyük kart da fareyi izleyerek eğilir, altın/yeşim/gümüşte ışık parlaması, elmasta tilti izleyen parıltılar vardır.
+  - **İnci (珍珠) tek para birimidir.** Bitirilen ders 20, incelenen gramer noktası 5, ilk kez doğru bilinen kelime 2, günde 30 doğru cevap hedefi 30 inci verir; dersler ve kelime/gramer pratiği **paket vermez**, inci verir. 100 inciye 5 kartlık paket (en az 1 gümüş veya üstü), 60 inciye balık yemi alınır. Paket sonucu "Yeni kart", "Birleşti → Gümüş", "×n" veya "✦n" rozetiyle gösterilir.
+  - **Kopya birleşimi:** her 5 kopya kartı bir üst nadirliğe yükseltir (5 eski → 1 yeni); en üst nadirlik olan elmasta her ek kopya holo kademesini artırır (en fazla ✦10). Birleşen kart sonuç ekranında yeni çerçevesiyle görünür.
+  - **Balık yemi** balığın seviyesini yükseltir (+8 XP); aynı balığın kopyaları azalan verimle (20/16/12/10) daha değerlidir, böylece bir yem her zaman bir kopyadan az kazandırır.
+  - Sağ üstteki **⋯ veri paneli** tüm ilerlemeyi (kartlar + profil) JSON olarak dışa aktarır ve geri yükler. Kartlar `yuketang.cards.v1`, inci/günlük hedef/balık XP'si `yuketang.profile.v1` anahtarında saklanır. Kart yüzünü denemek için tarayıcı konsolunda `KP.grant('1-爱', 'gold')` yazabilirsin (`bronze`, `silver`, `gold`, `jade`, `diamond`).
 - **小游戏 · 汉字忍者** — 小游戏 hub'ında Fruit Ninja tarzı vuruş sırası oyunu. Para keseleri sağdan sola uçar ve ortada durur; üzerindeki hanziyi fare, parmak veya kalemle doğru sırada çizince kese yarılır ve altınlar saçılır. 3 can, sonsuz tur; puan = vuruş × 10 × kombo (en fazla ×1.5), her seviyenin en iyi puanı saklanır. Kolay HSK 1 (248 karakter, soluk çizgi + başlangıç noktası + numaralar), Normal HSK 1-2 (371, yalnızca başlangıç noktası), Zor HSK 1-3 (653, ipucu yok). HUD'da ses aç/kapat düğmesi vardır.
 - **词语练习** — HSK 1/2/3 kelime testi (5 soru). Anlam, pinyin, karakter ve ölçü sözcüğü soruları karışık gelir.
 - **语法练习** — HSK 1/2/3 gramer testi (5 soru).
@@ -180,8 +184,10 @@ node src/test-offline.js
 | `js/19-app.js` | Ekran geçişleri, ayarlar, olay bağları, ana döngü; sonunda salt okunur `window.YU` köprüsü |
 | `album/kp-config.js` | 我的卡册 sabitleri: nadirlikler, paket olasılıkları, inci ödülleri, balık yemi eğrisi |
 | `album/kp-vocab.js` | 978 kelimeyi `data/yu-data.js`'ten türetir (kopya veri yok) |
-| `album/kp-cards.js` | `yuketang.cards.v1` sahiplik deposu (sürümlü, try/catch) |
-| `album/kp-album.js` | 我的卡册 ekranı: sekmeler, ızgara, ilerleme, detay sayfası |
+| `album/kp-cards.js` | `yuketang.cards.v1` sahiplik deposu (sürümlü, try/catch); kopya birleştirme (`fuseEntry`) |
+| `album/kp-profile.js` | `yuketang.profile.v1`: inci, günlük hedef, balık XP'si, tek seferlik ödüller, dışa/içe aktarma |
+| `album/kp-packs.js` | 5 kartlık paket: seviye ağırlığı, nadirlik zarı, gümüş garantisi, kopyaları ekleme |
+| `album/kp-album.js` | 我的卡册 ekranı: cüzdan, sekmeler, ızgara, ilerleme, detay sayfası, paket/yem/veri panelleri |
 | `album/kp.css` | Yalnızca `kp-` önekli albüm stilleri |
 
 `album/` dosyaları `js/19-app.js`'ten **sonra** yüklenir; `window.YU` köprüsü ve `KP` ad alanı olmadan çalışmazlar.

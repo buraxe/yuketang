@@ -26,11 +26,38 @@ const { playClip, clipsForTone } = __m24;
 const { ListenGame } = __m43;
 const { OddGame } = __m45;
 const { renderGames, renderTank, stopTank } = __m46;
-const { syncLessons, award, draw, ownedCount, totalCards } = __m33;
+const { syncLessons, award, draw, count, ownedCount, totalCards } = __m33;
 const { SPECIES, speciesSVG } = __m30;
 const { cardToast } = __m32;
 const { LESSON_FISH } = __m34;
 // Entry point: wires audio, analysis, screens (首页 → 拼音课堂 / 声调钓鱼), lessons, game and the main loop.
+
+// ---------- card album bridge ----------
+// The album loads after this file, so every call reads window.KP at use time.
+// Fish duplicates feed the album's fish XP; lessons hand out pearls, never packs.
+function kpProfile() {
+  return (typeof window !== 'undefined' && window.KP && window.KP.profile) ? window.KP.profile : null;
+}
+function pearlLesson(id) {
+  const p = kpProfile();
+  if (p && id) { try { p.awardLesson(id); } catch (e) { /* album absent */ } }
+}
+function pearlGrammar(id) {
+  const p = kpProfile();
+  if (p && id) { try { p.awardGrammar(id); } catch (e) { /* album absent */ } }
+}
+function pearlWord(level, hanzi) {
+  const p = kpProfile();
+  if (p && level && hanzi) { try { p.awardWord(level, hanzi); } catch (e) { /* album absent */ } }
+}
+function pearlDaily() {
+  const p = kpProfile();
+  if (p) { try { p.tickDaily(); } catch (e) { /* album absent */ } }
+}
+function noteFishCopy(got) {
+  const p = kpProfile();
+  if (p && got && got.id) { try { p.onFishCopy(got.id); } catch (e) { /* album absent */ } }
+}
 
 
 
@@ -153,7 +180,10 @@ const lesson = new Lesson($('lessonView'), engine, {
   onComplete: (id) => {
     lessonsDone[id] = true;
     store.set('pinyin-lessons-done', lessonsDone);
-    return award(LESSON_FISH[id]); // { id, isNew, n }
+    const got = award(LESSON_FISH[id]); // { id, isNew, n }
+    noteFishCopy(got);
+    pearlLesson('pinyin-' + id);
+    return got;
   },
 });
 
@@ -1618,7 +1648,10 @@ const hskModule = (() => {
     const first = !isDone(id);
     P.done = uniq([...(P.done || []), id]).slice(-400);
     save();
-    if (first && typeof miniOpt !== 'undefined') miniOpt.onCard(1, { label: L('Ders tamamlandı', 'Lesson complete', '课程完成') });
+    if (first) {
+      if (typeof miniOpt !== 'undefined') miniOpt.onCard(1, { label: L('Ders tamamlandı', 'Lesson complete', '课程完成') });
+      pearlLesson('hsk-' + id);
+    }
     openLesson(id);
   }
 
@@ -1660,7 +1693,7 @@ const hskModule = (() => {
         <div class="ai-row"><b>${esc(T('level'))}</b>${[1, 2, 3].map((n) => `<button class="ai-chip" data-glv="${n}" aria-pressed="${P.level === n}">HSK ${n}</button>`).join('')}</div>
         <p class="ai-lead">${esc(T('grammarLead'))}</p>
       </div>
-      <div class="ai-card">${list.map((g, i) => `<details class="ai-gcard"${i === 0 ? ' open' : ''}>
+      <div class="ai-card">${list.map((g, i) => `<details class="ai-gcard" data-gid="${esc(g.id)}"${i === 0 ? ' open' : ''}>
         <summary><b>${esc(grammarTitle(g))}</b><span>${esc(grammarPattern(g))}</span></summary>
         ${grammarText(g) ? `<p>${esc(grammarText(g))}</p>` : ''}
         ${(g.examples || []).map((x) => `<div class="ai-ex"><button class="ai-say" data-sayzh="${esc(x.zh)}" type="button">🔊</button><span>${esc(x.zh)}</span><small>${esc(x.py)}</small>${exampleText(x) ? `<em>${esc(exampleText(x))}</em>` : ''}</div>`).join('')}
@@ -1668,6 +1701,7 @@ const hskModule = (() => {
       </details>`).join('')}</div>
     </div>`;
     mountFloat();
+    if (list[0]) pearlGrammar(list[0].id);
   }
 
   function openBank() {
@@ -2036,7 +2070,12 @@ const hskModule = (() => {
     if (blank) blank.textContent = q.correct;
     const key = q.point || q.correct;
     P.wrong = P.wrong.filter((w) => w.point !== key);
-    if (ok) { r.ok++; miniOpt.onCard(1); } else P.wrong.push({ point: key, lv: r.level || P.level });
+    if (ok) {
+      r.ok++;
+      miniOpt.onCard(1);
+      if (r.kind !== 'grammar') pearlWord(r.level || P.level, q.point);
+      pearlDaily();
+    } else P.wrong.push({ point: key, lv: r.level || P.level });
     P.wrong = P.wrong.slice(-20);
     save();
     const why = q.whyFor ? (q.whyFor[P.lang] || q.why) : q.why;
@@ -2368,6 +2407,8 @@ const hskModule = (() => {
     showView('hsk');
     menu();
     root.onclick = (e) => {
+      const gcard = e.target.closest('.ai-gcard');
+      if (gcard && e.target.closest('summary') && gcard.dataset.gid) { pearlGrammar(gcard.dataset.gid); return; }
       const t = e.target.closest('[data-lv],[data-glv],[data-banklv],[data-hzlv],[data-hz],[data-hzdemo],[data-lang],[data-prov],[data-go],[data-act],[data-pick],[data-say],[data-sayzh],[data-model],[data-apimodel],[data-apipreset],[data-lesson]');
       if (!t) return;
       const d = t.dataset;
@@ -2632,7 +2673,7 @@ window.addEventListener('pagehide', () => closeMic());
 const miniOpt = {
   ctx: () => engine.ensureContext(),
   onBack: () => openGames(),
-  onCard: (luck, o = {}) => { const g = draw(luck, o); cardToast(g, o.label ? { label: o.label } : {}); return g; },
+  onCard: (luck, o = {}) => { const g = draw(luck, o); cardToast(g, o.label ? { label: o.label } : {}); noteFishCopy(g); return g; },
 };
 const listenGame = new ListenGame($('miniView'), miniOpt);
 const oddGame = new OddGame($('miniView'), miniOpt);
@@ -2860,7 +2901,7 @@ requestAnimationFrame(loop);
 window.YU = {
   S, tri, getLang, store, showView, leaveAll, renderHome,
   VIEWS, CHIP, hskModule, lessonsDone, lessonProgress,
-  fish: { draw, award, ownedCount, totalCards, SPECIES, speciesSVG },
+  fish: { draw, award, count, ownedCount, totalCards, SPECIES, speciesSVG },
 };
 
 return { showView, leaveAll, openAlbum, renderHome };

@@ -23,7 +23,9 @@
   });
 
   KP.byLevel = { 1: [], 2: [], 3: [] };
+  KP.vocabById = {};
   KP.VOCAB.forEach(function (w) {
+    KP.vocabById[w.id] = w;
     (KP.byLevel[w.level] = KP.byLevel[w.level] || []).push(w);
   });
 

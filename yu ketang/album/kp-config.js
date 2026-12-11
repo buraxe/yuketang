@@ -42,9 +42,17 @@ window.KP = window.KP || {};
        than one duplicate, so duplicates stay the main way to level a fish. */
     food: {
       price: 60,         // pearls per food
-      base: 12,          // progress one food gives
-      duplicateScale: [1, 0.6, 0.35, 0.2], // 1st, 2nd, 3rd, 4th+ duplicate
+      base: 8,           // progress one food gives
+      duplicateScale: [1, 0.8, 0.6, 0.5], // 1st, 2nd, 3rd, 4th+ duplicate
       levels: [0, 40, 100, 180, 280, 400], // cumulative progress per level
+    },
+
+    cards: {
+      holoMax: 10,       // diamond: every extra copy raises the holo tier
+    },
+
+    fish: {
+      duplicateBase: 20, // first duplicate fish; food is deliberately less
     },
   };
 
