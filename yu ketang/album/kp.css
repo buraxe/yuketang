@@ -40,52 +40,143 @@
 .kp-bar { height: 10px; border-radius: 999px; background: var(--mist); overflow: hidden; }
 .kp-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--jade), var(--jade-deep)); transition: width .25s ease; }
 
-/* ---------- card grid ---------- */
-.kp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; }
+/* ---------- card grid ----------
+   Each tile is a mini trading card: rarity gradient frame, paper inner, the
+   hanzi as the "art", pinyin, a one-glance gloss and a serial/copy footer. */
+.kp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px 10px; }
+
 .kp-card {
-  position: relative; font: inherit; cursor: pointer; text-align: center;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  aspect-ratio: 3 / 4; padding: 10px 8px; border-radius: 14px;
-  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
-  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  --kp-1: #93a49f; --kp-2: #e2ece8; --kp-3: #bccbc6;
+  --kp-paper: var(--panel); --kp-ink: var(--ink);
+  --kp-rx: 0deg; --kp-ry: 0deg; --kp-mx: 50%; --kp-my: 50%;
+  position: relative; display: block; width: 100%;
+  font: inherit; cursor: pointer; text-align: left;
+  aspect-ratio: 5 / 7; padding: 5px; border: 0; border-radius: 13px;
+  background: linear-gradient(135deg, var(--kp-1), var(--kp-2) 42%, var(--kp-1) 62%, var(--kp-3));
+  color: var(--kp-ink); overflow: hidden; isolation: isolate;
+  container-type: inline-size; -webkit-appearance: none; appearance: none;
+  transform-style: preserve-3d;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, .06), 0 12px 22px -16px rgba(20, 30, 40, .5);
+  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease;
 }
-.kp-card:hover { transform: translateY(-2px); border-color: var(--jade); box-shadow: 0 10px 20px -16px rgba(31, 42, 46, .7); }
-.kp-card:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-.kp-card-hanzi { font-family: var(--hanzi); font-size: clamp(24px, 4vw, 30px); line-height: 1.1; }
-.kp-card-pinyin { font-size: 13px; color: var(--jade-deep); font-weight: 700; }
-.kp-card-foot { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; letter-spacing: .04em; color: var(--ink-soft); text-transform: uppercase; }
-.kp-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--kp-1, var(--jade)); }
-.kp-copies { position: absolute; top: 6px; right: 8px; font-size: 11px; font-weight: 800; color: var(--ink-soft); }
+.kp-card:hover {
+  transform: perspective(760px) rotateX(var(--kp-rx)) rotateY(var(--kp-ry)) translateY(-3px);
+  filter: brightness(1.03);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, .06), 0 18px 26px -16px rgba(20, 30, 40, .55);
+}
+.kp-card:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 
-/* Rarity frames: one colour pair per tier, kept separate from the fish .r-* names. */
-.kp-r-bronze  { --kp-1: #a9764b; --kp-2: #e0bb95; }
-.kp-r-silver  { --kp-1: #7f92a3; --kp-2: #d4dee6; }
-.kp-r-gold    { --kp-1: #c2912c; --kp-2: #f4dc9a; }
-.kp-r-jade    { --kp-1: #2c8f7d; --kp-2: #a9e3d5; }
-.kp-r-diamond { --kp-1: #4a6f9c; --kp-2: #bfe0f4; }
+/* Words that have no card yet stay plain: no rarity frame, no foil. */
+.kp-card.kp-base { background: var(--panel); box-shadow: 0 1px 2px rgba(20, 30, 40, .05); }
+.kp-card.kp-base .kp-inner { background: transparent; }
+.kp-card.kp-base .kp-art { border-color: transparent; background: transparent; }
+.kp-card.kp-base .kp-art::after { display: none; }
+.kp-card.kp-base .kp-hanzi { text-shadow: none; }
+.kp-card.kp-base .kp-seal { color: var(--ink-soft); border-color: var(--line); }
+.kp-card.kp-base:hover { box-shadow: 0 12px 22px -18px rgba(20, 30, 40, .5); }
 
-.kp-card.is-owned {
-  border: 2px solid var(--kp-1);
+.kp-inner {
+  position: relative; z-index: 1; display: flex; flex-direction: column; gap: .28em;
+  height: 100%; padding: .5em .58em .42em; border-radius: 9px;
+  background: var(--kp-paper); overflow: hidden; font-size: 12px; line-height: 1.2;
+}
+@supports (font-size: 1cqw) {
+  .kp-inner { font-size: clamp(10px, 10cqw, 15px); }
+}
+
+/* Rarity palette. Kept separate from the fish .r-* names on purpose. */
+.kp-base       { --kp-1: #93a49f; --kp-2: #e2ece8; --kp-3: #bccbc6; --kp-paper: var(--panel); --kp-ink: var(--ink); }
+.kp-r-bronze   { --kp-1: #7d4a20; --kp-2: #d39a62; --kp-3: #6e3f18; --kp-paper: #f8efe2; --kp-ink: #3b2a1c; }
+.kp-r-silver   { --kp-1: #6f7e90; --kp-2: #eef2f7; --kp-3: #6c7889; --kp-paper: #f4f7fa; --kp-ink: #26313d; }
+.kp-r-gold     { --kp-1: #9a6c00; --kp-2: #ffe48a; --kp-3: #8f6400; --kp-paper: #fff7de; --kp-ink: #3e2c00; }
+.kp-r-jade     { --kp-1: #12684e; --kp-2: #8fe0bd; --kp-3: #0d5741; --kp-paper: #e8f6ef; --kp-ink: #0f3a2c; }
+.kp-r-diamond  { --kp-1: #6b5bd6; --kp-2: #9ee7ff; --kp-3: #e58cff; --kp-paper: #1d1f3d; --kp-ink: #f4f2ff; }
+
+.kp-headrow { display: flex; align-items: center; justify-content: space-between; gap: .35em; min-height: 1.2em; }
+.kp-lv { font-size: .66em; font-weight: 800; letter-spacing: .12em; color: var(--kp-1); }
+.kp-seal { display: inline-grid; place-items: center; width: 1.55em; height: 1.55em;
+  border-radius: .32em; border: 1px solid color-mix(in srgb, var(--kp-1) 55%, transparent);
+  color: var(--kp-1); font-family: var(--hanzi); font-size: .82em; line-height: 1; transform: rotate(3deg); }
+.kp-rar { display: inline-flex; align-items: center; gap: .25em; max-width: 72%; padding: .12em .5em;
+  border-radius: 999px; background: var(--kp-1); color: #fff; font-size: .7em; font-weight: 800;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kp-rar i { font-style: normal; font-size: .82em; letter-spacing: -.08em; opacity: .9; }
+.kp-r-diamond .kp-rar { background: linear-gradient(90deg, #8b6cf0, #ff7eb3, #ffd36e); }
+
+.kp-art { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: .16em; overflow: hidden;
+  border-radius: .5em; border: 1px solid color-mix(in srgb, var(--kp-1) 38%, transparent);
   background:
-    linear-gradient(155deg, color-mix(in srgb, var(--kp-2) 30%, var(--panel)), var(--panel) 62%);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kp-2) 55%, transparent), 0 8px 18px -16px rgba(31, 42, 46, .8);
+    radial-gradient(circle at 22% 78%, color-mix(in srgb, var(--kp-2) 60%, transparent) 0 .16em, transparent .22em),
+    radial-gradient(circle at 78% 24%, color-mix(in srgb, var(--kp-2) 45%, transparent) 0 .12em, transparent .18em),
+    linear-gradient(160deg, color-mix(in srgb, var(--kp-2) 30%, var(--kp-paper)), color-mix(in srgb, var(--kp-1) 14%, var(--kp-paper)));
 }
-.kp-card.is-owned .kp-card-hanzi { color: var(--ink); text-shadow: 0 1px 0 color-mix(in srgb, var(--kp-2) 65%, transparent); }
-.kp-card.is-owned .kp-card-foot { color: var(--kp-1); }
+.kp-art::after { content: ""; position: absolute; inset: auto 8% .3em 8%; height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--kp-1) 45%, transparent), transparent); }
 
-/* Static holographic hint on the top tiers; nothing animates, phones stay cool. */
-.kp-card.kp-r-jade::after,
-.kp-card.kp-r-diamond::after {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(115deg, transparent 30%, color-mix(in srgb, var(--kp-2) 45%, transparent) 46%, transparent 62%);
-  opacity: .8;
-}
-.kp-card.kp-r-diamond::after {
+.kp-hanzi { position: relative; z-index: 1; font-family: var(--hanzi); line-height: 1; letter-spacing: .02em;
+  color: var(--kp-ink); text-shadow: 0 1px 0 color-mix(in srgb, var(--kp-2) 55%, transparent); }
+.kp-hz-1 { font-size: 2.7em; }
+.kp-hz-2 { font-size: 2.25em; }
+.kp-hz-3 { font-size: 1.75em; }
+.kp-hz-4 { font-size: 1.35em; }
+.kp-py { font-size: .82em; font-weight: 800; letter-spacing: .02em; line-height: 1.1;
+  color: var(--kp-1); text-align: center; max-width: 100%; }
+.kp-r-diamond .kp-py { color: var(--kp-2); }
+
+.kp-gloss { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  min-height: 2.5em; padding-top: .2em; font-size: .72em; line-height: 1.25;
+  border-top: 1px dashed color-mix(in srgb, var(--kp-1) 35%, transparent);
+  color: color-mix(in srgb, var(--kp-ink) 78%, transparent); }
+
+.kp-foot { display: flex; justify-content: space-between; align-items: center; gap: .3em;
+  font-size: .64em; font-weight: 800; letter-spacing: .04em;
+  color: color-mix(in srgb, var(--kp-ink) 66%, transparent); font-variant-numeric: tabular-nums; }
+.kp-copies { font-size: 1.12em; color: var(--kp-1); }
+
+.kp-card.is-owned { box-shadow: 0 0 0 1px color-mix(in srgb, var(--kp-2) 45%, transparent), 0 12px 24px -16px rgba(20, 30, 40, .6); }
+.kp-card.is-owned:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--kp-2) 55%, transparent), 0 18px 30px -16px rgba(20, 30, 40, .65); }
+
+/* Static foil only — no continuous animation, so phones stay cool. Diamond
+   sparkles and the holo band follow the pointer through --kp-mx/--kp-my. */
+.kp-sheen, .kp-holo, .kp-spark { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 2; }
+.kp-sheen { display: none; mix-blend-mode: overlay; opacity: .7;
+  background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .55) 48%, transparent 58%); }
+.kp-holo { display: none; mix-blend-mode: color-dodge; opacity: .34; background-size: 300% 300%;
+  background-position: var(--kp-mx) var(--kp-my);
+  background-image: repeating-linear-gradient(115deg, #ff7eb3 0%, #ffd36e 7%, #7effa1 14%, #6ec8ff 21%, #b38cff 28%, #ff7eb3 35%); }
+.kp-r-silver .kp-sheen, .kp-r-gold .kp-sheen, .kp-r-jade .kp-sheen { display: block; }
+.kp-r-jade .kp-sheen { background: linear-gradient(105deg, transparent 38%, rgba(200, 255, 230, .6) 48%, transparent 58%); }
+.kp-r-diamond .kp-holo, .kp-r-diamond .kp-sheen { display: block; }
+.kp-r-diamond .kp-sheen { mix-blend-mode: screen; opacity: .9;
+  background: radial-gradient(circle at var(--kp-mx) var(--kp-my), rgba(255, 255, 255, .55), transparent 58%); }
+.kp-card:hover .kp-holo { opacity: .5; }
+
+.kp-spark { display: none; opacity: 0; z-index: 3; transition: opacity .18s ease;
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, .7));
   background:
-    linear-gradient(115deg, transparent 26%, color-mix(in srgb, #ffd7e2 40%, transparent) 40%,
-      color-mix(in srgb, var(--kp-2) 45%, transparent) 52%, transparent 68%);
+    radial-gradient(circle at var(--kp-mx) var(--kp-my), rgba(255, 255, 255, .38), transparent 26%),
+    radial-gradient(circle at var(--kp-mx) var(--kp-my), #fff 0 2px, rgba(255, 255, 255, .55) 2px 4.5px, transparent 6px),
+    radial-gradient(circle at calc(var(--kp-mx) + 17%) calc(var(--kp-my) - 21%), #fff 0 1.6px, rgba(160, 230, 255, .8) 1.6px 3.6px, transparent 5px),
+    radial-gradient(circle at calc(var(--kp-mx) - 19%) calc(var(--kp-my) + 16%), #fff 0 1.8px, rgba(255, 210, 245, .8) 1.8px 3.8px, transparent 5.2px),
+    radial-gradient(circle at calc(var(--kp-mx) + 23%) calc(var(--kp-my) + 26%), #fff 0 1.4px, rgba(255, 240, 200, .8) 1.4px 3.2px, transparent 4.6px),
+    radial-gradient(circle at calc(var(--kp-mx) - 25%) calc(var(--kp-my) - 28%), #fff 0 1.3px, rgba(200, 230, 255, .75) 1.3px 3px, transparent 4.4px);
 }
-.kp-card.kp-r-diamond:hover::after { opacity: 1; }
+.kp-r-diamond .kp-spark { display: block; }
+.kp-card:hover .kp-spark { opacity: 1; }
+
+@media (max-width: 620px) {
+  .kp-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px 7px; }
+  .kp-inner { gap: .22em; padding: .42em .48em .34em; }
+  .kp-gloss { display: none; }
+  .kp-hanzi { text-shadow: none; }
+}
+
+[data-theme="dark"] .kp-r-bronze { --kp-paper: #2a2118; --kp-ink: #f4e7d8; }
+[data-theme="dark"] .kp-r-silver { --kp-paper: #242b31; --kp-ink: #e9f0f5; }
+[data-theme="dark"] .kp-r-gold   { --kp-paper: #2d2715; --kp-ink: #fff0c5; }
+[data-theme="dark"] .kp-r-jade   { --kp-paper: #12291f; --kp-ink: #d8f6e9; }
+
 @media (prefers-reduced-motion: reduce) {
   .kp-card, .kp-bar i { transition: none; }
   .kp-card:hover { transform: none; }
@@ -93,24 +184,27 @@
 
 .kp-more { display: flex; justify-content: center; padding: 4px 0 10px; }
 
-/* ---------- detail sheet ---------- */
+/* ---------- detail: the same card, enlarged ---------- */
 .kp-modal {
   position: fixed; inset: 0; z-index: 90; display: grid; place-items: center;
   padding: 16px; background: rgba(12, 26, 30, .55);
 }
 .kp-sheet {
-  position: relative; width: min(560px, 100%); max-height: 88vh; overflow: auto;
-  background: var(--panel); color: var(--ink);
-  border: 1px solid var(--line); border-radius: 22px;
-  padding: 22px 22px 18px; display: flex; flex-direction: column; gap: 16px;
-  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .6);
+  position: relative; width: min(520px, 100%); max-height: 88vh; overflow: auto;
+  padding: 8px; border: 0; border-radius: 22px;
+  background: linear-gradient(135deg, var(--kp-1), var(--kp-2) 42%, var(--kp-1) 62%, var(--kp-3));
+  color: var(--kp-ink);
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .65);
 }
-.kp-sheet.kp-r-bronze, .kp-sheet.kp-r-silver, .kp-sheet.kp-r-gold,
-.kp-sheet.kp-r-jade, .kp-sheet.kp-r-diamond {
-  border-top: 5px solid var(--kp-1);
-}
+.kp-sheet-inner { display: flex; flex-direction: column; gap: 10px;
+  padding: 18px 18px 14px; border-radius: 15px; background: var(--kp-paper); }
+.kp-sheet.kp-base { background: var(--panel); border: 1px solid var(--line); }
+.kp-sheet .kp-headrow { padding-right: 46px; }
+.kp-sheet .kp-lv { font-size: 12px; }
+.kp-sheet .kp-rar { font-size: 12px; }
+
 .kp-close {
-  position: absolute; top: 10px; right: 10px; z-index: 2;
+  position: absolute; top: 14px; right: 14px; z-index: 3;
   width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line);
   background: var(--panel); color: var(--ink-soft); font: inherit; font-size: 22px; line-height: 1;
   cursor: pointer;
@@ -118,29 +212,54 @@
 .kp-close:hover { color: var(--ink); border-color: var(--jade); }
 .kp-close:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 
-.kp-face { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0 4px; }
-.kp-face-hanzi { font-family: var(--hanzi); font-size: clamp(56px, 12vw, 84px); line-height: 1.05; }
-.kp-face-trad { font-family: var(--hanzi); font-size: 20px; color: var(--ink-soft); }
-.kp-face-pinyin { font-size: 22px; font-weight: 800; color: var(--jade-deep); }
-.kp-face-meta { font-size: 13px; font-weight: 800; letter-spacing: .06em; color: var(--ink-soft); text-transform: uppercase; }
-.kp-hint { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--mist); color: var(--ink-soft); font-size: 14px; text-align: center; }
+.kp-sheet-art {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 16px 12px 12px; border-radius: 12px; overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--kp-1) 38%, transparent);
+  background:
+    radial-gradient(circle at 22% 78%, color-mix(in srgb, var(--kp-2) 60%, transparent) 0 .3em, transparent .4em),
+    radial-gradient(circle at 78% 24%, color-mix(in srgb, var(--kp-2) 45%, transparent) 0 .22em, transparent .32em),
+    linear-gradient(160deg, color-mix(in srgb, var(--kp-2) 30%, var(--kp-paper)), color-mix(in srgb, var(--kp-1) 14%, var(--kp-paper)));
+}
+.kp-sheet-art::after { content: ""; position: absolute; inset: auto 10% .55em 10%; height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--kp-1) 45%, transparent), transparent); }
+.kp-face-hanzi { position: relative; z-index: 1; font-family: var(--hanzi); font-size: clamp(58px, 12vw, 88px);
+  line-height: 1.05; color: var(--kp-ink); text-shadow: 0 1px 0 color-mix(in srgb, var(--kp-2) 55%, transparent); }
+.kp-face-trad { font-family: var(--hanzi); font-size: 20px; color: color-mix(in srgb, var(--kp-ink) 62%, transparent); }
+.kp-sheet-py { font-size: 24px; font-weight: 800; color: var(--kp-1); }
+.kp-r-diamond .kp-sheet-py { color: var(--kp-2); }
+.kp-sheet-meta { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  color: color-mix(in srgb, var(--kp-ink) 55%, transparent); }
+.kp-hint { margin: 0; padding: 8px 12px; border-radius: 10px; font-size: 14px; text-align: center;
+  background: color-mix(in srgb, var(--kp-1) 10%, transparent);
+  color: color-mix(in srgb, var(--kp-ink) 68%, transparent); }
 
-.kp-facts { margin: 0; display: grid; gap: 8px; }
-.kp-fact { display: grid; grid-template-columns: 120px 1fr; gap: 10px; padding: 8px 0; border-top: 1px dashed var(--line); }
-.kp-fact:first-child { border-top: 0; }
-.kp-fact dt { font-size: 13px; font-weight: 800; color: var(--ink-soft); letter-spacing: .03em; }
-.kp-fact dd { margin: 0; font-size: 15px; line-height: 1.5; }
-.kp-fact-status dd { font-weight: 800; color: var(--kp-1, var(--jade-deep)); }
+.kp-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.kp-stat { display: flex; flex-direction: column; gap: 2px; padding: 7px 9px; border-radius: 8px;
+  background: color-mix(in srgb, var(--kp-1) 9%, transparent); }
+.kp-stat-wide { grid-column: 1 / -1; }
+.kp-stat small { font-size: 11px; font-weight: 800; letter-spacing: .04em;
+  color: color-mix(in srgb, var(--kp-ink) 55%, transparent); }
+.kp-stat b { font-size: 14px; font-weight: 700; line-height: 1.4; }
+.kp-stat-rarity b { color: var(--kp-1); font-weight: 800; }
+
+.kp-sheet-foot { display: flex; justify-content: space-between; gap: 10px;
+  font-size: 12px; font-weight: 700; letter-spacing: .04em;
+  color: color-mix(in srgb, var(--kp-ink) 55%, transparent); }
 
 @media (max-width: 560px) {
-  .kp-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
-  .kp-card { border-radius: 12px; padding: 8px 6px; }
-  .kp-card-foot { font-size: 10px; }
-  .kp-fact { grid-template-columns: 1fr; gap: 2px; }
-  .kp-sheet { padding: 18px 16px 14px; border-radius: 18px; }
+  .kp-sheet { width: 100%; padding: 6px; border-radius: 18px; }
+  .kp-sheet-inner { padding: 14px 13px 11px; gap: 8px; }
+  .kp-stats { grid-template-columns: 1fr; }
+  .kp-stat-wide { grid-column: auto; }
+  .kp-sheet-py { font-size: 20px; }
+  .kp-sheet .kp-headrow { padding-right: 40px; }
+  .kp-close { width: 36px; height: 36px; top: 12px; right: 12px; }
 }
 
-[data-theme="dark"] .kp-card.is-owned {
-  background: linear-gradient(155deg, color-mix(in srgb, var(--kp-2) 20%, var(--panel)), var(--panel) 66%);
+/* Turkish/English titles look better in the UI sans: the display font's Latin
+   fallback gives ü an odd advance. Chinese keeps the display face. */
+html[lang="tr"] .kp-title, html[lang="en"] .kp-title,
+html[lang="tr"] .kp-home-tank .ht-text b, html[lang="en"] .kp-home-tank .ht-text b {
+  font-family: var(--ui); font-weight: 800; letter-spacing: 0;
 }
-[data-theme="dark"] .kp-sheet { background: var(--panel); }
