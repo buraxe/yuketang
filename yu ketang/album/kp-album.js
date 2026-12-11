@@ -108,38 +108,42 @@
     var list = KP.byLevel[word.level] || [];
     var index = list.indexOf(word) + 1;
     var stats = [];
-    function stat(label, value, wide) {
+    function stat(label, value) {
       if (!value) return;
-      stats.push('<div class="kp-stat' + (wide ? ' kp-stat-wide' : '') + '"><small>' +
-        esc(label) + '</small><b>' + esc(value) + '</b></div>');
+      stats.push('<div class="kp-stat"><small>' + esc(label) + '</small><b>' + esc(value) + '</b></div>');
     }
-    if (owned) stats.push('<div class="kp-stat kp-stat-wide kp-stat-rarity"><small>' +
-      esc(S('albumRarity', '稀有度')) + '</small><b>' + esc(rarityLabel(rar)) + ' ×' + copies + '</b></div>');
-    stat(S('albumMeaning', '释义'), meaning(word), true);
     stat(S('albumTraditional', '繁体'), word.trad);
     stat(S('albumPinyinNumbered', '数字拼音'), word.numbered);
-    stat(S('albumPos', '词性'), word.pos, !word.classifier);
-    stat(S('albumClassifier', '量词'), word.classifier, !word.pos);
+    stat(S('albumClassifier', '量词'), word.classifier);
 
     var right = owned
-      ? '<span class="kp-rar"><span>' + esc(rarityLabel(rar)) + '</span><i aria-hidden="true">' + gems(rar) + '</i></span>'
+      ? '<span class="kp-rar"><span>' + esc(rarityLabel(rar)) + '</span>' +
+        '<i aria-hidden="true">' + gems(rar) + '</i><em>×' + copies + '</em></span>'
       : '<span class="kp-seal" aria-hidden="true">词</span>';
+    var band = meaning(word);
+    var foil = owned
+      ? '<span class="kp-sheet-glow" aria-hidden="true"></span>' +
+        '<span class="kp-sheet-sheen" aria-hidden="true"></span>' +
+        '<span class="kp-sheet-holo" aria-hidden="true"></span>' +
+        '<span class="kp-sheet-spark" aria-hidden="true"></span>'
+      : '';
 
     return '<div class="kp-modal" data-kp-modal>' +
-      '<div class="kp-sheet ' + (owned ? rarityClass(rar) : 'kp-base') + '" role="dialog" aria-modal="true" aria-label="' + esc(word.hanzi) + '">' +
+      '<div class="kp-sheet ' + (owned ? 'kp-r-' + rar.id : 'kp-base') + '" role="dialog" aria-modal="true" aria-label="' + esc(word.hanzi) + '">' +
       '<button type="button" class="kp-close" data-kp-close aria-label="' + esc(S('albumClose', '关闭')) + '">×</button>' +
       '<div class="kp-sheet-inner">' +
       '<div class="kp-headrow"><span class="kp-lv">HSK ' + word.level + '</span>' + right + '</div>' +
-      '<div class="kp-sheet-art">' +
-      '<span class="kp-face-hanzi">' + esc(word.hanzi) + '</span>' +
+      '<div class="kp-sheet-art" data-ghost="' + esc(word.hanzi) + '">' +
+      '<span class="kp-face-hanzi ' + hanziClass(word.hanzi) + '">' + esc(word.hanzi) + '</span>' +
       (word.trad ? '<span class="kp-face-trad">' + esc(word.trad) + '</span>' : '') +
       '<span class="kp-sheet-py">' + esc(word.pinyin) + '</span>' +
-      '<span class="kp-sheet-meta">' + (owned ? esc(rarityLabel(rar)) + ' ×' + copies : esc(S('albumNotOwned', ''))) + '</span>' +
       '</div>' +
+      (band ? '<div class="kp-sheet-meaning"><small>' + esc(S('albumMeaning', '释义')) + '</small><p>' + esc(band) + '</p></div>' : '') +
       (owned ? '' : '<p class="kp-hint">' + esc(S('albumEmptyHint', '')) + '</p>') +
-      '<div class="kp-stats">' + stats.join('') + '</div>' +
-      '<div class="kp-sheet-foot"><span>鱼课堂</span><span>' + pad3(index) + ' / ' + list.length + '</span></div>' +
-      '</div></div></div>';
+      (stats.length ? '<div class="kp-stats">' + stats.join('') + '</div>' : '') +
+      '<div class="kp-sheet-foot"><span>鱼课堂 · HSK ' + word.level + '</span>' +
+      '<span>' + pad3(index) + ' / ' + list.length + '</span></div>' +
+      '</div>' + foil + '</div></div>';
   }
 
   function render() {
@@ -239,32 +243,34 @@
     return true;
   }
 
-  /* A gentle card tilt towards the pointer; diamond sparkles ride along. */
+  /* A gentle card tilt towards the pointer; diamond sparkles ride along.
+     The enlarged detail sheet tilts a little less, like a card held in hand. */
   function onTilt(e) {
     if (!canTilt() || !view) return;
-    var card = e.target.closest ? e.target.closest('.kp-card') : null;
-    if (!card || !view.contains(card)) return;
-    var rect = card.getBoundingClientRect();
+    var target = e.target.closest ? e.target.closest('.kp-card, .kp-sheet') : null;
+    if (!target || !view.contains(target)) return;
+    var rect = target.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     var px = (e.clientX - rect.left) / rect.width - .5;
     var py = (e.clientY - rect.top) / rect.height - .5;
     px = Math.max(-.5, Math.min(.5, px));
     py = Math.max(-.5, Math.min(.5, py));
-    card.style.setProperty('--kp-ry', (px * 8).toFixed(2) + 'deg');
-    card.style.setProperty('--kp-rx', (-py * 6.5).toFixed(2) + 'deg');
-    card.style.setProperty('--kp-mx', ((px + .5) * 100).toFixed(1) + '%');
-    card.style.setProperty('--kp-my', ((py + .5) * 100).toFixed(1) + '%');
+    var sheet = target.classList.contains('kp-sheet');
+    target.style.setProperty('--kp-ry', (px * (sheet ? 7 : 8)).toFixed(2) + 'deg');
+    target.style.setProperty('--kp-rx', (-py * (sheet ? 5.5 : 6.5)).toFixed(2) + 'deg');
+    target.style.setProperty('--kp-mx', ((px + .5) * 100).toFixed(1) + '%');
+    target.style.setProperty('--kp-my', ((py + .5) * 100).toFixed(1) + '%');
   }
 
   function onTiltEnd(e) {
-    var card = e.target.closest ? e.target.closest('.kp-card') : null;
-    if (!card) return;
+    var target = e.target.closest ? e.target.closest('.kp-card, .kp-sheet') : null;
+    if (!target) return;
     var to = e.relatedTarget;
-    if (to && to.nodeType && card.contains(to)) return;
-    card.style.removeProperty('--kp-rx');
-    card.style.removeProperty('--kp-ry');
-    card.style.removeProperty('--kp-mx');
-    card.style.removeProperty('--kp-my');
+    if (to && to.nodeType && target.contains(to)) return;
+    target.style.removeProperty('--kp-rx');
+    target.style.removeProperty('--kp-ry');
+    target.style.removeProperty('--kp-mx');
+    target.style.removeProperty('--kp-my');
   }
 
   function onClick(e) {
