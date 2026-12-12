@@ -444,8 +444,11 @@ html[lang="tr"] .kp-home-tank .ht-text b, html[lang="en"] .kp-home-tank .ht-text
 .kp-flash { display: flex; flex-direction: column; gap: 12px; }
 .kp-flash-stage { display: flex; justify-content: center; padding: 4px 0; }
 .kp-flip {
-  width: min(300px, 76vw); perspective: 1100px;
-  transform: rotateX(var(--kp-rx, 0deg)) rotateY(var(--kp-ry, 0deg));
+  width: min(300px, 76vw);
+  /* The perspective has to sit inside the transform: the `perspective`
+     property only projects the children, so the tilt of the wrapper itself
+     would stay orthographic (barely visible). */
+  transform: perspective(1100px) rotateX(var(--kp-rx, 0deg)) rotateY(var(--kp-ry, 0deg));
   transform-style: preserve-3d;
   transition: transform .18s ease;
 }

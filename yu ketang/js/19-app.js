@@ -2145,8 +2145,17 @@ const hskModule = (() => {
     py = Math.max(-.5, Math.min(.5, py));
     flip.style.setProperty('--kp-ry', (px * 8).toFixed(2) + 'deg');
     flip.style.setProperty('--kp-rx', (-py * 6.5).toFixed(2) + 'deg');
-    flip.style.setProperty('--kp-mx', ((px + .5) * 100).toFixed(1) + '%');
-    flip.style.setProperty('--kp-my', ((py + .5) * 100).toFixed(1) + '%');
+    const mx = ((px + .5) * 100).toFixed(1) + '%';
+    const my = ((py + .5) * 100).toFixed(1) + '%';
+    flip.style.setProperty('--kp-mx', mx);
+    flip.style.setProperty('--kp-my', my);
+    /* the card itself declares --kp-mx/--kp-my defaults, so the foil and the
+       diamond sparkles need the values on the card, not only on the wrapper */
+    const card = flip.querySelector('.kp-flip-front .kp-card');
+    if (card) {
+      card.style.setProperty('--kp-mx', mx);
+      card.style.setProperty('--kp-my', my);
+    }
   }
 
   function flashTiltEnd(e) {
@@ -2155,6 +2164,8 @@ const hskModule = (() => {
     const to = e.relatedTarget;
     if (to && to.nodeType && flip.contains(to)) return;
     ['--kp-rx', '--kp-ry', '--kp-mx', '--kp-my'].forEach((p) => flip.style.removeProperty(p));
+    const card = flip.querySelector('.kp-flip-front .kp-card');
+    if (card) { card.style.removeProperty('--kp-mx'); card.style.removeProperty('--kp-my'); }
   }
 
   function startFlash() {
