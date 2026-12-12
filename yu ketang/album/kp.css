@@ -133,6 +133,7 @@
   font-size: .64em; font-weight: 800; letter-spacing: .04em;
   color: color-mix(in srgb, var(--kp-ink) 66%, transparent); font-variant-numeric: tabular-nums; }
 .kp-copies { font-size: 1.12em; color: var(--kp-1); }
+.kp-stars { font-size: .92em; letter-spacing: .04em; color: var(--gold); }
 
 .kp-card.is-owned { box-shadow: 0 0 0 1px color-mix(in srgb, var(--kp-2) 45%, transparent), 0 12px 24px -16px rgba(20, 30, 40, .6); }
 .kp-card.is-owned:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--kp-2) 55%, transparent), 0 18px 30px -16px rgba(20, 30, 40, .65); }
@@ -408,6 +409,36 @@ html[lang="tr"] .kp-home-tank .ht-text b, html[lang="en"] .kp-home-tank .ht-text
   background: color-mix(in srgb, var(--jade) 12%, transparent); color: var(--jade-deep);
 }
 
+/* The mastery track lives in 鱼老师; this strip only opens the review. */
+.kp-review-row { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; }
+.kp-review {
+  display: flex; align-items: center; gap: 10px; flex: 1 1 260px; min-width: 0;
+  padding: 9px 14px; border-radius: 12px; border: 1px solid var(--line);
+  background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+.kp-review:hover { border-color: var(--jade); background: color-mix(in srgb, var(--jade) 7%, transparent); }
+.kp-review:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.kp-review-play {
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: var(--jade); color: #fff; font-size: 10px; flex: none;
+}
+.kp-review-text { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.kp-review-text b { font-size: 13px; }
+.kp-review-text small { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+.kp-games {
+  display: inline-flex; align-items: center; gap: 7px; flex: none;
+  padding: 9px 15px; border-radius: 12px; border: 1px solid var(--line);
+  background: transparent; color: var(--ink); font: inherit; cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+.kp-games:hover { border-color: var(--jade); background: color-mix(in srgb, var(--jade) 7%, transparent); }
+.kp-games:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.kp-games span { color: var(--jade); font-size: 15px; line-height: 1; }
+.kp-games b { font-size: 13px; }
+[data-theme="dark"] .kp-review, [data-theme="dark"] .kp-games { background: color-mix(in srgb, var(--panel) 90%, #000); }
+[data-theme="dark"] .kp-review-text b { color: var(--kp-2); }
+
 .kp-panel { --kp-paper: var(--panel); }
 .kp-panel .kp-sheet-inner { gap: 14px; }
 .kp-panel-head { display: flex; flex-direction: column; gap: 3px; padding-right: 34px; }
@@ -534,6 +565,8 @@ html[lang="tr"] .kp-home-tank .ht-text b, html[lang="en"] .kp-home-tank .ht-text
 [data-theme="dark"] .kp-panel-head h3 { color: var(--ink); }
 
 @media (max-width: 640px) {
+  .kp-review-row { gap: 6px; }
+  .kp-games { flex: 1 1 100%; justify-content: center; }
   .kp-daily { margin-left: 0; width: 100%; justify-content: space-between; }
   .kp-wallet-btns { width: 100%; }
   .kp-buy { flex: 1 1 0; justify-content: center; flex-direction: column; gap: 1px; line-height: 1.25; }

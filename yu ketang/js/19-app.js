@@ -38,6 +38,9 @@ const { LESSON_FISH } = __m34;
 function kpProfile() {
   return (typeof window !== 'undefined' && window.KP && window.KP.profile) ? window.KP.profile : null;
 }
+function kpReview() {
+  return (typeof window !== 'undefined' && window.KP && window.KP.review) ? window.KP.review : null;
+}
 function pearlLesson(id) {
   const p = kpProfile();
   if (p && id) { try { p.awardLesson(id); } catch (e) { /* album absent */ } }
@@ -1526,6 +1529,11 @@ const hskModule = (() => {
   function menu() {
     view = 'menu';
     const weak = P.wrong.filter((w) => w.lv === P.level);
+    const rv = kpReview();
+    const dueReview = rv ? rv.dueCount() : 0;
+    const reviewSub = dueReview
+      ? L(`${dueReview} kelime tekrar bekliyor`, `${dueReview} words due`, `${dueReview} 个词待复习`)
+      : L('Yeni kelimelerle başla', 'Start with new words', '从新词开始');
     root.innerHTML = `<div class="ai-wrap">
       <div class="ai-card"><p class="section-label">鱼老师 · AI 智能体</p>
         <p class="ai-lead">${esc(T('lead'))}</p>
@@ -1546,6 +1554,7 @@ const hskModule = (() => {
       <div class="ai-card">
         <p class="section-label">${L('Alıştırma & Soru', 'Practice & Q&A', '练习与问答')}</p>
         <div class="ai-modes">
+          <button class="ai-mode" data-go="review" type="button"${HAS_DATA ? '' : ' disabled'}><b>${L('Tekrar', 'Review', '复习')}</b><span>${esc(reviewSub)}</span></button>
           <button class="ai-mode" data-go="vocab" type="button"${HAS_DATA ? '' : ' disabled'}><b>${esc(T('vocabBtn'))}</b><span>${esc(T('vocabSub'))}</span></button>
           <button class="ai-mode" data-go="grammar" type="button"${HAS_DATA ? '' : ' disabled'}><b>${esc(T('grammarQuizBtn'))}</b><span>${esc(T('grammarQuizSub'))}</span></button>
           <button class="ai-mode" data-go="chat" type="button"><b>${esc(T('chatBtn'))}</b><span>${esc(T('chatSub'))}</span></button>
@@ -2005,7 +2014,40 @@ const hskModule = (() => {
     setTimeout(fallback, 400);
   }
 
+  /* Spaced review: 鱼老师 asks each queued word as meaning, pinyin or character.
+     The queue and grading come from KP.review; card rarity is not involved. */
+  function startReview() {
+    stop();
+    view = 'quiz';
+    if (!HAS_DATA) { menu(); return; }
+    const rv = kpReview();
+    if (!rv) { menu(); return; }
+    const cfg = window.KP && window.KP.CONFIG && window.KP.CONFIG.review;
+    const limit = (cfg && cfg.session) || 10;
+    const words = rv.queue(limit, P.level);
+    const types = P.lang === 'zh' ? ['pinyin', 'char', 'clf'] : ['meaning', 'pinyin', 'char'];
+    const items = [];
+    words.forEach((w, i) => {
+      // KP vocab carries id/level; the quiz builder wants the app's own entry.
+      const src = VOCAB.find((e) => e.l === w.level && e.s === w.hanzi);
+      if (!src) return;
+      let item = null;
+      for (let k = 0; k < types.length && !item; k++) item = makeVocabItem(src, types[(i + k) % types.length], w.level);
+      if (item) { item.wordId = w.id; item.level = w.level; items.push(item); }
+    });
+    if (!items.length) {
+      root.innerHTML = `<div class="ai-wrap"><div class="ai-card ai-end"><p class="ai-stem">✓</p>
+        <p>${L('Şu an tekrar bekleyen kelime yok. Yeni kelimelerle devam edebilirsin.', 'Nothing is due right now. You can keep going with new words.', '现在没有待复习的词，可以继续学新词。')}</p>
+        <div class="ai-row"><button class="btn big" data-act="menu" type="button">${L('Geri', 'Back', '返回')}</button></div></div></div>`;
+      mountFloat();
+      return;
+    }
+    run = { kind: 'review', items, i: 0, ok: 0, note: '', locked: false };
+    question();
+  }
+
   async function start(kind) {
+    if (kind === 'review') { startReview(); return; }
     stop();
     view = 'quiz';
     if (!HAS_DATA) { menu(); return; }
@@ -2046,13 +2088,16 @@ const hskModule = (() => {
     const r = run, q = r.items[r.i];
     if (!q) { finish(); return; }
     r.locked = false;
-    const kindLabel = r.kind === 'vocab'
-      ? L('Kelime', 'Vocabulary', '词语')
-      : r.kind === 'grammar'
-        ? L('Gramer', 'Grammar', '语法')
-        : L('Ders alıştırması', 'Lesson practice', '课程练习');
+    const kindLabel = r.kind === 'review'
+      ? L('Tekrar', 'Review', '复习')
+      : r.kind === 'vocab'
+        ? L('Kelime', 'Vocabulary', '词语')
+        : r.kind === 'grammar'
+          ? L('Gramer', 'Grammar', '语法')
+          : L('Ders alıştırması', 'Lesson practice', '课程练习');
+    const shownLevel = q.level || r.level || P.level;
     root.innerHTML = `<div class="ai-wrap"><div class="ai-card">
-      <div class="ai-row ai-head"><span class="ai-chip" aria-pressed="true">HSK ${r.level || P.level} · ${kindLabel}</span><span>${r.i + 1} / ${r.items.length}</span><button class="btn text small" data-act="${r.kind === 'lesson' ? 'lessonBack' : 'menu'}"${r.kind === 'lesson' ? ` data-lesson="${esc(r.lesson)}"` : ''} type="button">${L('Çık', 'Exit', '退出')}</button></div>
+      <div class="ai-row ai-head"><span class="ai-chip" aria-pressed="true">HSK ${shownLevel} · ${kindLabel}</span><span>${r.i + 1} / ${r.items.length}</span><button class="btn text small" data-act="${r.kind === 'lesson' ? 'lessonBack' : 'menu'}"${r.kind === 'lesson' ? ` data-lesson="${esc(r.lesson)}"` : ''} type="button">${L('Çık', 'Exit', '退出')}</button></div>
       ${r.note && r.i === 0 ? `<p class="ai-note">${esc(r.note)}</p>` : ''}
       <p class="ai-stem">${esc(q.stem).replace('____', '<span class="ai-blank">____</span>')}</p>
       <div class="ai-opts">${q.opts.map((o, k) => `<button class="ai-opt${(/[a-zA-ZçğıöşüÇĞİÖŞÜ]/.test(o) && String(o).length > 4) ? ' text' : ''}" data-pick="${k}" type="button">${esc(o)}</button>`).join('')}</div>
@@ -2073,8 +2118,15 @@ const hskModule = (() => {
     if (ok) {
       r.ok++;
       miniOpt.onCard(1);
-      if (r.kind !== 'grammar') pearlWord(r.level || P.level, q.point);
+      if (r.kind === 'review') {
+        const rv = kpReview();
+        if (rv && q.wordId) rv.grade(q.wordId, true);
+      }
+      if (r.kind !== 'grammar') pearlWord(q.level || r.level || P.level, q.point);
       pearlDaily();
+    } else if (r.kind === 'review') {
+      const rv = kpReview();
+      if (rv && q.wordId) rv.grade(q.wordId, false);
     } else P.wrong.push({ point: key, lv: r.level || P.level });
     P.wrong = P.wrong.slice(-20);
     save();
@@ -2091,6 +2143,21 @@ const hskModule = (() => {
 
   function finish() {
     const r = run, n = r.items.length, perfect = r.ok === n;
+    if (r.kind === 'review') {
+      const rv = kpReview();
+      const due = rv ? rv.dueCount() : 0;
+      const msg = perfect
+        ? L('Hepsi doğru — bu kelimeler daha ileri bir tarihte tekrar gelecek.', 'All correct — those words are now due later.', '全对！这些词下次复习的时间更远了。')
+        : L('Yanlışlar tekrar kuyruğuna döndü; bir sonraki turda yeniden sorulacak.', 'Mistakes went back into the queue for the next round.', '答错的词已放回复习队列，下一轮会再问。');
+      const dueLine = due > 0
+        ? L(`${due} kelime hâlâ tekrar bekliyor.`, `${due} words are still due.`, `还有 ${due} 个词待复习。`)
+        : L('Şu an tekrar bekleyen kelime yok.', 'Nothing is due right now.', '目前没有待复习的词。');
+      root.innerHTML = `<div class="ai-wrap"><div class="ai-card ai-end"><p class="ai-stem">${r.ok} / ${n}</p>
+        <p>${esc(msg)}</p><p class="ai-lead">${esc(dueLine)}</p>
+        <div class="ai-row"><button class="btn big" data-act="again" type="button">${L('Tekrar', 'Review again', '再复习')}</button><button class="btn ghost big" data-act="menu" type="button">${L('Geri', 'Back', '返回')}</button></div></div></div>`;
+      mountFloat();
+      return;
+    }
     if (r.kind === 'lesson') {
       const passed = r.ok >= Math.ceil(n * 0.6);
       if (passed) P.done = uniq([...(P.done || []), r.lesson]).slice(-400);
@@ -2401,6 +2468,12 @@ const hskModule = (() => {
     t.className = hasClaude() ? 'ai-status ok' : 'ai-status no';
   }
 
+  /* Called from the album's review strip as well as from the menu. */
+  function openReview() {
+    open();
+    startReview();
+  }
+
   function open() {
     leaveAll();
     root = $('hskView');
@@ -2511,7 +2584,7 @@ const hskModule = (() => {
     };
   }
 
-  return { open, stop, answer, quiz, correctSentence, setLang, P, DATA };
+  return { open, openReview, stop, answer, quiz, correctSentence, setLang, P, DATA };
 })();
 
 // ---------- screens ----------
@@ -2899,7 +2972,7 @@ requestAnimationFrame(loop);
 /* Read-only bridge. The album and later modules load after this file and need
    a handful of internals; nothing else leaves this IIFE. */
 window.YU = {
-  S, tri, getLang, store, showView, leaveAll, renderHome,
+  S, tri, getLang, store, showView, leaveAll, renderHome, openGames,
   VIEWS, CHIP, hskModule, lessonsDone, lessonProgress,
   fish: { draw, award, count, ownedCount, totalCards, SPECIES, speciesSVG },
 };

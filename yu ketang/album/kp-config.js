@@ -51,6 +51,15 @@ window.KP = window.KP || {};
       holoMax: 10,       // diamond: every extra copy raises the holo tier
     },
 
+    /* The mastery track is independent of rarity: every HSK word has a level
+       0–5 and a due date. A correct review raises the level and pushes the card
+       out; a wrong one drops a level and brings it back next session. */
+    review: {
+      maxLevel: 5,
+      session: 10,       // words per review session
+      intervals: [0, 1, 3, 7, 16, 35], // days until due after a correct answer at levels 0–5
+    },
+
     fish: {
       duplicateBase: 20, // first duplicate fish; food is deliberately less
     },

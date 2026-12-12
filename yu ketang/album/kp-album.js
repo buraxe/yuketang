@@ -76,7 +76,7 @@
   /* A mini trading card: rarity frame, paper inner, HSK corner, pinyin, gloss,
      card number and copy count. Words without a card stay plain — never
      locked, never dimmed. */
-  function cardBody(word, entry, index, total) {
+  function cardBody(word, entry, index, total, mEntry) {
     var rar = entry ? KP.rarity(entry.rarity) : null;
     var owned = !!rar;
     var copies = owned ? (entry.copies || 1) : 0;
@@ -85,6 +85,10 @@
       ? '<span class="kp-rar"><span>' + esc(rarityLabel(rar)) + '</span><i aria-hidden="true">' + gems(rar) + '</i></span>'
       : '<span class="kp-seal" aria-hidden="true">词</span>';
     var spark = owned && rar.id === 'diamond' ? '<span class="kp-spark" aria-hidden="true"></span>' : '';
+    var lvl = mEntry ? (mEntry.level || 0) : 0;
+    var stars = lvl
+      ? '<span class="kp-stars" aria-hidden="true">' + '★★★★★'.slice(0, lvl) + '☆☆☆☆☆'.slice(0, 5 - lvl) + '</span>'
+      : '';
     return '<span class="kp-inner">' +
       '<span class="kp-headrow"><span class="kp-lv">HSK ' + word.level + '</span>' + right + '</span>' +
       '<span class="kp-art">' +
@@ -93,26 +97,30 @@
       '</span>' +
       '<span class="kp-gloss">' + esc(gloss(word)) + '</span>' +
       '<span class="kp-foot"><span class="kp-no">' + pad3(index + 1) + ' / ' + total + '</span>' +
+      stars +
       (owned ? '<span class="kp-copies">×' + copies + tier + '</span>' : '') +
       '</span>' +
       '</span>' +
       (owned ? '<span class="kp-sheen" aria-hidden="true"></span><span class="kp-holo" aria-hidden="true"></span>' + spark : '');
   }
 
-  function cardMarkup(word, entry, index, total) {
+  function cardMarkup(word, entry, index, total, mEntry) {
     var rar = entry ? KP.rarity(entry.rarity) : null;
     var owned = !!rar;
     var copies = owned ? (entry.copies || 1) : 0;
-    var label = word.hanzi + ' ' + word.pinyin + (owned ? ' — ' + rarityLabel(rar) + ' ×' + copies : '');
+    var lvl = mEntry ? (mEntry.level || 0) : 0;
+    var label = word.hanzi + ' ' + word.pinyin +
+      (owned ? ' — ' + rarityLabel(rar) + ' ×' + copies : '') +
+      (lvl ? ' — ' + S('albumMastery', '熟练度') + ' ' + lvl + '/5' : '');
     return '<button type="button" class="kp-card ' + (owned ? 'is-owned' + rarityClass(rar) : 'kp-base') + '"' +
       ' data-kp-card="' + esc(word.id) + '" aria-label="' + esc(label) + '">' +
-      cardBody(word, entry, index, total) +
+      cardBody(word, entry, index, total, mEntry) +
       '</button>';
   }
 
   /* A pack result stays non-fusing in the DOM: the collection already holds
      the final card; this is the face of the card that came out. */
-  function packCardMarkup(res, i) {
+  function packCardMarkup(res, i, mastery) {
     var list = KP.byLevel[res.word.level] || [];
     var index = list.indexOf(res.word);
     var finalRarity = res.rarityNow || res.rarity;
@@ -126,7 +134,7 @@
     return '<div class="kp-pack-cell">' +
       '<button type="button" class="kp-card kp-pack-card is-owned kp-r-' + finalRarity.id + '"' +
       ' style="--i:' + i + '" data-kp-pack-card="' + esc(res.word.id) + '" aria-label="' + esc(label) + '">' +
-      cardBody(res.word, entry, index < 0 ? 0 : index, list.length) +
+      cardBody(res.word, entry, index < 0 ? 0 : index, list.length, mastery ? mastery[res.word.id] : null) +
       '</button>' + badge +
       '</div>';
   }
@@ -151,6 +159,19 @@
     stat(S('albumTraditional', '繁体'), word.trad);
     stat(S('albumPinyinNumbered', '数字拼音'), word.numbered);
     stat(S('albumClassifier', '量词'), word.classifier);
+    var mastery = KP.review ? KP.review.entryFor(word.id) : null;
+    if (mastery) {
+      var lvl = mastery.level || 0;
+      var stars = '★★★★★'.slice(0, lvl) + '☆☆☆☆☆'.slice(0, 5 - lvl);
+      stat(S('albumMastery', '熟练度'), lvl ? stars + ' ' + lvl + '/5' : S('albumNewWord', '新词'));
+      if (lvl) {
+        var days = KP.review.daysUntil(mastery.due);
+        var dueText = days <= 0
+          ? S('albumDueToday', '今天')
+          : days === 1 ? S('albumDueTomorrow', '明天') : fmt('albumDueDays', '', days);
+        stat(S('albumDue', '下次复习'), dueText);
+      }
+    }
 
     var right = owned
       ? '<span class="kp-rar"><span>' + esc(rarityLabel(rar)) + '</span>' +
@@ -181,6 +202,21 @@
       '<div class="kp-sheet-foot"><span>鱼课堂 · HSK ' + word.level + '</span>' +
       '<span>' + pad3(index) + ' / ' + list.length + '</span></div>' +
       '</div>' + foil + '</div></div>';
+  }
+
+  function reviewStripMarkup() {
+    if (!KP.review) return '';
+    var due = KP.review.dueCount(3);
+    var label = due > 0 ? fmt('albumReviewDue', '', due) : S('albumReviewNew', '新词练习');
+    return '<div class="kp-review-row">' +
+      '<button type="button" class="kp-review" data-kp-review>' +
+      '<span class="kp-review-play" aria-hidden="true">▶</span>' +
+      '<span class="kp-review-text"><b>' + esc(S('albumReview', '复习')) + '</b>' +
+      '<small>' + esc(label) + '</small></span>' +
+      '</button>' +
+      '<button type="button" class="kp-games" data-kp-games aria-label="' + esc(S('gameTitle', '小游戏')) + '">' +
+      '<span aria-hidden="true">◇</span><b>' + esc(S('gameTitle', '小游戏')) + '</b>' +
+      '</button></div>';
   }
 
   function walletMarkup(profile) {
@@ -216,7 +252,7 @@
       '<h3>' + esc(title) + '</h3>' + (desc ? '<p>' + esc(desc) + '</p>' : '') + '</div>';
   }
 
-  function packPanelMarkup(profile) {
+  function packPanelMarkup(profile, mastery) {
     var panel = state.panel;
     var price = KP.CONFIG.pack.price;
     var title = panel.phase === 'done' ? S('albumPackResult', '') : S('albumPack', '');
@@ -231,7 +267,7 @@
         '<button type="button" class="kp-secondary" data-kp-close>' + esc(S('albumPanelClose', '')) + '</button>' +
         '</div>');
     }
-    var cards = panel.cards.map(packCardMarkup).join('');
+    var cards = panel.cards.map(function (res, i) { return packCardMarkup(res, i, mastery); }).join('');
     var again = profile.pearls >= price;
     return sheetPanel('kp-pack-sheet', title,
       head +
@@ -298,9 +334,9 @@
     return sheetPanel('kp-data-sheet', S('albumDataTitle', ''), body);
   }
 
-  function panelMarkup(profile) {
+  function panelMarkup(profile, mastery) {
     if (!state.panel) return '';
-    if (state.panel.type === 'pack') return packPanelMarkup(profile);
+    if (state.panel.type === 'pack') return packPanelMarkup(profile, mastery);
     if (state.panel.type === 'food') return foodPanelMarkup(profile);
     if (state.panel.type === 'data') return dataPanelMarkup();
     return '';
@@ -325,7 +361,7 @@
     }).join('');
 
     var cards = slice.map(function (w, i) {
-      return cardMarkup(w, KP.cards.entry(state0, w.id), i, list.length);
+      return cardMarkup(w, KP.cards.entry(state0, w.id), i, list.length, state0.mastery[w.id]);
     }).join('');
 
     var more = shown < list.length
@@ -343,6 +379,7 @@
       '<div class="kp-total"><b>' + total.owned + '</b><span>/ ' + total.total + '</span></div>' +
       '</section>' +
       walletMarkup(profile) +
+      reviewStripMarkup() +
       '<div class="kp-tabs" role="tablist" aria-label="HSK">' + tabs + '</div>' +
       '<section class="kp-progress" aria-live="polite">' +
       '<div class="kp-prog-top"><span>HSK ' + level + '</span><b>' + stats[level].owned + ' / ' + stats[level].total + '</b></div>' +
@@ -351,7 +388,7 @@
       '<div class="kp-grid">' + cards + '</div>' +
       '<div class="kp-more">' + more + '</div>' +
       '</div>' +
-      panelMarkup(profile) +
+      panelMarkup(profile, state0.mastery) +
       (state.modalId ? detailMarkupById(state0) : '');
 
     if (state.modalId || state.panel) wireModal();
@@ -389,6 +426,22 @@
     state.modalId = id;
     state.panel = null;
     render();
+  }
+
+  /* The review session lives in 鱼老师; the album only opens the door. */
+  function openReview() {
+    if (!YU || !YU.hskModule || typeof YU.hskModule.openReview !== 'function') return;
+    state.modalId = null;
+    state.panel = null;
+    try { YU.hskModule.openReview(); } catch (e) { /* older build */ }
+  }
+
+  /* Collecting and playing are two doors into the same study session. */
+  function openGames() {
+    if (!YU || typeof YU.openGames !== 'function') return;
+    state.modalId = null;
+    state.panel = null;
+    try { YU.openGames(); } catch (e) { /* older build */ }
   }
 
   function closeModal() {
@@ -566,6 +619,8 @@
   }
 
   function onClick(e) {
+    if (e.target.closest('[data-kp-review]')) { openReview(); return; }
+    if (e.target.closest('[data-kp-games]')) { openGames(); return; }
     var card = e.target.closest('[data-kp-card]');
     if (card) { openModal(card.getAttribute('data-kp-card')); return; }
     var packCard = e.target.closest('[data-kp-pack-card]');

@@ -32,6 +32,29 @@
     };
   }
 
+  function cleanMastery(raw) {
+    var out = {};
+    if (!raw || typeof raw !== 'object') return out;
+    var max = (KP.CONFIG.review && KP.CONFIG.review.maxLevel) || 5;
+    Object.keys(raw).forEach(function (id) {
+      var e = raw[id];
+      if (!e || typeof e !== 'object') return;
+      var level = Math.floor(Number(e.level));
+      if (!isFinite(level) || level < 0) return;
+      var seen = Math.max(0, Math.floor(Number(e.seen)) || 0);
+      if (level < 1 && !seen) return; // a lapsed word keeps its history
+      out[id] = {
+        level: Math.min(max, level),
+        due: Math.max(0, Number(e.due) || 0),
+        seen: seen,
+        ok: Math.max(0, Math.floor(Number(e.ok)) || 0),
+        lapses: Math.max(0, Math.floor(Number(e.lapses)) || 0),
+        last: Math.max(0, Number(e.last) || 0),
+      };
+    });
+    return out;
+  }
+
   function normalize(raw) {
     var state = blank();
     if (!raw || typeof raw !== 'object') return state;
@@ -44,7 +67,7 @@
       });
       state.owned = owned;
     }
-    if (raw.mastery && typeof raw.mastery === 'object') state.mastery = raw.mastery;
+    state.mastery = cleanMastery(raw.mastery);
     if (raw.progress && typeof raw.progress === 'object') state.progress = raw.progress;
     if (raw.packs && typeof raw.packs === 'object') state.packs = raw.packs;
     return state;
