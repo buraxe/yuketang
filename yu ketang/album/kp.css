@@ -439,6 +439,107 @@ html[lang="tr"] .kp-home-tank .ht-text b, html[lang="en"] .kp-home-tank .ht-text
 [data-theme="dark"] .kp-review, [data-theme="dark"] .kp-games { background: color-mix(in srgb, var(--panel) 90%, #000); }
 [data-theme="dark"] .kp-review-text b { color: var(--kp-2); }
 
+/* Flashcard session in 鱼老师: the owned trading card is the front, the answer
+   is printed on the back, and the card turns over in 3D to reveal it. */
+.kp-flash { display: flex; flex-direction: column; gap: 12px; }
+.kp-flash-stage { display: flex; justify-content: center; padding: 4px 0; }
+.kp-flip {
+  width: min(300px, 76vw); perspective: 1100px;
+  transform: rotateX(var(--kp-rx, 0deg)) rotateY(var(--kp-ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform .18s ease;
+}
+.kp-flip-inner {
+  position: relative; width: 100%; aspect-ratio: 5 / 7;
+  transform-style: preserve-3d; -webkit-transform-style: preserve-3d;
+  transition: transform .58s cubic-bezier(.2, .72, .2, 1);
+}
+.kp-flip-inner[data-act] { cursor: pointer; }
+.kp-flip.is-flipped .kp-flip-inner { transform: rotateY(180deg); }
+.kp-flip-face {
+  position: absolute; inset: 0; border-radius: 13px;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+}
+.kp-flip-front { transform: rotateY(0deg); }
+.kp-flip-front .kp-card { width: 100%; height: 100%; }
+/* The meaning lives on the back, so the front keeps only hanzi + pinyin. */
+.kp-flip-front .kp-gloss { display: none; }
+.kp-flip-front .kp-card, .kp-flip-front .kp-card:hover { transform: none; }
+
+.kp-flip-back-face { transform: rotateY(180deg); }
+.kp-back {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 9px; padding: 20px 16px;
+  border-radius: 13px; overflow: hidden; text-align: center; color: #fff;
+  background:
+    radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--kp-2) 34%, transparent), transparent 46%),
+    radial-gradient(circle at 84% 90%, color-mix(in srgb, var(--kp-3) 42%, transparent), transparent 52%),
+    linear-gradient(155deg, color-mix(in srgb, var(--kp-1) 88%, #07130f), color-mix(in srgb, var(--kp-1) 56%, #07130f));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2), 0 18px 30px -18px rgba(0, 0, 0, .6);
+}
+.kp-back::before {
+  content: ""; position: absolute; inset: 9px; border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, .22); pointer-events: none;
+}
+.kp-back::after {
+  content: "答"; position: absolute; right: 10px; bottom: 4px;
+  font-family: var(--hanzi); font-size: 46px; line-height: 1; opacity: .1;
+}
+.kp-back > * { position: relative; z-index: 1; }
+.kp-back .kp-back-glow {
+  position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(circle at var(--kp-mx, 50%) var(--kp-my, 50%), rgba(255, 255, 255, .34), transparent 46%);
+  mix-blend-mode: soft-light;
+}
+.kp-back-kicker {
+  font-size: 10px; font-weight: 800; letter-spacing: .24em; text-transform: uppercase;
+  color: rgba(255, 255, 255, .7);
+}
+.kp-back-meaning {
+  margin: 0; max-width: 100%; font-size: clamp(20px, 6.4vw, 27px);
+  font-weight: 800; line-height: 1.24; overflow-wrap: anywhere;
+}
+.kp-back-hanzi { margin: 0; font-size: 14px; font-weight: 700; color: rgba(255, 255, 255, .82); }
+.kp-flash-meta {
+  display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center;
+  font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, .72);
+}
+.kp-flash-meta .kp-stars { color: #ffe08a; letter-spacing: .04em; }
+.kp-back-foot {
+  position: absolute; left: 14px; bottom: 10px;
+  font-size: 9px; font-weight: 800; letter-spacing: .12em; color: rgba(255, 255, 255, .45);
+}
+/* Cards with no rarity stay plain on the back too: normal paper, no jade. */
+.kp-flip.kp-base .kp-back {
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--ink) 5%, transparent), transparent 46%),
+    linear-gradient(155deg, var(--panel), color-mix(in srgb, var(--panel) 86%, var(--ink)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent), 0 18px 30px -18px rgba(0, 0, 0, .35);
+}
+.kp-flip.kp-base .kp-back::before { border-color: color-mix(in srgb, var(--ink) 14%, transparent); }
+.kp-flip.kp-base .kp-back::after { opacity: .05; }
+.kp-flip.kp-base .kp-back-kicker { color: color-mix(in srgb, var(--ink) 55%, transparent); }
+.kp-flip.kp-base .kp-back-hanzi { color: color-mix(in srgb, var(--ink) 72%, transparent); }
+.kp-flip.kp-base .kp-flash-meta { color: color-mix(in srgb, var(--ink) 60%, transparent); }
+.kp-flip.kp-base .kp-back-foot { color: color-mix(in srgb, var(--ink) 42%, transparent); }
+.kp-flip.kp-base .kp-back .kp-back-glow {
+  background: radial-gradient(circle at var(--kp-mx, 50%) var(--kp-my, 50%), color-mix(in srgb, var(--ink) 8%, transparent), transparent 46%);
+  mix-blend-mode: normal;
+}
+.kp-flash-hint { margin: 0; text-align: center; color: var(--ink-soft); font-size: 13px; font-weight: 700; }
+.kp-flash-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.kp-flash-actions .btn { min-width: 150px; }
+.kp-flash-know { background: #12684e; border-color: #12684e; color: #fff; }
+.kp-flash-know:hover { background: #0d5741; border-color: #0d5741; }
+@media (max-width: 640px) {
+  .kp-flip { width: min(250px, 74vw); }
+  .kp-flash-actions .btn { flex: 1 1 0; min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kp-flip-inner, .kp-flip { transition: none; }
+}
+
 .kp-panel { --kp-paper: var(--panel); }
 .kp-panel .kp-sheet-inner { gap: 14px; }
 .kp-panel-head { display: flex; flex-direction: column; gap: 3px; padding-right: 34px; }

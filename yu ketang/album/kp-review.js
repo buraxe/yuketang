@@ -1,7 +1,7 @@
-/* 鱼课堂 — mastery / spaced review.
+/* 鱼课堂 — mastery / spaced flashcards.
    Mastery is a separate track from card rarity: a word's stars and due date
    live in the `mastery` map of yuketang.cards.v1 and never read a card frame.
-   The review session in 鱼老师 asks meaning, pinyin or character questions. */
+   The flashcard session in 鱼老师 shows the card you own and schedules it. */
 (function (KP) {
   'use strict';
 

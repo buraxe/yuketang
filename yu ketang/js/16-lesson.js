@@ -13,14 +13,12 @@ const { PitchGraph } = __m21;
 const { toneGlyphSVG } = __m18;
 const { createToneStage } = __m28;
 const { mouthSVG, glideHTML } = __m29;
-const { speciesById, RARITY } = __m30;
-const { cardHTML, openCard } = __m32;
 const { recordAttempt } = __m20;
 const { pronunciationHint, heardToneName } = __m19;
 const { FINALS, FINALS_COMPARE, SIX_FINALS_SONG, SIX_FINALS_SONG_I18N, COMPOUND_LEAD, COMPOUND_LEAD_I18N } = __m36;
 const { INITIALS, INITIAL_GROUPS, INITIALS_COMPARE, INITIALS_LEAD, INITIALS_LEAD_I18N, ASPIR } = __m37;
 const { LESSON_TONES, LESSON_TEXT: T, COMPARE_23, TONE_MOVES, TONE_SONG, toneSong, THREE_STEPS, MINIMAL_MA, DAILY_PRACTICE } = __m35;
-const { LESSONS, LESSON_FISH, lessonTitle, stepLabel } = __m34;
+const { LESSONS, lessonTitle, stepLabel } = __m34;
 const { getLang, pick, text: iText, T: tri } = __m6;
 // 拼音课堂 lesson runner. A lesson (see catalog.js) is a list of steps; each
 // step runs one or more phases. Everything the learner sees is Chinese.
@@ -921,10 +919,8 @@ class Lesson {
     const next = LESSONS[idx + 1];
     const skipped = L.steps.filter((s) => this.results[s.id] === 'skip').map((s) => stepLabel(s));
     const { listenRight, listenAll, seqRight, seqAll } = this.totals;
-    const fishId = LESSON_FISH[L.id];
-    const got = this.opt.onComplete ? this.opt.onComplete(L.id) : null;
-    const isNew = !!(got && got.isNew);
-    const sp = fishId && speciesById(fishId);
+    const earned = this.opt.onComplete ? this.opt.onComplete(L.id) : 0;
+    const pearls = Number(earned) || 0;
     const practice = L.id === 'tones' || L.id === 'review' ? `
       <div class="practice-card">
         <img src="${IMAGES.practice}" alt="">
@@ -941,10 +937,7 @@ class Lesson {
         ${this.stepper(L.steps.length)}
         <section class="lesson-done">
           <h2>${T.doneTitle(lessonTitle(L))}</h2>
-          ${sp ? `<div class="done-card"><button type="button" class="card-btn" data-card="${fishId}">${cardHTML(fishId, { w: 150, mini: true, n: got ? got.n : 1 })}</button>
-            <p class="new-fish ${isNew ? 'is-new' : ''}">${isNew
-              ? tri(`Yeni balık kartı! <b>${sp.name}</b> (${RARITY[sp.rarity].name}) kazandın; akvaryumuna yüzdü.`, `New fish card! You got <b>${sp.name}</b> (${RARITY[sp.rarity].name}); it swam into your tank.`, `新鱼卡！你得到了<b>${sp.name}</b>（${RARITY[sp.rarity].name}），它游进了你的鱼缸。`)
-              : tri(`Bir <b>${sp.name}</b> kartı daha (${RARITY[sp.rarity].name}); artık ${got ? got.n : 1} tane var.`, `Another <b>${sp.name}</b> card (${RARITY[sp.rarity].name}); you now have ${got ? got.n : 1}.`, `又得到一张<b>${sp.name}</b>卡（${RARITY[sp.rarity].name}），现在有 ${got ? got.n : 1} 张。`)}</p></div>` : ''}
+          ${pearls ? `<p class="new-fish is-new">${tri(`Bu ders için <b>${pearls} inci</b> kazandın; cüzdanına eklendi.`, `You earned <b>${pearls} pearls</b> for this lesson; they are in your wallet.`, `这一课你获得了<b>${pearls} 颗珍珠</b>，已存入钱包。`)}</p>` : ''}
           ${listenAll ? `<p class="sub">${T.doneListen(listenRight, listenAll)}</p>` : ''}
           ${seqAll ? `<p class="sub">${T.doneSpeak(seqRight, seqAll)}</p>` : ''}
           ${skipped.length ? `<p class="sub">${T.doneSkipped(skipped.join(tri('、', ', ', '、')))}</p>` : ''}
@@ -964,8 +957,6 @@ class Lesson {
       again: () => this.open(L),
       tank: () => this.opt.onOpenTank(),
     });
-    const cb = this.root.querySelector('.done-card [data-card]');
-    if (cb) cb.onclick = () => openCard(fishId, { isNew });
   }
 
   // ======================= microphone =======================

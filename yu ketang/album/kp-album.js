@@ -690,6 +690,26 @@
   KP.homeSummary = homeSummary;
   KP.syncHome = syncHome;
   KP.profileChanged = function () { if (view && view.isConnected) render(); };
+  /* The same trading card, reusable outside the album (the 鱼老师 flashcard
+     session). `act` turns the face into a button that triggers that action. */
+  KP.flashcard = function (wordId, act) {
+    var word = KP.vocabById[wordId];
+    if (!word) return '';
+    var state0 = KP.cards.load();
+    var entry = KP.cards.entry(state0, word.id);
+    var rar = entry ? KP.rarity(entry.rarity) : null;
+    var owned = !!rar;
+    var list = KP.byLevel[word.level] || [];
+    var index = list.indexOf(word);
+    var face = cardBody(word, entry, index < 0 ? 0 : index, list.length, state0.mastery[word.id]);
+    var cls = 'kp-card kp-flash-face ' + (owned ? 'is-owned' + rarityClass(rar) : 'kp-base');
+    var label = word.hanzi + ' ' + word.pinyin + (owned ? ' — ' + rarityLabel(rar) : '');
+    if (act) {
+      return '<button type="button" class="' + cls + '" data-act="' + esc(act) + '"' +
+        ' aria-label="' + esc(label) + '">' + face + '</button>';
+    }
+    return '<div class="' + cls + '" role="img" aria-label="' + esc(label) + '">' + face + '</div>';
+  };
   KP.grant = function (wordId, rarityId) {
     var got = KP.cards.grant(wordId, rarityId);
     if (got) { render(); syncHome(); }

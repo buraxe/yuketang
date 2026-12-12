@@ -29,7 +29,6 @@ const { renderGames, renderTank, stopTank } = __m46;
 const { syncLessons, award, draw, count, ownedCount, totalCards } = __m33;
 const { SPECIES, speciesSVG } = __m30;
 const { cardToast } = __m32;
-const { LESSON_FISH } = __m34;
 // Entry point: wires audio, analysis, screens (首页 → 拼音课堂 / 声调钓鱼), lessons, game and the main loop.
 
 // ---------- card album bridge ----------
@@ -43,7 +42,8 @@ function kpReview() {
 }
 function pearlLesson(id) {
   const p = kpProfile();
-  if (p && id) { try { p.awardLesson(id); } catch (e) { /* album absent */ } }
+  if (p && id) { try { return p.awardLesson(id) || 0; } catch (e) { /* album absent */ } }
+  return 0;
 }
 function pearlGrammar(id) {
   const p = kpProfile();
@@ -183,10 +183,7 @@ const lesson = new Lesson($('lessonView'), engine, {
   onComplete: (id) => {
     lessonsDone[id] = true;
     store.set('pinyin-lessons-done', lessonsDone);
-    const got = award(LESSON_FISH[id]); // { id, isNew, n }
-    noteFishCopy(got);
-    pearlLesson('pinyin-' + id);
-    return got;
+    return pearlLesson('pinyin-' + id); // lessons award pearls, not fish cards
   },
 });
 
@@ -1532,8 +1529,8 @@ const hskModule = (() => {
     const rv = kpReview();
     const dueReview = rv ? rv.dueCount() : 0;
     const reviewSub = dueReview
-      ? L(`${dueReview} kelime tekrar bekliyor`, `${dueReview} words due`, `${dueReview} 个词待复习`)
-      : L('Yeni kelimelerle başla', 'Start with new words', '从新词开始');
+      ? L(`${dueReview} kart hazır`, `${dueReview} cards ready`, `${dueReview} 张卡待复习`)
+      : L('Sahip olduğun kartlarla çalış', 'Study with the cards you own', '用你拥有的卡片学习');
     root.innerHTML = `<div class="ai-wrap">
       <div class="ai-card"><p class="section-label">鱼老师 · AI 智能体</p>
         <p class="ai-lead">${esc(T('lead'))}</p>
@@ -1554,7 +1551,7 @@ const hskModule = (() => {
       <div class="ai-card">
         <p class="section-label">${L('Alıştırma & Soru', 'Practice & Q&A', '练习与问答')}</p>
         <div class="ai-modes">
-          <button class="ai-mode" data-go="review" type="button"${HAS_DATA ? '' : ' disabled'}><b>${L('Tekrar', 'Review', '复习')}</b><span>${esc(reviewSub)}</span></button>
+          <button class="ai-mode" data-go="flash" type="button"${HAS_DATA ? '' : ' disabled'}><b>${L('Kartlar', 'Flashcards', '抽认卡')}</b><span>${esc(reviewSub)}</span></button>
           <button class="ai-mode" data-go="vocab" type="button"${HAS_DATA ? '' : ' disabled'}><b>${esc(T('vocabBtn'))}</b><span>${esc(T('vocabSub'))}</span></button>
           <button class="ai-mode" data-go="grammar" type="button"${HAS_DATA ? '' : ' disabled'}><b>${esc(T('grammarQuizBtn'))}</b><span>${esc(T('grammarQuizSub'))}</span></button>
           <button class="ai-mode" data-go="chat" type="button"><b>${esc(T('chatBtn'))}</b><span>${esc(T('chatSub'))}</span></button>
@@ -1658,7 +1655,6 @@ const hskModule = (() => {
     P.done = uniq([...(P.done || []), id]).slice(-400);
     save();
     if (first) {
-      if (typeof miniOpt !== 'undefined') miniOpt.onCard(1, { label: L('Ders tamamlandı', 'Lesson complete', '课程完成') });
       pearlLesson('hsk-' + id);
     }
     openLesson(id);
@@ -2014,40 +2010,196 @@ const hskModule = (() => {
     setTimeout(fallback, 400);
   }
 
-  /* Spaced review: 鱼老师 asks each queued word as meaning, pinyin or character.
-     The queue and grading come from KP.review; card rarity is not involved. */
-  function startReview() {
+  /* Flashcard session: 鱼老师 shows the trading card itself — the one you own,
+     with its rarity frame — and grades your self-check. The schedule comes
+     from KP.review; card rarity never affects it. */
+  function flashMeaning(id) {
+    const w = window.KP && window.KP.vocabById ? window.KP.vocabById[id] : null;
+    if (!w) return '';
+    if (P.lang === 'zh') return w.trad || w.hanzi || '';
+    if (P.lang === 'en') return w.en || w.tr || '';
+    return w.tr || w.en || '';
+  }
+
+  function flashMeta(id) {
+    const rv = kpReview();
+    if (!rv) return '';
+    const e = rv.entryFor(id);
+    const lvl = e.level || 0;
+    if (!lvl) return '';
+    const stars = '<span class="kp-stars" aria-hidden="true">' + '★★★★★'.slice(0, lvl) + '☆☆☆☆☆'.slice(0, 5 - lvl) + '</span>';
+    let out = '<span>' + esc(S.albumMastery || 'Mastery') + ' ' + stars + ' ' + lvl + '/5</span>';
+    const days = rv.daysUntil(e.due);
+    const due = days <= 0 ? (S.albumDueToday || '') :
+      days === 1 ? (S.albumDueTomorrow || '') :
+      (typeof S.albumDueDays === 'function' ? S.albumDueDays(days) : String(days));
+    out += '<span>' + esc(S.albumDue || '') + ' ' + esc(due) + '</span>';
+    return '<div class="kp-flash-meta">' + out + '</div>';
+  }
+
+  function flashActions(open) {
+    if (open) {
+      return `<button class="btn ghost big" data-act="flashdont" type="button">${L('Bilmiyorum', "Don't know yet", '还不认识')}</button>
+        <button class="btn big kp-flash-know" data-act="flashknow" type="button">${L('Biliyorum', 'I know it', '我认识')}</button>`;
+    }
+    return `<button class="btn big" data-act="flashflip" type="button">${L('Kartı çevir', 'Flip the card', '翻开卡片')}</button>`;
+  }
+
+  function flashHint(open) {
+    return open
+      ? L('Arkadaki anlamı kontrol et, sonra kendini değerlendir.', 'Check the meaning on the back, then grade yourself.', '看看背面的意思，然后给自己评分。')
+      : L('Anlamını hatırla, sonra kartı çevir.', 'Recall the meaning, then flip the card.', '先回忆意思，然后翻开卡片。');
+  }
+
+  /* The reverse side of the same card: the meaning in the current UI
+     language, plus the mastery stars and the next review date. */
+  function flashBack(id) {
+    const w = window.KP && window.KP.vocabById ? window.KP.vocabById[id] : null;
+    if (!w) return '';
+    return '<div class="kp-back">' +
+      '<span class="kp-back-glow" aria-hidden="true"></span>' +
+      '<span class="kp-back-kicker">' + esc(S.albumMeaning || 'Meaning') + '</span>' +
+      '<p class="kp-back-meaning">' + esc(flashMeaning(id) || '—') + '</p>' +
+      '<p class="kp-back-hanzi">' + esc(w.hanzi) + (w.pinyin ? ' · ' + esc(w.pinyin) : '') + '</p>' +
+      flashMeta(id) +
+      '<span class="kp-back-foot">鱼课堂 · HSK ' + w.level + '</span></div>';
+  }
+
+  function flashRarityClass(kp, id) {
+    const st = kp.cards.load();
+    const entry = kp.cards.entry ? kp.cards.entry(st, id) : null;
+    const rar = entry && kp.rarity ? kp.rarity(entry.rarity) : null;
+    return rar ? 'kp-r-' + rar.id : 'kp-base';
+  }
+
+  function flashQuestion() {
+    const r = run;
+    if (!r || r.kind !== 'flash') return;
+    if (r.i >= r.ids.length) { finish(); return; }
+    const id = r.ids[r.i];
+    const kp = window.KP;
+    const w = kp && kp.vocabById ? kp.vocabById[id] : null;
+    if (!kp || typeof kp.flashcard !== 'function' || !w) { menu(); return; }
+    const open = !!r.flipped;
+    const card = kp.flashcard(id);
+    const rcls = flashRarityClass(kp, id);
+    root.innerHTML = `<div class="ai-wrap"><div class="ai-card kp-flash">
+      <div class="ai-row ai-head"><span class="ai-chip" aria-pressed="true">HSK ${w.level} · ${esc(L('Kart', 'Flashcard', '卡片'))}</span><span>${r.i + 1} / ${r.ids.length}</span><button class="btn text small" data-act="menu" type="button">${L('Çık', 'Exit', '退出')}</button></div>
+      <div class="kp-flash-stage">
+        <div class="kp-flip ${rcls}${open ? ' is-flipped' : ''}">
+          <div class="kp-flip-inner"${open ? '' : ` data-act="flashflip" role="button" tabindex="0" aria-label="${esc(L('Kartı çevir', 'Flip the card', '翻开卡片'))}"`}>
+            <div class="kp-flip-face kp-flip-front"${open ? ' aria-hidden="true"' : ''}>${card}</div>
+            <div class="kp-flip-face kp-flip-back-face"${open ? '' : ' aria-hidden="true"'}>${flashBack(id)}</div>
+          </div>
+        </div>
+      </div>
+      <p class="kp-flash-hint">${esc(flashHint(open))}</p>
+      <div class="kp-flash-actions">${flashActions(open)}</div>
+    </div></div>`;
+    mountFloat();
+    const focus = root.querySelector(open ? '[data-act="flashknow"]' : '[data-act="flashflip"]');
+    if (focus) { try { focus.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
+  }
+
+  /* Flip in place (no re-render) so the 3D turn can actually animate, then
+     swap the flip button for the self-grade buttons. */
+  function flashFlip() {
+    const r = run;
+    if (!r || r.kind !== 'flash' || r.flipped) return;
+    r.flipped = true;
+    const flip = root.querySelector('.kp-flip');
+    const inner = flip && flip.querySelector('.kp-flip-inner');
+    if (!flip || !inner) { flashQuestion(); return; }
+    inner.removeAttribute('data-act');
+    inner.removeAttribute('role');
+    inner.removeAttribute('tabindex');
+    flip.classList.add('is-flipped');
+    const front = flip.querySelector('.kp-flip-front');
+    const back = flip.querySelector('.kp-flip-back-face');
+    if (front) front.setAttribute('aria-hidden', 'true');
+    if (back) back.removeAttribute('aria-hidden');
+    const hint = root.querySelector('.kp-flash-hint');
+    if (hint) hint.textContent = flashHint(true);
+    const actions = root.querySelector('.kp-flash-actions');
+    if (actions) actions.innerHTML = flashActions(true);
+    const focus = root.querySelector('[data-act="flashknow"]');
+    if (focus) setTimeout(() => { if (run === r) { try { focus.focus({ preventScroll: true }); } catch (e) { /* ignore */ } } }, 320);
+  }
+
+  function canTilt() {
+    if (typeof window.matchMedia !== 'function') return false;
+    return window.matchMedia('(hover: hover)').matches && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  /* Same pointer tilt as the album: the card leans toward the cursor and the
+     foil/sparkle highlight follows it. */
+  function flashTilt(e) {
+    if (!canTilt()) return;
+    const flip = e.target && e.target.closest ? e.target.closest('.kp-flip') : null;
+    if (!flip) return;
+    const rect = flip.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    let px = (e.clientX - rect.left) / rect.width - .5;
+    let py = (e.clientY - rect.top) / rect.height - .5;
+    px = Math.max(-.5, Math.min(.5, px));
+    py = Math.max(-.5, Math.min(.5, py));
+    flip.style.setProperty('--kp-ry', (px * 8).toFixed(2) + 'deg');
+    flip.style.setProperty('--kp-rx', (-py * 6.5).toFixed(2) + 'deg');
+    flip.style.setProperty('--kp-mx', ((px + .5) * 100).toFixed(1) + '%');
+    flip.style.setProperty('--kp-my', ((py + .5) * 100).toFixed(1) + '%');
+  }
+
+  function flashTiltEnd(e) {
+    const flip = e.target && e.target.closest ? e.target.closest('.kp-flip') : null;
+    if (!flip) return;
+    const to = e.relatedTarget;
+    if (to && to.nodeType && flip.contains(to)) return;
+    ['--kp-rx', '--kp-ry', '--kp-mx', '--kp-my'].forEach((p) => flip.style.removeProperty(p));
+  }
+
+  function startFlash() {
     stop();
     view = 'quiz';
     if (!HAS_DATA) { menu(); return; }
     const rv = kpReview();
-    if (!rv) { menu(); return; }
-    const cfg = window.KP && window.KP.CONFIG && window.KP.CONFIG.review;
+    const kp = window.KP;
+    if (!rv || !kp || typeof kp.flashcard !== 'function') { menu(); return; }
+    const cfg = kp.CONFIG && kp.CONFIG.review;
     const limit = (cfg && cfg.session) || 10;
-    const words = rv.queue(limit, P.level);
-    const types = P.lang === 'zh' ? ['pinyin', 'char', 'clf'] : ['meaning', 'pinyin', 'char'];
-    const items = [];
-    words.forEach((w, i) => {
-      // KP vocab carries id/level; the quiz builder wants the app's own entry.
-      const src = VOCAB.find((e) => e.l === w.level && e.s === w.hanzi);
-      if (!src) return;
-      let item = null;
-      for (let k = 0; k < types.length && !item; k++) item = makeVocabItem(src, types[(i + k) % types.length], w.level);
-      if (item) { item.wordId = w.id; item.level = w.level; items.push(item); }
-    });
-    if (!items.length) {
+    const ids = rv.queue(limit, P.level).map((w) => w.id);
+    if (!ids.length) {
       root.innerHTML = `<div class="ai-wrap"><div class="ai-card ai-end"><p class="ai-stem">✓</p>
-        <p>${L('Şu an tekrar bekleyen kelime yok. Yeni kelimelerle devam edebilirsin.', 'Nothing is due right now. You can keep going with new words.', '现在没有待复习的词，可以继续学新词。')}</p>
+        <p>${L('Şu an tekrar bekleyen kart yok. Yeni kartlarla devam edebilirsin.', 'No cards are due right now. You can keep going with new cards.', '现在没有待复习的卡片，可以继续学新卡片。')}</p>
         <div class="ai-row"><button class="btn big" data-act="menu" type="button">${L('Geri', 'Back', '返回')}</button></div></div></div>`;
       mountFloat();
       return;
     }
-    run = { kind: 'review', items, i: 0, ok: 0, note: '', locked: false };
-    question();
+    run = { kind: 'flash', ids, i: 0, ok: 0, flipped: false, locked: false };
+    flashQuestion();
+  }
+
+  function flashGrade(ok) {
+    const r = run;
+    if (!r || r.kind !== 'flash' || r.locked) return;
+    const id = r.ids[r.i];
+    if (!id) return;
+    r.locked = true;
+    const rv = kpReview();
+    const w = window.KP && window.KP.vocabById ? window.KP.vocabById[id] : null;
+    if (rv) rv.grade(id, !!ok);
+    if (ok) {
+      r.ok++;
+      if (w) pearlWord(w.level, w.hanzi);
+      pearlDaily();
+    }
+    r.i++;
+    r.flipped = false;
+    r.locked = false;
+    flashQuestion();
   }
 
   async function start(kind) {
-    if (kind === 'review') { startReview(); return; }
+    if (kind === 'flash') { startFlash(); return; }
     stop();
     view = 'quiz';
     if (!HAS_DATA) { menu(); return; }
@@ -2088,13 +2240,11 @@ const hskModule = (() => {
     const r = run, q = r.items[r.i];
     if (!q) { finish(); return; }
     r.locked = false;
-    const kindLabel = r.kind === 'review'
-      ? L('Tekrar', 'Review', '复习')
-      : r.kind === 'vocab'
-        ? L('Kelime', 'Vocabulary', '词语')
-        : r.kind === 'grammar'
-          ? L('Gramer', 'Grammar', '语法')
-          : L('Ders alıştırması', 'Lesson practice', '课程练习');
+    const kindLabel = r.kind === 'vocab'
+      ? L('Kelime', 'Vocabulary', '词语')
+      : r.kind === 'grammar'
+        ? L('Gramer', 'Grammar', '语法')
+        : L('Ders alıştırması', 'Lesson practice', '课程练习');
     const shownLevel = q.level || r.level || P.level;
     root.innerHTML = `<div class="ai-wrap"><div class="ai-card">
       <div class="ai-row ai-head"><span class="ai-chip" aria-pressed="true">HSK ${shownLevel} · ${kindLabel}</span><span>${r.i + 1} / ${r.items.length}</span><button class="btn text small" data-act="${r.kind === 'lesson' ? 'lessonBack' : 'menu'}"${r.kind === 'lesson' ? ` data-lesson="${esc(r.lesson)}"` : ''} type="button">${L('Çık', 'Exit', '退出')}</button></div>
@@ -2117,17 +2267,11 @@ const hskModule = (() => {
     P.wrong = P.wrong.filter((w) => w.point !== key);
     if (ok) {
       r.ok++;
-      miniOpt.onCard(1);
-      if (r.kind === 'review') {
-        const rv = kpReview();
-        if (rv && q.wordId) rv.grade(q.wordId, true);
-      }
       if (r.kind !== 'grammar') pearlWord(q.level || r.level || P.level, q.point);
       pearlDaily();
-    } else if (r.kind === 'review') {
-      const rv = kpReview();
-      if (rv && q.wordId) rv.grade(q.wordId, false);
-    } else P.wrong.push({ point: key, lv: r.level || P.level });
+    } else {
+      P.wrong.push({ point: key, lv: r.level || P.level });
+    }
     P.wrong = P.wrong.slice(-20);
     save();
     const why = q.whyFor ? (q.whyFor[P.lang] || q.why) : q.why;
@@ -2142,16 +2286,16 @@ const hskModule = (() => {
   }
 
   function finish() {
-    const r = run, n = r.items.length, perfect = r.ok === n;
-    if (r.kind === 'review') {
+    const r = run, n = r.kind === 'flash' ? r.ids.length : r.items.length, perfect = r.ok === n;
+    if (r.kind === 'flash') {
       const rv = kpReview();
       const due = rv ? rv.dueCount() : 0;
       const msg = perfect
-        ? L('Hepsi doğru — bu kelimeler daha ileri bir tarihte tekrar gelecek.', 'All correct — those words are now due later.', '全对！这些词下次复习的时间更远了。')
-        : L('Yanlışlar tekrar kuyruğuna döndü; bir sonraki turda yeniden sorulacak.', 'Mistakes went back into the queue for the next round.', '答错的词已放回复习队列，下一轮会再问。');
+        ? L('Hepsi tamam — bu kartlar daha ileri bir tarihte tekrar gelecek.', 'All done — those cards are now due later.', '全部完成！这些卡片下次复习的时间更远了。')
+        : L('Bilmediklerin tekrar kuyruğuna döndü; bir sonraki turda yeniden çıkacak.', 'The ones you did not know went back into the queue for the next round.', '不认识的卡片已放回复习队列，下一轮会再出现。');
       const dueLine = due > 0
-        ? L(`${due} kelime hâlâ tekrar bekliyor.`, `${due} words are still due.`, `还有 ${due} 个词待复习。`)
-        : L('Şu an tekrar bekleyen kelime yok.', 'Nothing is due right now.', '目前没有待复习的词。');
+        ? L(`${due} kart hâlâ bekliyor.`, `${due} cards are still due.`, `还有 ${due} 张卡待复习。`)
+        : L('Şu an bekleyen kart yok.', 'Nothing is due right now.', '目前没有待复习的卡片。');
       root.innerHTML = `<div class="ai-wrap"><div class="ai-card ai-end"><p class="ai-stem">${r.ok} / ${n}</p>
         <p>${esc(msg)}</p><p class="ai-lead">${esc(dueLine)}</p>
         <div class="ai-row"><button class="btn big" data-act="again" type="button">${L('Tekrar', 'Review again', '再复习')}</button><button class="btn ghost big" data-act="menu" type="button">${L('Geri', 'Back', '返回')}</button></div></div></div>`;
@@ -2162,12 +2306,8 @@ const hskModule = (() => {
       const passed = r.ok >= Math.ceil(n * 0.6);
       if (passed) P.done = uniq([...(P.done || []), r.lesson]).slice(-400);
       save();
-      if (perfect) miniOpt.onCard(2, { bonus: true, label: L('Tam puan ödülü', 'Perfect score bonus', '满分奖励') });
-      else if (passed) miniOpt.onCard(1, { label: L('Ders tamamlandı', 'Lesson complete', '课程完成') });
       const msg = passed
-        ? (perfect
-          ? L('Harika! Bu dersi tamamladın ve bonus balık kartı kazandın.', 'Perfect! You completed this lesson and earned a bonus fish card.', '全对！这一课完成了，鱼老师给你一张奖励鱼卡。')
-          : L('İyi iş — bu ders artık ilerlemende.', 'Good work — this lesson is now in your progress.', '不错，这一课已经记入进度。'))
+        ? L('Harika! Bu dersi tamamladın; inciler hesabına eklendi.', 'Great! You completed this lesson and the pearls are in your wallet.', '全对！这一课完成了，珍珠已存入钱包。')
         : L('Kelimeleri ve diyaloğu gözden geçir, sonra tekrar dene.', 'Review the vocabulary and dialogue, then try again.', '再复习一下生词和对话，然后重新练习。');
       root.innerHTML = `<div class="ai-wrap"><div class="ai-card ai-end"><p class="ai-stem">${r.ok} / ${n}</p>
         <p>${esc(msg)}</p>
@@ -2177,9 +2317,8 @@ const hskModule = (() => {
       mountFloat();
       return;
     }
-    if (perfect) miniOpt.onCard(2, { bonus: true, label: L('Tam puan ödülü', 'Perfect score bonus', '满分奖励') });
     const msg = perfect
-      ? L('Harika! 鱼老师 sana bonus balık kartı veriyor.', 'Perfect! Teacher Yu gives you a bonus fish card.', '全对！鱼老师给你一张奖励鱼卡。')
+      ? L('Harika! Doğru cevaplar için inciler hesabına eklendi.', 'Perfect! Pearls for your correct answers are in your wallet.', '全对！答对的珍珠已存入钱包。')
       : L('Yanlış cevaplar yanlış defterine kaydedildi; bir sonraki turda önce onlar sorulacak.', 'Wrong answers were saved to your mistake notebook and will be reviewed first next round.', '错的题已经记进错题本，下一轮会优先复习。');
     root.innerHTML = `<div class="ai-wrap"><div class="ai-card ai-end"><p class="ai-stem">${r.ok} / ${n}</p>
       <p>${esc(msg)}</p>
@@ -2372,7 +2511,7 @@ const hskModule = (() => {
     else if (view === 'hanzi') openHanzi();
     else if (view === 'hanziChar' && hanziChar) openHanziChar(hanziChar);
     else if (view === 'hzlesson') { hzDeckOpen = true; renderHanziSlide(); }
-    else if (view === 'quiz' && run) question();
+    else if (view === 'quiz' && run) { if (run.kind === 'flash') flashQuestion(); else question(); }
     else if (view === 'chat') openChat();
     else menu();
   }
@@ -2468,10 +2607,10 @@ const hskModule = (() => {
     t.className = hasClaude() ? 'ai-status ok' : 'ai-status no';
   }
 
-  /* Called from the album's review strip as well as from the menu. */
+  /* Called from the album's flashcard strip as well as from the menu. */
   function openReview() {
     open();
-    startReview();
+    startFlash();
   }
 
   function open() {
@@ -2526,6 +2665,9 @@ const hskModule = (() => {
       else if (d.act === 'hzfull') hzFull();
       else if (d.act === 'hzspeed') { hanziSpeed = hanziSpeed === 0.75 ? 1 : hanziSpeed === 1 ? 1.5 : 0.75; openHanziChar(hanziChar); }
       else if (d.act === 'next') { run.i++; if (run.i < run.items.length) question(); else finish(); }
+      else if (d.act === 'flashflip') flashFlip();
+      else if (d.act === 'flashknow') flashGrade(true);
+      else if (d.act === 'flashdont') flashGrade(false);
       else if (d.act === 'again') start(run.kind);
       else if (d.act === 'send') { const i = $('aiInput'); const v = i.value; i.value = ''; send(v); }
       else if (d.act === 'stopgen') { if (ctl) ctl.abort(); }
@@ -2545,6 +2687,8 @@ const hskModule = (() => {
         try { navigator.clipboard.writeText(persona()).then(done, fail); } catch (err) { fail(); }
       }
     };
+    root.onpointermove = flashTilt;
+    root.onpointerout = flashTiltEnd;
     root.oninput = (e) => {
       if (e.target.id === 'hanziSearch') { hanziQuery = e.target.value; renderHanziGrid(); return; }
       if (e.target.id !== 'aiBankSearch') return;
@@ -2577,6 +2721,9 @@ const hskModule = (() => {
         if (e.key === ' ') hzPlay();
         else hzStep(e.key === 'ArrowRight' ? 1 : -1);
         return;
+      }
+      if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.getAttribute && e.target.getAttribute('data-act') === 'flashflip') {
+        e.preventDefault(); flashFlip(); return;
       }
       if (e.key !== 'Enter' || e.isComposing) return;
       if (e.target.id === 'aiInput') { e.preventDefault(); const b = root.querySelector('[data-act="send"]'); if (b) b.click(); }
