@@ -230,7 +230,7 @@ const hskModule = (() => {
   } catch (e) { /* storage unavailable */ }
   const UI = {
     tr: {
-      lead: 'HSK 1–3 kelime ve gramer. Varsayılan olarak çevrimdışı motor çalışır, internet gerekmez; Gemini veya başka bir API de bağlayabilirsin. Doğru cevap balık kartı kazandırır, yanlışlar otomatik kaydedilir.',
+      lead: 'HSK 1–3 kelime ve gramer. Varsayılan olarak çevrimdışı motor çalışır, internet gerekmez; Gemini veya başka bir API de bağlayabilirsin. Doğru cevaplar inci kazandırır, yanlışlar otomatik kaydedilir.',
       level: 'Seviye', lang: 'Açıklama dili', engine: 'AI motoru',
       lessonsBtn: 'Kelime Dersleri', lessonsSub: 'ders · kelime + diyalog',
       grammarBtn: 'Gramer Kursu', grammarSub: 'nokta · açıklama + örnek',
@@ -240,7 +240,7 @@ const hskModule = (() => {
       chatBtn: '鱼老师\'ye Sor', chatSub: 'Soru sor · cümle düzelt',
       wrongBook: 'Yanlış defteri', noWrong: 'Henüz yanlış yok.', clearWrong: 'Yanlışları temizle', copyPrompt: 'Agent istemini kopyala', aiSettings: 'AI Ayarları',
       lessonsTitle: 'Kelime Dersleri',
-      lessonsLead: 'Her ders: kelime → gramer → diyalog → kısa alıştırma. Dersleri sırayla bitir; her ders sonunda balık kartı kazanırsın.',
+      lessonsLead: 'Her ders: kelime → gramer → diyalog → kısa alıştırma. Dersleri sırayla bitir; her ders sonunda inci kazanırsın (paket veya balık kartı değil).',
       words: 'Kelimeler', grammar: 'Gramer', dialog: 'Diyalog',
       practice: 'Bu dersi çalış', markDone: 'Tamamlandı işaretle', completed: 'Tamamlandı ✓', backLessons: 'Derslere dön', lessons: 'Ders listesi',
       goal: 'Ders hedefi', autoNote: 'Bu bir ek kelime dersidir: önce kelimelere bak, sonra alıştırma yap. Gramer noktaları yine HSK seviyesine göre sıralanır.',
@@ -260,7 +260,7 @@ const hskModule = (() => {
       hzPrevSlide: '← Önceki', hzNextSlide: 'Sonraki →', hzSlideOf: 'slayt', hzFull: 'Tam ekran', hzExitFull: 'Tam ekrandan çık',
     },
     en: {
-      lead: 'HSK 1–3 vocabulary and grammar. The offline engine works without a network; you can also connect Gemini or another API. Correct answers earn fish cards, and mistakes are saved automatically.',
+      lead: 'HSK 1–3 vocabulary and grammar. The offline engine works without a network; you can also connect Gemini or another API. Correct answers earn pearls, and mistakes are saved automatically.',
       level: 'Level', lang: 'Explanation language', engine: 'AI engine',
       lessonsBtn: 'Vocabulary Lessons', lessonsSub: 'lessons · words + dialogue',
       grammarBtn: 'Grammar Course', grammarSub: 'points · explanation + examples',
@@ -270,7 +270,7 @@ const hskModule = (() => {
       chatBtn: 'Ask Teacher Yu', chatSub: 'Ask · correction',
       wrongBook: 'Mistake notebook', noWrong: 'No mistakes yet.', clearWrong: 'Clear mistakes', copyPrompt: 'Copy agent prompt', aiSettings: 'AI settings',
       lessonsTitle: 'Vocabulary Lessons',
-      lessonsLead: 'Each lesson: vocabulary → grammar → dialogue → short practice. Finish lessons in order; each completed lesson earns a fish card.',
+      lessonsLead: 'Each lesson: vocabulary → grammar → dialogue → short practice. Finish lessons in order; each completed lesson earns pearls (not packs or fish cards).',
       words: 'Vocabulary', grammar: 'Grammar', dialog: 'Dialogue',
       practice: 'Practice this lesson', markDone: 'Mark complete', completed: 'Completed ✓', backLessons: 'Back to lessons', lessons: 'Lesson list',
       goal: 'Lesson goal', autoNote: 'This is an extra-vocabulary lesson: review the words, then practice. Grammar points still follow the HSK level.',
@@ -290,7 +290,7 @@ const hskModule = (() => {
       hzPrevSlide: '← Previous', hzNextSlide: 'Next →', hzSlideOf: 'slide', hzFull: 'Full screen', hzExitFull: 'Exit full screen',
     },
     zh: {
-      lead: 'HSK 1–3 词语和语法。默认使用离线引擎，不需要网络；也可以接入 Gemini 或其他 API。答对一题得一张鱼卡，错题会自动记录。',
+      lead: 'HSK 1–3 词语和语法。默认使用离线引擎，不需要网络；也可以接入 Gemini 或其他 API。答对一题得珍珠，错题会自动记录。',
       level: '等级', lang: '解释语言', engine: 'AI 引擎',
       lessonsBtn: '词语课程', lessonsSub: '课 · 生词 + 对话',
       grammarBtn: '语法课程', grammarSub: '个语法点 · 解释 + 例句',
@@ -300,7 +300,7 @@ const hskModule = (() => {
       chatBtn: '问问鱼老师', chatSub: '提问 · 改句',
       wrongBook: '错题本', noWrong: '还没有错题。', clearWrong: '清空错题', copyPrompt: '复制智能体提示词', aiSettings: 'AI 设置',
       lessonsTitle: '词语课程',
-      lessonsLead: '每课：生词 → 语法 → 对话 → 小练习。按顺序完成课程，每课结束可以获得鱼卡。',
+      lessonsLead: '每课：生词 → 语法 → 对话 → 小练习。按顺序完成课程，每课结束可以获得珍珠（不是卡包或鱼卡）。',
       words: '生词', grammar: '语法', dialog: '对话',
       practice: '做本课练习', markDone: '标记完成', completed: '已完成 ✓', backLessons: '返回课程', lessons: '课程列表',
       goal: '本课目标', autoNote: '这是扩展词汇课：先看词，再做练习。语法点仍按 HSK 等级排列。',
@@ -329,7 +329,8 @@ const hskModule = (() => {
   const hasClaude = () => !!(window.claude && typeof window.claude.use === 'function');
 
   const PERSONA = '你是“鱼老师”，一个陪外国学生学汉语的 AI 智能体，只教 HSK 1–3 级范围内的词汇和语法。规则：1) 严格控制在学生所选 HSK 等级以内，超纲的词必须加拼音和解释；2) 解释语言按学生设置；3) 先肯定、再纠错，纠错只指出最重要的一处；4) 每次回答不超过 4 句，最后给一个小问题让学生继续练习；5) 不确定时直接说不确定，不要编造。';
-  const persona = () => `${PERSONA}\n学生等级：HSK ${P.level}。解释语言：${LANG[P.lang]}。`;
+  const SITE_GUIDE = '本站（鱼课堂）功能：1) 我的卡册：全部 HSK 1–3 词语，无锁定/变暗，未拥有时是无边框素纸卡；拥有后显示稀有度边框（青铜 45% / 白银 27% / 黄金 15% / 翡翠 9% / 钻石 4%）、闪卡效果和副本数；同词每 5 张副本合成到下一稀有度，钻石后每多 1 张闪度 +1（最高 ✦10）；卡册顶部有卡包、鱼食、闪卡复习、数据备份按钮。2) 卡包 100 珍珠一包 5 张，至少 1 张白银+，按学习等级 60/25/15 加权。3) 鱼食 60 珍珠 +8 XP；同鱼重复卡 XP 20/16/12/10 递减；鱼共 6 级，门槛 0/40/100/180/280/400。4) 珍珠是唯一货币：主题课首次 +20、语法点首次 +5、新词首次 +2、每日目标（30 道正确题）+30、词语小游戏（HSK 1/2/3 每对 3/4/6 珍珠加连击奖励，每日挑战全对 +50）；课程和练习只给珍珠，不给卡包或鱼卡。5) 闪卡复习（“卡片”）：正面是拥有的卡（3D 翻转），背面释义/拼音/汉字/掌握星星/下次复习；掌握 0–5 级，间隔 0/1/3/7/16/35 天，答对 +1、答错 −1 并立刻到期；每次 10 张，先到期后当前等级新词；与稀有度无关。6) 8 个词语小游戏（选释义、选拼音、看义选字、生存、每日挑战、记忆配对、找汉字、填空，10 题/3 命/15 秒）；鱼类小游戏（声调钓鱼、听声捞鱼、声母韵母、找不同、汉字忍者）奖励鱼卡；“我的鱼缸”有 39 种鱼，与词语卡分开。7) 拼音课堂、鱼老师：53 节词语课、77 个语法点、978 词词库、汉字笔顺教学和 12 张汉字课幻灯片、5 题词语/语法练习和错题本。8) 数据存在浏览器本地（yuketang.cards.v1 / yuketang.profile.v1），卡册 → 数据可导出/导入 JSON；右上角设置可切换语言（Türkçe / English / 中文）和浅色/深色主题。离线快捷助手可执行导航命令：“打开卡册”“买卡包”“复习闪卡”“打开游戏”“玩生存模式”“打开鱼缸”“换个主题”等。只教 HSK 1–3。';
+  const persona = () => `${PERSONA}\n学生等级：HSK ${P.level}。解释语言：${LANG[P.lang]}。\n${SITE_GUIDE}`;
 
   // ---------- indexes ----------
   const normPy = (s) => String(s || '').toLowerCase()
@@ -851,6 +852,371 @@ const hskModule = (() => {
     return { out, notes: uniq(notes) };
   }
 
+  // ---------- site guide: the offline brain knows every feature of 鱼课堂 ----------
+  let navFn = null;
+  function setNavigator(fn) { navFn = typeof fn === 'function' ? fn : null; }
+
+  function siteFacts() {
+    const KP = (typeof window !== 'undefined' && window.KP) || null;
+    const C = (KP && KP.CONFIG) || {};
+    const PC = C.pearls || {}, KC = C.pack || {}, FC = C.food || {}, RC = C.review || {};
+    const defRar = [
+      { id: 'bronze', tr: 'Bronz', en: 'Bronze', zh: '青铜', weight: 45 },
+      { id: 'silver', tr: 'Gümüş', en: 'Silver', zh: '白银', weight: 27 },
+      { id: 'gold', tr: 'Altın', en: 'Gold', zh: '黄金', weight: 15 },
+      { id: 'jade', tr: 'Yeşim', en: 'Jade', zh: '翡翠', weight: 9 },
+      { id: 'diamond', tr: 'Elmas', en: 'Diamond', zh: '钻石', weight: 4 },
+    ];
+    const f = {
+      pearls: null, cardsOwned: null, cardsTotal: VOCAB.length || 978, due: null, daily: null, fishOwned: null, fishTotal: 39,
+      rar: (KP && Array.isArray(KP.RARITIES) && KP.RARITIES.length) ? KP.RARITIES : defRar,
+      pear: { lesson: PC.lesson || 20, grammar: PC.grammar || 5, word: PC.word || 2, dailyGoal: PC.dailyGoal || 30 },
+      pack: { size: KC.size || 5, price: KC.price || 100, guarantee: KC.guarantee || 'silver' },
+      food: { price: FC.price || 60, base: FC.base || 8, levels: FC.levels || [0, 40, 100, 180, 280, 400] },
+      review: { maxLevel: RC.maxLevel || 5, session: RC.session || 10, intervals: RC.intervals || [0, 1, 3, 7, 16, 35] },
+      holoMax: (C.cards && C.cards.holoMax) || 10,
+      dupBase: (C.fish && C.fish.duplicateBase) || 20,
+      levels: { 1: 0, 2: 0, 3: 0 },
+      grammar: GRAMMAR.length, lessons: LESSONS.length, lessonsWithDialog: LESSONS.filter((l) => l && Array.isArray(l.dialog) && l.dialog.length).length,
+      hskLevel: P.level,
+    };
+    for (const e of VOCAB) if (f.levels[e.l] != null) f.levels[e.l] += 1;
+    try {
+      if (KP && KP.profile && KP.profile.load) {
+        const p = KP.profile.load();
+        f.pearls = p.pearls || 0;
+        if (KP.profile.dailyInfo) f.daily = KP.profile.dailyInfo(p);
+        f.fishOwned = Object.keys(p.fish || {}).filter((id) => p.fish[id]).length;
+      }
+    } catch (e) { /* storage unavailable */ }
+    try {
+      if (KP && KP.cards && KP.cards.summary) {
+        const sum = KP.cards.summary();
+        if (sum) { f.cardsOwned = sum.owned || 0; f.cardsTotal = sum.total || f.cardsTotal; }
+      }
+    } catch (e) { /* storage unavailable */ }
+    try { if (KP && KP.review && KP.review.dueCount) f.due = KP.review.dueCount(); } catch (e) { /* storage unavailable */ }
+    try {
+      const sp = window.YU && window.YU.fish && window.YU.fish.SPECIES;
+      if (Array.isArray(sp) && sp.length) f.fishTotal = sp.length;
+    } catch (e) { /* bridge not ready */ }
+    return f;
+  }
+
+  const GAME_NAMES = {
+    meaning: { tr: 'Anlamı seç', en: 'Pick the meaning', zh: '选释义' },
+    pinyin: { tr: 'Pinyin seç', en: 'Pick the pinyin', zh: '选拼音' },
+    reverse: { tr: 'Ters çevir', en: 'Reverse', zh: '看义选字' },
+    survival: { tr: 'Hayatta kal', en: 'Survival', zh: '生存模式' },
+    daily: { tr: 'Günlük görev', en: 'Daily challenge', zh: '每日挑战' },
+    memory: { tr: 'Hafıza', en: 'Memory', zh: '记忆配对' },
+    hunt: { tr: 'Kelime avı', en: 'Character hunt', zh: '找汉字' },
+    fillblank: { tr: 'Boşluk doldurma', en: 'Fill in the blank', zh: '填空' },
+  };
+
+  const SITE_TOPICS = [
+    {
+      id: 'ai',
+      re: /\bai\b|yapay zeka|çevrimdışı|cevrimdisi|offline|internet|gemini|openai|anthropic|claude|api key|sen kimsin|kimsin|who are you|你是谁|离线|人工智能/,
+      say: (l, f) => l === 'en'
+        ? `I am Teacher Yu (鱼老师), an offline assistant that works without internet. I know HSK 1–3 words (${f.cardsTotal}), ${f.grammar} grammar points, sentence correction, pinyin/classifiers/examples — and every feature of this site: card album, pearls, packs, fish food, flashcard review, daily goal, lessons, quizzes, word mini games, fish games, tank, settings and backups. Without internet I still answer from this offline brain; you can optionally connect Gemini, an OpenAI-compatible API or Anthropic in 鱼老师 → AI settings, and it falls back to offline if the connection fails. Try short commands: "open my album", "buy a pack", "review flashcards", "open games".`
+        : l === 'zh'
+          ? `我是鱼老师，一个不需要网络的离线 AI 助手。我熟悉 HSK 1–3 的 ${f.cardsTotal} 个词语、${f.grammar} 个语法点、改句、拼音/量词/例句，也熟悉本站所有功能：卡册、珍珠、卡包、鱼食、闪卡复习、每日目标、课程、练习、词语小游戏、声调/听力小游戏、鱼缸、设置和数据备份。没有网络我也能用这个离线大脑回答；也可以在「鱼老师 → AI 设置」里接入 Gemini、OpenAI 兼容 API 或 Anthropic，连接失败会自动回到离线模式。可以试试短命令：“打开卡册”“买卡包”“复习闪卡”“打开游戏”。`
+          : `Ben 鱼老师, internetsiz de çalışan çevrimdışı bir asistanım. HSK 1–3 kelimelerini (${f.cardsTotal}), ${f.grammar} gramer noktasını, cümle düzeltmeyi, pinyin/ölçü sözcüğü/örnek sormayı ve sitenin tüm özelliklerini bilirim: kart albümü, inciler, paketler, balık yemi, flashcard tekrarı, günlük hedef, dersler, alıştırmalar, kelime mini oyunları, balık oyunları, akvaryum, ayarlar ve yedekleme. İnternet olmadan da bu çevrimdışı beyinden yanıt veririm; istersen 鱼老师 → AI Ayarları'ndan Gemini, OpenAI uyumlu bir API veya Anthropic bağlayabilirsin, bağlantı kurulamazsa otomatik olarak çevrimdışına dönerim. Kısa komutlar dene: "kart albümünü aç", "paket al", "kartları tekrar et", "oyunları aç".`,
+    },
+    {
+      id: 'scope',
+      re: /hsk ?[4-6]|kapsam|scope|kaç kelime|kelime sayısı|kaç tane kelime|how many words|which levels|hangi seviye|hangi kelimeler|词汇量|多少词|哪些级别|hsk nedir/,
+      say: (l, f) => l === 'en'
+        ? `This site covers only HSK 1–3: ${f.cardsTotal} words (HSK 1: ${f.levels[1]}, HSK 2: ${f.levels[2]}, HSK 3: ${f.levels[3]}), ${f.grammar} grammar points and ${f.lessons} vocabulary lessons. HSK 4–6 words and outside dictionaries are not included.`
+        : l === 'zh'
+          ? `本站只包含 HSK 1–3：${f.cardsTotal} 个词语（HSK 1：${f.levels[1]}，HSK 2：${f.levels[2]}，HSK 3：${f.levels[3]}）、${f.grammar} 个语法点、${f.lessons} 节词语课。没有 HSK 4–6 或站外词典的内容。`
+          : `Bu sitede yalnızca HSK 1–3 var: ${f.cardsTotal} kelime (HSK 1: ${f.levels[1]}, HSK 2: ${f.levels[2]}, HSK 3: ${f.levels[3]}), ${f.grammar} gramer noktası ve ${f.lessons} kelime dersi. HSK 4–6 kelimeleri ve sözlük dışı içerik yok.`,
+    },
+    {
+      id: 'status',
+      re: /durumum|ilerlemem|ilerleme|kaç incim var|kaç kartım var|kaç balığım|my progress|my status|how many (?:cards|pearls|fish) do i have|我的进度|我有多少|我的卡册有/,
+      say: (l, f) => {
+        const parts = [];
+        if (f.pearls != null) parts.push(l === 'en' ? `${f.pearls} pearls` : l === 'zh' ? `${f.pearls} 珍珠` : `${f.pearls} inci`);
+        if (f.cardsOwned != null) parts.push(l === 'en' ? `${f.cardsOwned} / ${f.cardsTotal} word cards` : l === 'zh' ? `${f.cardsOwned} / ${f.cardsTotal} 张词语卡` : `${f.cardsOwned} / ${f.cardsTotal} kelime kartı`);
+        if (f.due != null) parts.push(l === 'en' ? `${f.due} cards due for review` : l === 'zh' ? `${f.due} 张卡等待复习` : `${f.due} kart tekrar bekliyor`);
+        if (f.daily) parts.push(l === 'en' ? `daily goal ${f.daily.count}/${f.daily.goal}${f.daily.claimed ? ' ✓' : ''}` : l === 'zh' ? `每日目标 ${f.daily.count}/${f.daily.goal}${f.daily.claimed ? ' ✓' : ''}` : `günlük hedef ${f.daily.count}/${f.daily.goal}${f.daily.claimed ? ' ✓' : ''}`);
+        if (f.fishOwned != null) parts.push(l === 'en' ? `${f.fishOwned} fish species in the tank` : l === 'zh' ? `鱼缸里有 ${f.fishOwned} 种鱼` : `akvaryumda ${f.fishOwned} balık türü`);
+        const lead = l === 'en' ? 'Your progress right now: ' : l === 'zh' ? '你现在的进度：' : 'Şu anki durumun: ';
+        const tail = l === 'en' ? ' Ask me how to earn pearls, open packs or review cards.' : l === 'zh' ? '可以问我怎么赚珍珠、开卡包或复习卡片。' : ' İnci kazanmayı, paket açmayı veya kart tekrarını sorabilirsin.';
+        return lead + parts.join(l === 'zh' ? '，' : ', ') + '.' + tail;
+      },
+    },
+    {
+      id: 'pack',
+      re: /\bpaket|\bpack|booster|卡包|抽卡|开包|kart aç(?!ık)|kart (?:kazan|kazanılır|kazanilir|çıkar|çıkarılır|cikar|nasıl alınır|nasıl kazanılır)|how (?:do i |to )?get (?:word )?cards|卡片怎么/,
+      say: (l, f) => l === 'en'
+        ? `A card pack costs ${f.pack.price} pearls and gives ${f.pack.size} word cards; at least one is Silver or better. Cards are weighted to your study level: your current HSK level gets 60%, the neighbouring levels 25% and 15%. Every copy is added at once, so a 5th copy fuses to the next rarity. Open it in Card Album → Pack (or say "open pack"). Packs are bought only with pearls; lessons and quizzes never give packs.${f.pearls != null ? ` You have ${f.pearls} pearls now.` : ''}`
+        : l === 'zh'
+          ? `卡包 ${f.pack.price} 珍珠一包，共 ${f.pack.size} 张词语卡，至少 1 张是白银或更高。卡片按学习等级加权：当前 HSK 等级 60%，相邻等级 25% 和 15%。每张副本立即加入，第 5 张会合成到下一稀有度。在「我的卡册 → 卡包」打开（或说“买卡包”）。卡包只能用珍珠购买；课程和练习不会直接送卡包。${f.pearls != null ? `你现在有 ${f.pearls} 珍珠。` : ''}`
+          : `Kart paketi ${f.pack.price} inciye ${f.pack.size} kelime kartı verir; en az 1 kart Gümüş veya üstüdür. Kartlar çalıştığın seviyeye göre ağırlıklı seçilir: bulunduğun HSK seviyesi %60, komşu seviyeler %25 ve %15. Her kopya anında eklenir; 5. kopya bir üst nadirliğe birleşir. Kart Albümüm → Kart paketi'nden açabilirsin (ya da "paket al" de). Paketler yalnızca incilerle alınır; dersler ve testler paket vermez.${f.pearls != null ? ` Şu an ${f.pearls} incin var.` : ''}`,
+    },
+    {
+      id: 'fusion',
+      re: /birleş|birlestir|birleştir|fusion|fuse|kopya|duplicate|tekrar kart|fazla kopya|holo|parıltı|parilti|合成|重复|副本|闪度/,
+      say: (l, f) => l === 'en'
+        ? `Every 5 copies of the same word fuse into one card of the next rarity: Bronze → Silver → Gold → Jade → Diamond. Diamond is the top rarity: each extra copy after that raises the holo tier by +1, up to ✦${f.holoMax}. Copies are added as soon as they come out of a pack; nothing is lost.`
+        : l === 'zh'
+          ? `同一个词的每 5 张副本会合成一张更高稀有度的卡：青铜 → 白银 → 黄金 → 翡翠 → 钻石。钻石是最高稀有度，之后每多一张副本，闪度（holo）就 +1，最高 ✦${f.holoMax}。副本在卡包开出时立即加入，不会丢失。`
+          : `Aynı kelimeden her 5 kopya bir üst nadirliğe birleşir: Bronz → Gümüş → Altın → Yeşim → Elmas. Elmas en üst nadirliktir; ondan sonraki her fazla kopya parıltı (holo) seviyesini +1 artırır, en çok ✦${f.holoMax}. Kopyalar paketten çıktığı anda eklenir, hiçbir şey kaybolmaz.`,
+    },
+    {
+      id: 'rarities',
+      re: /nadirlik|rarity|rarities|稀有度|(?:bronz|gümüş|gumus|altın|yeşim|yesim|elmas|bronze|silver|gold|jade|diamond|青铜|白银|黄金|翡翠|钻石)[^]{0,24}(?:nadirlik|çerçeve|cerceve|kart|paket|şans|oran|yüzde|kaç|稀有|卡|边框|概率)|(?:nadirlik|çerçeve|cerceve|kart|paket)[^]{0,16}(?:bronz|gümüş|gumus|altın|yeşim|yesim|elmas|bronze|silver|gold|jade|diamond|青铜|白银|黄金|翡翠|钻石)/,
+      say: (l, f) => {
+        const rn = (r) => l === 'en' ? r.en : l === 'zh' ? r.zh : r.tr;
+        const list = f.rar.map((r) => `${rn(r)} %${r.weight}`).join(', ');
+        return l === 'en'
+          ? `There are five rarities: ${list}. A pack has ${f.pack.size} cards with at least one Silver+. Five copies of a card fuse into the next rarity; extra Diamond copies raise the holo tier (max ✦${f.holoMax}). Rarity is only cosmetic — the flashcard review never uses it.`
+          : l === 'zh'
+            ? `稀有度共五种：${list}。每包 ${f.pack.size} 张，至少 1 张白银或更高。5 张相同副本合成到下一稀有度；钻石的多余副本提升闪度（最高 ✦${f.holoMax}）。稀有度只影响外观，闪卡复习完全不看稀有度。`
+            : `Beş nadirlik var: ${list}. Bir pakette ${f.pack.size} kart olur ve en az 1 tanesi Gümüş veya üstüdür. 5 aynı kopya bir üst nadirliğe birleşir; Elmas'ta fazla kopyalar parıltı seviyesini artırır (en çok ✦${f.holoMax}). Nadirlik yalnızca görünümdür; flashcard tekrarı nadirliğe hiç bakmaz.`;
+      },
+    },
+    {
+      id: 'daily',
+      re: /günlük (hedef|goal|bonus|ödül|doğru)|daily (goal|bonus|streak)|每日目标|每日奖励|每天.*正确|günlük hedef/,
+      say: (l, f) => {
+        const now = f.daily ? (l === 'en' ? ` Today: ${f.daily.count}/${f.daily.goal}${f.daily.claimed ? ' ✓' : ''}.` : l === 'zh' ? ` 今天：${f.daily.count}/${f.daily.goal}${f.daily.claimed ? ' ✓' : ''}。` : ` Bugün: ${f.daily.count}/${f.daily.goal}${f.daily.claimed ? ' ✓' : ''}.`) : '';
+        return l === 'en'
+          ? `Daily goal: give ${f.pear.dailyGoal} correct answers in a day to earn +${f.pear.dailyGoal} pearls (once per day). Correct answers count from lesson quizzes, vocabulary/grammar practice, word mini games and flashcards.${now} Separately, the "Daily challenge" mini game asks 10 mixed questions once a day; finish all 10 for +50 pearls.`
+          : l === 'zh'
+            ? `每日目标：一天内答对 ${f.pear.dailyGoal} 题，获得 +${f.pear.dailyGoal} 珍珠（每天一次）。答对题数来自课文练习、词语/语法练习、词语小游戏和闪卡。${now} 另外，“每日挑战”小游戏每天一次 10 道混合题，全部答完 +50 珍珠。`
+            : `Günlük hedef: bir günde ${f.pear.dailyGoal} doğru cevap verince +${f.pear.dailyGoal} inci kazanırsın (günde bir kez). Doğru cevaplar ders quizlerinden, kelime/gramer alıştırmalarından, kelime mini oyunlarından ve flashcard'lardan sayılır.${now} Ayrıca "Günlük görev" mini oyunu günde bir kez 10 karışık soru sorar; 10'unu da cevaplayınca +50 inci gelir.`;
+      },
+    },
+    {
+      id: 'food',
+      re: /\bbalık yemi\b|\bbalik yemi\b|\byem\b|fish food|feed (?:the )?fish|balık besle|balik besle|balığı besle|\bbesle\b|\bxp\b|balık seviye|fish level|seviye atla|鱼食|喂鱼|鱼等级/,
+      say: (l, f) => {
+        const lv = f.food.levels.join(' / ');
+        const scale = [f.dupBase, Math.round(f.dupBase * 0.8), Math.round(f.dupBase * 0.6), Math.round(f.dupBase * 0.5)].join('/');
+        return l === 'en'
+          ? `Fish food costs ${f.food.price} pearls and gives +${f.food.base} XP to the fish you choose. Duplicate copies of the same fish give more XP, shrinking each time: ${scale} (first duplicate ${f.dupBase}); that is why duplicates are the main way to level a fish and food is the smaller boost. Level thresholds (total XP): ${lv}, i.e. six levels (Level 1–${f.food.levels.length}). Feed fish in Card Album → Fish food.`
+          : l === 'zh'
+            ? `鱼食 ${f.food.price} 珍珠一份，给选中的鱼 +${f.food.base} XP。同一种鱼的重复卡给的 XP 更多，但会递减：${scale}（第一张重复 +${f.dupBase}）；所以重复卡是升级的主要方式，鱼食只是较小的补充。等级门槛（累计 XP）：${lv}，共 ${f.food.levels.length} 级（1–${f.food.levels.length} 级）。在「我的卡册 → 鱼食」喂鱼。`
+            : `Balık yemi ${f.food.price} inciye alınır ve seçtiğin balığa +${f.food.base} XP verir. Aynı balığın tekrar kopyaları daha çok XP verir ama her seferinde azalır: ${scale} (ilk tekrar +${f.dupBase}); bu yüzden tekrarlar seviye atlamanın ana yolu, yem ise daha küçük bir destektir. Seviye eşikleri (toplam XP): ${lv}, yani ${f.food.levels.length} seviye (Seviye 1–${f.food.levels.length}). Yemi Kart Albümüm → Balık yemi panelinden verebilirsin.`;
+      },
+    },
+    {
+      id: 'fishgames',
+      re: /balık oyun|balik oyun|balık tut|balık kart|fish (?:game|card|fishing)|tone fishing|ton balığı|ton baligi|sesi yakala|listen & net|farkı bul|farkı bul|hanzi ninja|ninja|akvaryum|my tank|fish tank|鱼缸|钓鱼|声调钓鱼|听声捞鱼|找不同|汉字忍者|鱼卡/,
+      say: (l, f) => l === 'en'
+        ? `Fish games (Games hub): Tone fishing (say the tone — with microphone or demo sounds — to catch fish), Listen & net (catch the fish with the tone you hear), Net initials & finals (pinyin initials/finals), Spot the odd one (find the fish with a different tone) and Hanzi Ninja (draw the character in the right stroke order to split the money pouch). These pay fish cards: ${f.fishTotal} species in 5 rarities (Bronze → Diamond); streaks raise rare odds. Fish cards are a separate collection from word cards. Your tank ("My tank") shows the species you own; you can feed fish there/fish food panel with pearls to raise their level. For pearls and word cards use Word mini games and the album.`
+        : l === 'zh'
+          ? `鱼类小游戏（“小游戏”页面）：声调钓鱼（用麦克风或示范声音读声调钓鱼）、听声捞鱼（按听到的声调捞鱼）、声母韵母捞鱼（拼音声母/韵母）、找不同（找出声调不同的鱼）、汉字忍者（按正确笔顺画汉字劈开钱袋）。这些游戏奖励鱼卡：${f.fishTotal} 种鱼、5 种稀有度（青铜→钻石），连击会提高稀有卡概率。鱼卡和词语卡是两套不同的收藏。“我的鱼缸”里可以看已有鱼种；“鱼食”面板可以用珍珠喂鱼升级。想赚珍珠和词语卡请玩词语小游戏和卡册。`
+          : `Balık oyunları (Oyunlar): Ton balığı (mikrofonla ya da örnek sesle ton söyleyip balık tutma), Sesi yakala (duyduğun tonun balığını yakala), İnsüz ve ünlü yakala (pinyin başlangıç/sonları), Farkı bul (tonu farklı balığı bul) ve 汉字忍者 (hanziyi doğru vuruş sırasıyla çizip para kesesini böl). Bunlar balık kartı verir: ${f.fishTotal} tür, 5 nadirlik (Bronz → Elmas); seriler nadir kart şansını artırır. Balık kartları kelime kartlarından ayrı bir koleksiyondur. Akvaryumum'da sahip olduğun türleri görürsün; balık yemi panelinden incilerle balıkları besleyip seviye atlatabilirsin. İnci ve kelime kartı için Kelime Oyunları ile kart albümünü kullan.`,
+    },
+    {
+      id: 'wordgames',
+      re: /kelime oyun|kelime mini|word mini|word game|mini oyun|oyun merkezi|oyunlar(?:ı)? (?:nasıl|neler|nedir|sayfası|aç|neden)|günlük görev|daily (?:challenge|game)|每日挑战|(?:hafıza|memory)[^]{0,12}(?:oyun|game|配对|pair)|(?:oyun|game|配对)[^]{0,12}(?:hafıza|memory)|kelime avı|kelime avi|character hunt|word hunt|boşluk doldurma|fill in the blank|fillblank|hayatta kal(?:ma)?[^]{0,16}(?:oyun|mod|nasıl|süre|kaç)|(?:oyun|mod|nasıl)[^]{0,12}hayatta kal|survival|词语游戏|词语小游戏|小游戏|记忆配对|找汉字|填空|生存模式/,
+      say: (l, f) => l === 'en'
+        ? `Word mini games (in the Games hub): 8 modes — Pick the meaning, Pick the pinyin, Reverse (meaning → characters), Survival (the timer shrinks to 3 s), Daily challenge (10 mixed questions once a day, +50 pearls), Memory (6 pairs), Character hunt (find the right character among look-alikes from the pinyin) and Fill in the blank (sentences from lesson dialogues). They use HSK 1–3 words: 10 questions, 3 lives, 15 s per question. Each correct answer pays 3 pearls on HSK 1, 4 on HSK 2, 6 on HSK 3; after a 3-answer streak each correct one adds +1/+1/+2. Wrong answers cost no pearls; questions show the card you own (with its rarity frame) and correct answers count toward the daily goal.`
+        : l === 'zh'
+          ? `词语小游戏（在“小游戏”页面）：共 8 种——选释义、选拼音、看义选字、生存模式（时间随答对缩短，最少 3 秒）、每日挑战（每天一次 10 道混合题，+50 珍珠）、记忆配对（6 对）、找汉字（根据拼音在相似字中找出正确汉字）、填空（课文对话中的句子）。使用 HSK 1–3 词语：10 题，3 条命，每题 15 秒。答对一题：HSK 1 得 3 珍珠、HSK 2 得 4、HSK 3 得 6；连续答对 3 题后每题再 +1/+1/+2。答错不扣珍珠；题目会显示你拥有的卡片（带稀有度边框），答对计入每日目标。`
+          : `Kelime Oyunları (Oyunlar sayfasında): 8 mod — Anlamı seç, Pinyin seç, Ters çevir (anlamdan karaktere), Hayatta kal (süre her doğruda kısalır, en az 3 sn), Günlük görev (günde bir 10 karışık soru, +50 inci), Hafıza (6 çift), Kelime avı (pinyin'den benzer karakterler arasında doğruyu bulma) ve Boşluk doldurma (ders diyaloglarından cümleler). HSK 1–3 kelimeleriyle oynanır: 10 soru, 3 can, soru başına 15 sn. Her doğru cevap HSK 1'de 3, HSK 2'de 4, HSK 3'te 6 inci; 3'lük seriden sonra her doğruya +1/+1/+2 bonus. Yanlış cevap inci kaybettirmez; sorularda sahip olduğun kart (nadirlik çerçevesiyle) görünür ve doğrular günlük hedefe sayılır.`,
+    },
+    {
+      id: 'review',
+      re: /flash ?card|tekrar (et|bölüm|sistemi|aralı|sırası)|tekrar nedir|kart (çevir|çevirme)|kartları çevir|ustalık|mastery|srs|ezber|flip|复习|闪卡|掌握|间隔/,
+      say: (l, f) => {
+        const now = f.due != null ? (l === 'en' ? ` Right now ${f.due} cards are due.` : l === 'zh' ? ` 现在有 ${f.due} 张卡待复习。` : ` Şu an ${f.due} kart tekrar bekliyor.`) : '';
+        return l === 'en'
+          ? `The review section ("Cards") is a flashcard: you first see the card you own (plain paper if not owned), click/tap it to flip in 3D and see the meaning, pinyin, hanzi, mastery stars and next review date. Mastery has 6 levels (0–5 stars): a correct answer raises the level by +1, a wrong one drops it by −1 and makes the card due immediately. Intervals in days for levels 0–5: ${f.review.intervals.join(' / ')}. One session is ${f.review.session} cards: all due cards first (oldest first), then fresh words from your current HSK level. Rarity and mastery are independent tracks — the review never looks at rarity.${now}`
+          : l === 'zh'
+            ? `复习区（“卡片”）是闪卡：先看到你拥有的卡（没有卡时是素纸卡），点击后 3D 翻转，背面显示释义、拼音、汉字、掌握星星和下次复习时间。掌握度 0–5 级（星星）：答对 +1 级，答错 −1 级并立刻重新到期。0–5 级的间隔（天）：${f.review.intervals.join(' / ')}。每次复习 ${f.review.session} 张：先复习所有到期的卡（最早到期优先），再从当前 HSK 等级补新词。稀有度和掌握度互不相关——复习完全不看稀有度。${now}`
+            : `Tekrar bölümü ("Kartlar") bir flashcard'dır: önce sahip olduğun kartı görürsün (kartın yoksa sade kâğıt), tıklayınca 3B dönüşle arkası açılır: anlam, pinyin, hanzi, ustalık yıldızları ve sıradaki tekrar tarihi. Ustalık 6 seviyedir (0–5 yıldız): doğru cevap seviyeyi +1 yükseltir, yanlış −1 düşürür ve kartı hemen tekrar sırasına sokar. 0–5. seviyeler için gün cinsinden aralıklar: ${f.review.intervals.join(' / ')}. Bir oturum ${f.review.session} karttır: önce tüm gecikmiş kartlar (en eski önce), sonra bulunduğun HSK seviyesinden yeni kelimeler gelir. Nadirlik ile ustalık ayrı yollardır — tekrar sistemi nadirliğe hiç bakmaz.${now}`;
+      },
+    },
+    {
+      id: 'hanzi',
+      re: /hanzi|汉字|笔顺|vuruş|vurus|stroke|radikal|六书|slayt|karakter (nasıl|öğren|yaz)/,
+      say: (l, f) => l === 'en'
+        ? `Hanzi Teaching (鱼老师 → Hanzi Teaching): tap a character and its strokes write themselves in order; there are replay, pause, speed, previous/next and full-screen presentation controls. The Hanzi Course is a 12-slide presentation on hanzi history, the six script types (六书), basic strokes, stroke-order rules, structure and radicals. Stroke data covers every character used by the ${f.cardsTotal} HSK 1–3 words. Searching works with character, pinyin or meaning.`
+        : l === 'zh'
+          ? `汉字教学（鱼老师 → 汉字教学）：点一个字，笔画会按笔顺自动写出来；有重播、暂停、速度、上一个/下一个和全屏演示。汉字课是 12 张幻灯片，讲汉字历史、六书、基本笔画、笔顺规则、结构和部首。${f.cardsTotal} 个 HSK 1–3 词语用到的每个字都有笔顺数据，可按汉字、拼音或释义搜索。`
+          : `Hanzi Öğretimi (鱼老师 → Hanzi Öğretimi): bir karaktere dokununca vuruşları sırayla kendiliğinden yazılır; tekrar oynat, duraklat, hız, önceki/sonraki ve tam ekran sunum düğmeleri var. Hanzi Dersi 12 slaytlık bir sunumdur: hanzi tarihi, 六书 (altı yazı türü), temel vuruşlar, vuruş sırası kuralları, yapı ve radikaller. ${f.cardsTotal} HSK 1–3 kelimesindeki her karakterin vuruş verisi vardır; karakter, pinyin veya anlamla arayabilirsin.`,
+    },
+    {
+      id: 'grammar',
+      re: /gramer|grammar|语法|dilbilgisi/,
+      say: (l, f) => l === 'en'
+        ? `Grammar Course (鱼老师 → Grammar Course): ${f.grammar} HSK 1–3 points grouped by level. Each point has a pattern, an explanation in your language, examples with pinyin that you can listen to (🔊) and common pitfalls. Reading a point for the first time earns +${f.pear.grammar} pearls. Grammar practice gives a 5-question round and wrong answers are saved in the mistake notebook.`
+        : l === 'zh'
+          ? `语法课程（鱼老师 → 语法课程）：${f.grammar} 个 HSK 1–3 语法点，按等级分组。每个语法点有句型、所选语言的解释、带拼音的例句（可点 🔊 听）和常见错误提示。第一次看一个语法点 +${f.pear.grammar} 珍珠。语法练习每次 5 题，错题会自动记在错题本。`
+          : `Gramer Kursu (鱼老师 → Gramer Kursu): ${f.grammar} HSK 1–3 gramer noktası seviyeye göre gruplu. Her noktada kalıp, seçtiğin dilde açıklama, pinyinli örnekler (🔊 ile dinlenebilir) ve sık hatalar var. Bir noktayı ilk kez okumak +${f.pear.grammar} inci kazandırır. Gramer alıştırması 5 soruluk turdur; yanlışlar yanlış defterine kaydedilir.`,
+    },
+    {
+      id: 'learn',
+      re: /pinyin (ders|class|lesson|course|课堂)|拼音课堂|拼音课|\bdersler\b|lessons|kelime ders|vocab lesson|课程|课堂|nasıl öğren|nereden başla|çalışma (?:plan|program)|study plan/,
+      say: (l, f) => l === 'en'
+        ? `Learning paths: 1) Pinyin class (home): a o e, the four tones, initials, finals and pinyin lessons — some use the microphone, some only listening. 2) 鱼老师 HSK: ${f.lessons} vocabulary lessons (words → grammar → dialogue → short practice), ${f.grammar} grammar points, a ${f.cardsTotal}-word dictionary, hanzi stroke teaching, ${f.lessonsWithDialog} lessons with dialogues, 5-question vocabulary/grammar practice and chat. Lessons and quizzes give pearls only (lesson +${f.pear.lesson} first time, grammar point +${f.pear.grammar}, new word +${f.pear.word}) — never packs or fish cards.`
+        : l === 'zh'
+          ? `学习路径：1）拼音课堂（首页）：a o e、四个声调、声母、韵母和拼音课——有的需要麦克风，有的只练听力。2）鱼老师 HSK：${f.lessons} 节词语课（生词 → 语法 → 对话 → 小练习）、${f.grammar} 个语法点、${f.cardsTotal} 词的词库、汉字笔顺教学、${f.lessonsWithDialog} 节带对话的课、5 题词语/语法练习和聊天。课程和练习只给珍珠（第一次完成课程 +${f.pear.lesson}，语法点 +${f.pear.grammar}，新词 +${f.pear.word}），不给卡包或鱼卡。`
+          : `Öğrenme yolları: 1) 拼音课堂 (ana sayfa): a o e, dört ton, ünsüzler, ünlüler ve pinyin dersleri — bazıları mikrofon ister, bazıları yalnızca dinleme. 2) 鱼老师 HSK: ${f.lessons} kelime dersi (kelime → gramer → diyalog → kısa alıştırma), ${f.grammar} gramer noktası, ${f.cardsTotal} kelimelik sözlük, hanzi vuruş sırası öğretimi, ${f.lessonsWithDialog} diyaloglu ders, 5 soruluk kelime/gramer alıştırmaları ve sohbet. Dersler ve testler yalnızca inci verir (ilk ders +${f.pear.lesson}, gramer noktası +${f.pear.grammar}, yeni kelime +${f.pear.word}); asla paket veya balık kartı vermez.`,
+    },
+    {
+      id: 'album',
+      re: /albüm|album|kart alb|kartlar|kartlarım|koleksiyon|çerçeve|cerceve|sade kart|kilitli|卡册|卡片|收藏|收集|卡面/,
+      say: (l, f) => l === 'en'
+        ? `My Card Album (我的卡册) holds all ${f.cardsTotal} HSK 1–3 words (HSK 1: ${f.levels[1]}, HSK 2: ${f.levels[2]}, HSK 3: ${f.levels[3]}). No card is locked or dimmed: every word always shows hanzi and pinyin. A word without a card is plain paper with no frame; a word you own gets a rarity frame (Bronze, Silver, Gold, Jade, Diamond), holo effects and a copy count. Hover tilts the card and sparkles follow; clicking opens the enlarged card with meaning, traditional form, classifier and mastery. Meaning is shown in the current UI language. Pack, fish food, review and data backup are in the album header; you can filter by HSK level.${f.cardsOwned != null ? ` You have ${f.cardsOwned}/${f.cardsTotal} cards.` : ''}`
+        : l === 'zh'
+          ? `我的卡册里有全部 ${f.cardsTotal} 个 HSK 1–3 词语（HSK 1：${f.levels[1]}，HSK 2：${f.levels[2]}，HSK 3：${f.levels[3]}）。卡片不会锁定或变暗：每个词始终显示汉字和拼音。没有卡时是素纸卡、没有边框；拥有的卡会显示稀有度边框（青铜、白银、黄金、翡翠、钻石）、闪卡效果和副本数。悬停时卡片倾斜并跟随闪光，点击打开大卡看释义、繁体、量词和掌握度，释义使用当前界面语言。卡册顶部有卡包、鱼食、复习和数据备份按钮，可按 HSK 等级筛选。${f.cardsOwned != null ? ` 你现在有 ${f.cardsOwned}/${f.cardsTotal} 张卡。` : ''}`
+          : `Kart Albümüm (我的卡册) ${f.cardsTotal} HSK 1–3 kelimesinin hepsini tutar (HSK 1: ${f.levels[1]}, HSK 2: ${f.levels[2]}, HSK 3: ${f.levels[3]}). Kilitli veya soluk kart yoktur: her kelime her zaman hanzi ve pinyinle görünür. Kartın yoksa çerçevesiz sade kâğıttır; sahip olduğun kelime nadirlik çerçevesi (Bronz, Gümüş, Altın, Yeşim, Elmas), parıltı efekti ve kopya sayısı kazanır. Üzerine gelince kart hafifçe eğilir, parıltılar imleci izler; tıklayınca büyük kart açılır: anlam, geleneksel yazım, ölçü sözcüğü ve ustalık. Anlam seçili arayüz dilinde gösterilir. Başlıkta kart paketi, balık yemi, tekrar ve veri yedeği düğmeleri var; HSK seviyesine göre süzebilirsin.${f.cardsOwned != null ? ` Şu an ${f.cardsOwned}/${f.cardsTotal} kartın var.` : ''}`,
+    },
+    {
+      id: 'pearls',
+      re: /\binci\b|inciler|incim|pearls?|para birim|currency|珍珠|货币|(?:inci|pearl|para|puan)[^]{0,20}(?:kazan|earn)|(?:kazan|earn)[^]{0,20}(?:inci|pearl)/,
+      say: (l, f) => l === 'en'
+        ? `Pearls are the only currency. Earn: finishing a themed lesson +${f.pear.lesson} (first time), reading a grammar point +${f.pear.grammar} (first time), a new word answered/learned +${f.pear.word} (first time), the daily goal (${f.pear.dailyGoal} correct answers) +${f.pear.dailyGoal}, and word mini games (3/4/6 per correct answer on HSK 1/2/3 plus streak bonuses; the daily challenge +50). Spend: card pack ${f.pack.price} pearls, fish food ${f.food.price} pearls. Nothing else costs pearls.${f.pearls != null ? ` You have ${f.pearls} pearls right now.` : ''}`
+        : l === 'zh'
+          ? `珍珠是本站唯一的货币。获取：完成主题课程 +${f.pear.lesson}（首次）、读一个语法点 +${f.pear.grammar}（首次）、学会/答对一个新词 +${f.pear.word}（首次）、每日目标（${f.pear.dailyGoal} 道正确题）+${f.pear.dailyGoal}，以及词语小游戏（HSK 1/2/3 每答对一题 3/4/6 珍珠，另有连击奖励；每日挑战 +50）。花费：卡包 ${f.pack.price} 珍珠、鱼食 ${f.food.price} 珍珠，没有其他花费。${f.pearls != null ? ` 你现在有 ${f.pearls} 珍珠。` : ''}`
+          : `İnci sitenin tek para birimidir. Kazanma: temalı ders tamamlama +${f.pear.lesson} (ilk kez), gramer noktası okuma +${f.pear.grammar} (ilk kez), yeni kelime öğrenme/doğru cevaplama +${f.pear.word} (ilk kez), günlük hedef (${f.pear.dailyGoal} doğru cevap) +${f.pear.dailyGoal} ve kelime mini oyunları (HSK 1/2/3'te doğru başına 3/4/6 inci + seri bonusu; günlük görev +50). Harcama: kart paketi ${f.pack.price} inci, balık yemi ${f.food.price} inci; başka harcama yok.${f.pearls != null ? ` Şu an ${f.pearls} incin var.` : ''}`,
+    },
+    {
+      id: 'data',
+      re: /\byedek|\bbackup|export|import|geri yükle|\bveri\b|veriler|veriyi|localstorage|\bdata\b|\bsil\b|sıfırla|\breset\b|备份|导出|导入|数据/,
+      say: (l, f) => l === 'en'
+        ? `Data is saved in your browser: yuketang.cards.v1 for cards, copies, holo tiers and mastery; yuketang.profile.v1 for pearls, fish food/levels, daily goal and stats. In Card Album → Data you can export a JSON backup ("Backup") or paste one back ("Restore"). Settings (language, light/dark theme, tone strictness, mic sensitivity, voice diagnostics) are in the top-right Settings button.`
+        : l === 'zh'
+          ? `数据保存在浏览器里：yuketang.cards.v1 保存卡片、副本、闪度和掌握度；yuketang.profile.v1 保存珍珠、鱼食/等级、每日目标和统计。在「我的卡册 → 数据」里可以导出 JSON 备份（“备份”）或粘贴恢复（“恢复”）。设置（语言、浅色/深色主题、声调判定标准、麦克风灵敏度、声音诊断）在右上角“设置”里。`
+          : `Veriler tarayıcında saklanır: kartlar, kopyalar, holo seviyeleri ve ustalık için yuketang.cards.v1; inciler, balık yemi/seviyeleri, günlük hedef ve istatistikler için yuketang.profile.v1. Kart Albümüm → Veri panelinden JSON yedek alabilir ("Yedek al") ya da yapıştırıp geri yükleyebilirsin ("Geri yükle"). Ayarlar (dil, açık/koyu tema, ton ölçütü, mikrofon hassasiyeti, ses teşhisi) sağ üstteki Ayarlar düğmesinde.`,
+    },
+    {
+      id: 'settings',
+      re: /\bayarlar\b|\bayarları\b|ayar (?:menüsü|paneli|nasıl|ne işe)|\bsettings?\b|\btema\b|theme|\bkoyu tema|açık tema|acik tema|dark (?:theme|mode)|light (?:theme|mode)|hangi dil|dil değiştir|dili değiştir|arayüz dili|switch language|change language|语言|主题|设置/,
+      say: (l, f) => l === 'en'
+        ? `Settings (top right): interface language (Türkçe / English / 中文), theme (light / dark), tone strictness (lenient / standard / strict), microphone sensitivity and voice diagnostics. Changing the language switches the whole site and all card meanings; in the Chinese interface cards show the traditional form instead of a Turkish/English gloss.`
+        : l === 'zh'
+          ? `设置（右上角）：界面语言（Türkçe / English / 中文）、主题（浅色/深色）、声调判定标准（宽松/标准/严格）、麦克风灵敏度和声音诊断。切换语言后全站和卡片释义都会跟着变；中文界面下卡片显示繁体字而不是土语/英语释义。`
+          : `Ayarlar (sağ üst): arayüz dili (Türkçe / English / 中文), tema (açık / koyu), ton değerlendirme ölçütü (gevşek / standart / sıkı), mikrofon hassasiyeti ve ses teşhisi. Dil değişince tüm site ve kart anlamları seçilen dile geçer; Çince arayüzde kartlarda Türkçe/İngilizce anlam yerine geleneksel yazım gösterilir.`,
+    },
+    {
+      id: 'site',
+      re: /neler var|neler yapabilir|ne yapabilirim|\bsite\w*|web sitesi|\buygulama|^yardım$|^help$|yardım (?:et|menüsü|lazım|ister)|help me|özellik|ozellik|feature|nereden başla(?:rım|malıyım|yayım|yalım)?|başlamak istiyorum|where (?:do i |to )?start|how to start|guide|介绍|帮助|功能|怎么用|能做什么|首页|ana sayfa/,
+      say: (l, f) => l === 'en'
+        ? `What 鱼课堂 has: Pinyin class (pinyin and tone lessons), Games (fish games + 8 word mini games), 鱼老师 (HSK 1–3 lessons, grammar, word bank, hanzi strokes, quizzes, chat), My Card Album (${f.cardsTotal} word cards, packs, fish food, flashcard review, data backup) and My Tank (fish cards). The floating 鱼老师 button at the bottom right is available on every screen and works offline. Ask me how to do something, or give a short command like "open album", "open games" or "review flashcards".`
+        : l === 'zh'
+          ? `鱼课堂有这些内容：拼音课堂（拼音和声调课）、小游戏（鱼类游戏 + 8 种词语小游戏）、鱼老师（HSK 1–3 课程、语法、词库、汉字笔顺、练习、聊天）、我的卡册（${f.cardsTotal} 张词语卡、卡包、鱼食、闪卡复习、数据备份）和我的鱼缸（鱼卡）。右下角的鱼老师按钮在每个页面都能用，离线也工作。可以问我怎么做某件事，或说短命令：“打开卡册”“打开游戏”“复习闪卡”。`
+          : `鱼课堂'ta neler var: 拼音课堂 (pinyin ve ton dersleri), Oyunlar (balık oyunları + 8 kelime mini oyunu), 鱼老师 (HSK 1–3 dersleri, gramer, sözlük, hanzi vuruş sırası, alıştırmalar, sohbet), Kart Albümüm (${f.cardsTotal} kelime kartı, paketler, balık yemi, flashcard tekrarı, veri yedeği) ve Akvaryumum (balık kartları). Sağ alttaki 鱼老师 düğmesi her ekranda açık ve çevrimdışı çalışır. Bir şeyin nasıl yapıldığını sorabilir ya da "kart albümünü aç", "oyunları aç", "kartları tekrar et" gibi kısa komutlar verebilirsin.`,
+    },
+  ];
+
+  function siteAnswer(raw, lang) {
+    const t = String(raw || '').toLowerCase();
+    for (const topic of SITE_TOPICS) if (topic.re.test(t)) return topic.say(lang, siteFacts());
+    return null;
+  }
+
+  function navAllowed(t) {
+    return !/nasıl|nedir|ne demek|kaç|ne kadar|nerede|neden|niçin|hangi|kim|mısın\?|mı\?|mu\?|mü\?|\bhow\b|\bwhat\b|\bwhy\b|\bwhere\b|\bwhich\b|\bwho\b|\bdoes\b|\bdo i\b|\bcan i\b|\bis it\b|are there|怎么|什么|多少|为什么|哪个|哪里|吗|？|\?/.test(t);
+  }
+
+  const NAV_VERB = /aç(?!ık)|göster|götür|git|başlat|open|show|go|start|take me|打开|去|开始|看看/;
+
+  function siteIntent(raw) {
+    const t = String(raw || '').toLowerCase().trim();
+    if (!t || !navAllowed(t)) return null;
+    const reply = (obj) => obj;
+    const mk = (target, tr, en, zh) => ({ target, reply: { tr, en, zh } });
+    if (/^(ana sayfa|home|başlangıç|首页|主页|go home|eve dön|返回首页)$/.test(t) || (/(ana sayfa|home|başlangıç|首页|主页|eve dön|返回首页)/.test(t) && NAV_VERB.test(t))) return mk('home', 'Ana sayfaya dönülüyor.', 'Back to the home screen.', '正在返回首页。');
+    if (/(tekrar et|tekrar edelim|tekrar yap|kartları çevir|kart çevir|flash ?card|flashcards?|start review|review cards|复习闪卡|开始复习|闪卡)/.test(t) || /^(tekrar|review|复习|闪卡)$/.test(t)) {
+      return mk('review', 'Flashcard tekrarı başlıyor.', 'Starting your flashcard review.', '正在开始闪卡复习。');
+    }
+    if (/(paket|pack|卡包|抽卡|开包|kart aç)/.test(t) && /aç|al(?:ır|alım)?|open|buy|get|开|抽/.test(t)) {
+      return mk('pack', 'Kart paketi paneli açılıyor.', 'Opening the card pack panel.', '正在打开卡包面板。');
+    }
+    if (/(balık yemi|balik yemi|yem ver|fish food|feed fish|喂鱼|鱼食)/.test(t)) {
+      return mk('food', 'Balık yemi paneli açılıyor.', 'Opening the fish food panel.', '正在打开鱼食面板。');
+    }
+    if (/(veri|veriler|verileri|veriyi|yedek|yedekle|backup|export|import|data|备份|数据)/.test(t) && /aç|al|göster|open|show|panel|yedekle|backup|export|import|备份|导出|导入/.test(t)) {
+      return mk('data', 'Veri (yedekleme) paneli açılıyor.', 'Opening the backup panel.', '正在打开数据备份面板。');
+    }
+    const gameRules = [
+      ['fillblank', /boşluk doldurma|bosluk doldurma|fill (?:in )?the blank|fill ?blank|填空/],
+      ['memory', /haf[ıi]za|memory|记忆配对/],
+      ['hunt', /kelime av[ıi]|karakter av[ıi]|character hunt|word hunt|找汉字/],
+      ['survival', /hayatta kal|survival|生存模式/],
+      ['daily', /günlük görev|gunluk gorev|daily challenge|daily game|每日挑战/],
+      ['reverse', /ters çevir|ters cevir|reverse|看义选字/],
+      ['pinyin', /pinyin seç|pinyin sec|pick the pinyin|choose the pinyin|选拼音/],
+      ['meaning', /anlam[ıi] seç|anlam[ıi] sec|pick the meaning|choose the meaning|选释义/],
+    ];
+    for (const [mode, re] of gameRules) {
+      if (re.test(t) && (/oyna|başlat|aç|play|start|open|玩|开始/.test(t) || t.length <= 24)) {
+        const n = GAME_NAMES[mode];
+        return mk('game:' + mode, `${n.tr} başlıyor (HSK ${P.level}).`, `${n.en} is starting (HSK ${P.level}).`, `${n.zh}开始（HSK ${P.level}）。`);
+      }
+    }
+    if (/(akvaryum|akvaryumum|tank|鱼缸)/.test(t) && (NAV_VERB.test(t) || /^(akvaryum|akvaryumum|my tank|tank|鱼缸|我的鱼缸)$/.test(t))) {
+      return mk('tank', 'Akvaryumum açılıyor.', 'Opening your tank.', '正在打开我的鱼缸。');
+    }
+    if (/(ton balığı|ton baligi|tone fishing|sesi yakala|listen|farkı bul|farki bul|ninja|balık oyun|balik oyun|fish game|balık tut|balik tut|钓鱼|声调钓鱼)/.test(t) && NAV_VERB.test(t)) {
+      return mk('games', 'Oyunlar açılıyor.', 'Opening the games hub.', '正在打开小游戏。');
+    }
+    if (/(oyunlar|oyun merkezi|mini oyun|kelime oyunu|word games?|game hub|games|小游戏|游戏)/.test(t) && (NAV_VERB.test(t) || /^(oyunlar|oyun merkezi|mini oyunlar|kelime oyunu|kelime oyunları|games|word games|小游戏|游戏)$/.test(t))) {
+      return mk('games', 'Oyunlar açılıyor.', 'Opening the games hub.', '正在打开小游戏。');
+    }
+    if (/(albüm|album|kart albüm|kartlar|kartlarım|koleksiyon|卡册|卡片|收集)/.test(t) && (NAV_VERB.test(t) || /^(albüm|album|kart albümüm|kartlar|kartlarım|kart koleksiyonum|我的卡册|卡册)$/.test(t))) {
+      return mk('album', 'Kart Albümüm açılıyor.', 'Opening your card album.', '正在打开我的卡册。');
+    }
+    if (/(gramer|grammar|语法)/.test(t) && (NAV_VERB.test(t) || /^(gramer|grammar|语法|gramer kursu)$/.test(t))) {
+      return mk('grammar', 'Gramer Kursu açılıyor.', 'Opening the grammar course.', '正在打开语法课程。');
+    }
+    if (/(sözlük|sozluk|kelime bankası|word bank|dictionary|词库|词典)/.test(t) && (NAV_VERB.test(t) || /^(sözlük|sozluk|kelime bankası|word bank|dictionary|词库)$/.test(t))) {
+      return mk('bank', 'Sözlük açılıyor.', 'Opening the word bank.', '正在打开词库。');
+    }
+    if (/(hanzi|汉字|笔顺|stroke)/.test(t) && (NAV_VERB.test(t) || /^(hanzi|汉字|汉字教学|笔顺)$/.test(t))) {
+      return mk('hanzi', 'Hanzi Öğretimi açılıyor.', 'Opening Hanzi Teaching.', '正在打开汉字教学。');
+    }
+    if (/(sohbet|chat|ask teacher|鱼老师'?ye sor|和鱼老师|跟鱼老师)/.test(t) && (NAV_VERB.test(t) || /^(sohbet|chat|ask teacher yu|和鱼老师聊天)$/.test(t))) {
+      return mk('chat', '鱼老师 sohbeti açılıyor.', 'Opening the chat with Teacher Yu.', '正在打开鱼老师聊天。');
+    }
+    if (/(pinyin ders|pinyin class|pinyin lesson|pinyin course|拼音课堂|拼音课|dersler|lessons|ders listesi|课堂|catalog|课程)/.test(t) && (NAV_VERB.test(t) || /^(dersler|pinyin|pinyin dersleri|lessons|拼音课堂|课程|课堂)$/.test(t))) {
+      return mk('catalog', '拼音课堂 açılıyor.', 'Opening the pinyin class.', '正在打开拼音课堂。');
+    }
+    if (/(鱼老师|öğretmen|ogretmen|teacher yu|hsk|课程|hsk merkezi|hsk alanı)/.test(t) && (NAV_VERB.test(t) || /^(鱼老师|öğretmen|teacher yu|hsk|hsk merkezi|课程|ask teacher yu)$/.test(t))) {
+      return mk('hsk', '鱼老师 HSK bölümü açılıyor.', "Opening Teacher Yu's HSK area.", '正在打开鱼老师 HSK 区域。');
+    }
+    // Language and theme commands: only when the message clearly talks about
+    // the interface (so "Türkçe çevir" stays a translation request).
+    const langVerb = /(switch|change|set|geç|gec|değiştir|degistir|çevir|cevir|yap|换|切换|切到|用)/.test(t);
+    const langNoun = /(arayüz|arayuz|dil|language|interface|语言|界面)/.test(t);
+    const langDirect = /(?:türkçe|turkce|turkish|ingilizce|english|çince|cinge|chinese|中文|汉语)[^]{0,6}(?:çevir|cevir|yap|geç|gec|switch|change|set)|(?:switch|change|translate|set|切换|切到|换)[^]{0,12}(?:türkçe|turkce|turkish|土耳其语|土语|ingilizce|english|çince|chinese|英语|英文|中文)|(?:çevir|cevir)[^]{0,12}(?:türkçe|turkce|ingilizce|english|çince|chinese)/.test(t);
+    const themeVerb = /(aç|ac|geç|gec|yap|switch|set|use|turn on|切|开|打开|换)/;
+    if ((langVerb && langNoun) || langDirect) {
+      if (/türkçe|turkce|turkish|土耳其语|土语/.test(t)) return mk('lang:tr', 'Arayüz dili Türkçe yapıldı.', 'Interface language switched to Turkish.', '界面语言已切换为土耳其语。');
+      if (/ingilizce|english|英语|英文/.test(t)) return mk('lang:en', 'Arayüz dili İngilizce yapıldı.', 'Interface language switched to English.', '界面语言已切换为英语。');
+      if (/çince|chinese|中文|汉语/.test(t)) return mk('lang:zh', 'Arayüz dili 中文 yapıldı.', 'Interface language switched to 中文.', '界面语言已切换为中文。');
+    }
+    if (/(koyu tema|karanlık tema|karanlik tema|dark theme|dark mode|深色主题|暗色模式|夜间模式)/.test(t) && (themeVerb.test(t) || t.length <= 26)) {
+      return mk('theme:dark', 'Koyu temaya geçildi.', 'Switched to the dark theme.', '已切换到深色主题。');
+    }
+    if (/(açık tema|acik tema|aydınlık tema|aydinlik tema|light theme|light mode|浅色主题|亮色模式)/.test(t) && (themeVerb.test(t) || t.length <= 26)) {
+      return mk('theme:light', 'Açık temaya geçildi.', 'Switched to the light theme.', '已切换到浅色主题。');
+    }
+    return null;
+  }
+
+  /* Run a navigation command if one is recognised and a navigator is attached.
+     Returns the confirmation line, or null to continue with a normal answer. */
+  function tryNavigate(raw, lang) {
+    const nav = siteIntent(raw);
+    if (!nav || typeof navFn !== 'function') return null;
+    let ok = false;
+    try { ok = navFn(nav.target) !== false; } catch (e) { ok = false; }
+    if (!ok) return null;
+    // A language switch should confirm in the language it just switched to.
+    const replyLang = nav.target.indexOf('lang:') === 0 ? nav.target.slice(5) : lang;
+    return nav.reply[replyLang] || nav.reply[lang] || nav.reply.tr;
+  }
+
   function answer(text, ctx) {
     const lang = (ctx && ctx.lang) || 'tr';
     const level = (ctx && ctx.level) || 1;
@@ -862,11 +1228,15 @@ const hskModule = (() => {
 
     if (raw.length <= 14 && /^(merhaba|selam|hey|hello|hi|你好|您好|早上好|晚上好|晚安|teşekkür|tesekkur|sağ ol|sagol|thank|谢谢)(?![a-zçğıöşü])/i.test(low)) {
       return lang === 'en'
-        ? 'Hello! I am Teacher Yu. Ask me about an HSK 1–3 word or grammar point, or say “quiz me”.'
+        ? 'Hello! I am Teacher Yu. Ask me about an HSK 1–3 word, grammar, or any site feature (cards, pearls, packs, flashcards, games) — or say “quiz me”, “open album”, “buy a pack”.'
         : lang === 'zh'
-          ? '你好！我是鱼老师。你可以问我 HSK 1–3 的词语或语法，也可以说“出题”。'
-          : 'Merhaba! Ben 鱼老师. HSK 1–3 kelime veya gramer sorabilirsin; “bana soru sor” da diyebilirsin.';
+          ? '你好！我是鱼老师。你可以问我 HSK 1–3 的词语、语法或本站任何功能（卡册、珍珠、卡包、闪卡、游戏），也可以说“出题”“打开卡册”“买卡包”。'
+          : 'Merhaba! Ben 鱼老师. HSK 1–3 kelime, gramer ya da sitenin herhangi bir özelliğini (kartlar, inciler, paketler, flashcard, oyunlar) sorabilirsin; “bana soru sor”, “kart albümünü aç”, “paket al” da diyebilirsin.';
     }
+    const navMsg = tryNavigate(raw, lang);
+    if (navMsg) return navMsg;
+    const site = siteAnswer(raw, lang);
+    if (site) return site;
     if (/soru|test|sınav|sinav|quiz|alıştırma|alistirma|çalış|calis|出题|练习/.test(low)) {
       return lang === 'en' ? 'Sure! Tap “Vocabulary” or “Grammar” above to start a 5-question round.'
         : lang === 'zh' ? '好，点上面的“词语练习”或“语法练习”开始 5 道题。'
@@ -957,9 +1327,9 @@ const hskModule = (() => {
     if (gm.length) return grammarCard(gm[0], lang);
 
     const sample = shuf(byLevel[level] || []).slice(0, 3).map((e) => wordCard(e, lang)).join('\n\n');
-    if (lang === 'en') return `I could not find that in the offline bank. Try: “苹果 meaning”, “把 usage”, “apple in Chinese”, or “quiz me”.\n\n${sample}`;
-    if (lang === 'zh') return `离线词库里没找到。试试：“苹果 什么意思”“把 怎么用”“苹果 中文怎么说”“出题”。\n\n${sample}`;
-    return `Bunu çevrimdışı bankada bulamadım. Şunları dene: “苹果 ne demek”, “把 nasıl kullanılır”, “elma Çince nasıl denir”, “bana soru sor”.\n\n${sample}`;
+    if (lang === 'en') return `I could not find that in the offline bank. Try: “苹果 meaning”, “把 usage”, “what is the card album?”, “how do flashcards work?”, “quiz me”, or a command like “open games”.\n\n${sample}`;
+    if (lang === 'zh') return `离线词库里没找到。试试：“苹果 什么意思”“把 怎么用”“卡册是什么”“闪卡怎么复习”“出题”，或者命令“打开游戏”。\n\n${sample}`;
+    return `Bunu çevrimdışı bankada bulamadım. Şunları dene: “苹果 ne demek”, “把 nasıl kullanılır”, “kart albümü nedir”, “flashcard nasıl çalışır”, “bana soru sor” ya da “oyunları aç” gibi komutlar.\n\n${sample}`;
   }
 
   function optsFor(correct, pool, n = 3) {
@@ -1362,6 +1732,16 @@ const hskModule = (() => {
   }
 
   async function chatAI(messages, { signal, onText }) {
+    // Navigation commands are handled by the site itself, even when an online
+    // provider is selected, so "open my album" works from every chat surface.
+    const lastMsg = messages[messages.length - 1];
+    if (lastMsg && lastMsg.role === 'user') {
+      const nav = tryNavigate(lastMsg.content, P.lang);
+      if (nav) {
+        if (onText) onText({ text: nav });
+        return { text: nav };
+      }
+    }
     if (P.provider === 'gemini' && P.geminiKey) {
       const text = await geminiChat(messages, signal);
       if (onText) onText({ text });
@@ -2354,20 +2734,20 @@ const hskModule = (() => {
         : P.provider === 'openai' ? 'API'
           : P.provider === 'anthropic' ? 'Anthropic' : 'Claude';
     const chips = P.lang === 'en'
-      ? ['apple meaning', 'how to use 把', 'how do you say apple in Chinese', 'ask me a question', '我昨天去了商店买东西很多']
+      ? ['apple meaning', 'how to use 把', 'what is the card album?', 'how do flashcards work?', 'ask me a question', '我昨天去了商店买东西很多']
       : P.lang === 'zh'
-        ? ['苹果 什么意思？', '把 怎么用？', 'apple 中文怎么说？', '给我出个问题', '我昨天去了商店买东西很多']
-        : ['苹果 ne demek?', '把 nasıl kullanılır?', 'elma Çince nasıl denir?', 'bana soru sor', '我昨天去了商店买东西很多'];
+        ? ['苹果 什么意思？', '把 怎么用？', '卡册是什么？', '闪卡怎么复习？', '给我出个问题', '我昨天去了商店买东西很多']
+        : ['苹果 ne demek?', '把 nasıl kullanılır?', 'kart albümü nedir?', 'flashcard nasıl çalışır?', 'bana soru sor', '我昨天去了商店买东西很多'];
     root.innerHTML = `<div class="ai-wrap"><div class="ai-card">
       <div class="ai-row ai-head"><b>鱼老师 · HSK ${P.level}</b><span class="ai-tag">${tag}</span><button class="btn text small" data-act="menu" type="button">${L('Geri', 'Back', '返回')}</button></div>
       <div class="ai-chat" id="aiLog"></div>
       <div class="ai-row">${chips.map((t) => `<button class="ai-chip" data-say="${esc(t)}" type="button">${esc(t)}</button>`).join('')}</div>
       <div class="ai-in"><input id="aiInput" placeholder="${L('Türkçe, İngilizce veya 中文 yaz…', 'Type Turkish, English or 中文…', '输入土耳其语、英语或中文…')}" maxlength="240" autocomplete="off"><button class="btn" data-act="send" type="button">${L('Gönder', 'Send', '发送')}</button><button class="btn ghost" data-act="stopgen" type="button">${L('Durdur', 'Stop', '停止')}</button></div></div></div>`;
     addMsg('bot', P.lang === 'en'
-      ? `Hello! I am Teacher Yu. Let us chat in HSK ${P.level} Chinese — I will correct your sentences.`
+      ? `Hello! I am Teacher Yu. Let us chat in HSK ${P.level} Chinese — I will correct your sentences. Ask me about any site feature too (album, pearls, packs, flashcards, games), or give a short command like “open my album”.`
       : P.lang === 'zh'
-        ? `你好！我是鱼老师。我们用 HSK ${P.level} 级的汉语聊天吧，我会帮你改句子。`
-        : `Merhaba! Ben 鱼老师. HSK ${P.level} seviyesinde sohbet edelim; cümlelerini düzelteceğim.`);
+        ? `你好！我是鱼老师。我们用 HSK ${P.level} 级的汉语聊天吧，我会帮你改句子。也可以问我本站任何功能（卡册、珍珠、卡包、闪卡、游戏），或者说短命令“打开卡册”。`
+        : `Merhaba! Ben 鱼老师. HSK ${P.level} seviyesinde sohbet edelim; cümlelerini düzelteceğim. Sitenin herhangi bir özelliğini de sorabilirsin (albüm, inciler, paketler, flashcard, oyunlar) ya da “kart albümünü aç” gibi kısa komutlar verebilirsin.`);
     chat.forEach((m) => addMsg(m.role === 'user' ? 'me' : 'bot', m.content));
     mountFloat();
   }
@@ -2397,9 +2777,48 @@ const hskModule = (() => {
   let floatOpen = false, miniBusy = false, miniCtl = null;
   const miniChat = [];
   function miniGreeting() {
-    if (P.lang === 'en') return 'Hi! Ask me anything while you study — vocabulary, grammar or a sentence.';
-    if (P.lang === 'zh') return '你好！学习中有问题随时问我：词语、语法或句子都可以。';
-    return 'Merhaba! Ders sırasında bana istediğin zaman soru sorabilirsin: kelime, gramer veya cümle.';
+    if (P.lang === 'en') return 'Hi! I am Teacher Yu, your offline assistant. Ask me about a word, grammar or a sentence — or any site feature: card album, pearls, packs, flashcards, games, fish tank, settings. You can also give short commands like “open my album”, “buy a pack”, “open games”.';
+    if (P.lang === 'zh') return '你好！我是鱼老师，你的离线助手。可以问我词语、语法、句子，也可以问本站任何功能：卡册、珍珠、卡包、闪卡、游戏、鱼缸、设置。还可以说短命令：“打开卡册”“买卡包”“打开游戏”。';
+    return 'Merhaba! Ben 鱼老师, çevrimdışı asistanın. Kelime, gramer veya cümle sorabilirsin; sitenin her özelliğini de sorabilirsin: kart albümü, inciler, paketler, flashcard, oyunlar, akvaryum, ayarlar. Kısa komut da verebilirsin: “kart albümünü aç”, “paket al”, “oyunları aç”.';
+  }
+  function syncFloat() {
+    if (typeof document === 'undefined') return;
+    const wrap = document.getElementById('aiFloat');
+    if (!wrap) return;
+    const btn = wrap.querySelector('.ai-float-btn');
+    const title = document.getElementById('aiFloatTitle');
+    const close = wrap.querySelector('.ai-float-x');
+    const input = document.getElementById('aiFloatInput');
+    const send = wrap.querySelector('[data-act="floatSend"]');
+    const panel = document.getElementById('aiFloatPanel');
+    const ph = P.lang === 'en' ? 'Ask anything or give a command…' : P.lang === 'zh' ? '问任何问题，或输入命令…' : 'Bir şey sor ya da komut ver…';
+    if (btn) { btn.setAttribute('aria-label', L('鱼老师 hızlı soru', 'Teacher Yu quick ask', '鱼老师快捷问答')); btn.setAttribute('aria-expanded', String(!!floatOpen)); }
+    if (title) title.textContent = '鱼老师 · ' + L('Hızlı soru', 'Quick ask', '快捷问答');
+    if (close) close.setAttribute('aria-label', L('Kapat', 'Close', '关闭'));
+    if (input) { input.placeholder = ph; input.setAttribute('aria-label', L('鱼老师 hızlı soru', 'Teacher Yu quick ask', '鱼老师快捷问答')); }
+    if (send) send.textContent = L('Gönder', 'Send', '发送');
+    if (panel) panel.hidden = !floatOpen;
+  }
+  function floatClick(e) {
+    const t = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!t) return;
+    const act = t.getAttribute('data-act');
+    if (act === 'floatToggle') {
+      floatOpen = !floatOpen;
+      syncFloat();
+      if (floatOpen) { renderMiniLog(); const i = $('aiFloatInput'); if (i) { try { i.focus(); } catch (err) { /* ignore */ } } }
+    } else if (act === 'floatClose') {
+      floatOpen = false;
+      syncFloat();
+    } else if (act === 'floatSend') {
+      const i = $('aiFloatInput'); if (i) { const v = i.value; i.value = ''; miniSend(v); }
+    } else return;
+    e.stopPropagation();
+  }
+  function floatKey(e) {
+    if (e.key === 'Escape' && floatOpen) { floatOpen = false; syncFloat(); return; }
+    if (e.key !== 'Enter' || e.isComposing) return;
+    if (e.target && e.target.id === 'aiFloatInput') { e.preventDefault(); const i = e.target; const v = i.value; i.value = ''; miniSend(v); }
   }
   function renderMiniLog() {
     const log = $('aiFloatLog');
@@ -2414,22 +2833,26 @@ const hskModule = (() => {
     }
     log.scrollTop = log.scrollHeight;
   }
+  /* The floating assistant lives on <body>, not inside #hskView, so it is
+     reachable on every screen of the site (home, games, lessons, album...). */
   function mountFloat() {
-    if (!root) return;
-    let wrap = $('aiFloat');
+    if (typeof document === 'undefined' || !document.body) return;
+    let wrap = document.getElementById('aiFloat');
     if (!wrap) {
       wrap = document.createElement('div');
       wrap.className = 'ai-float';
       wrap.id = 'aiFloat';
-      root.appendChild(wrap);
+      wrap.innerHTML = `<button class="ai-float-btn" data-act="floatToggle" type="button" aria-label="鱼老师" aria-expanded="false" aria-controls="aiFloatPanel">🐟<span>鱼老师</span></button>
+        <div class="ai-float-panel" id="aiFloatPanel" role="dialog" aria-label="鱼老师" hidden>
+          <div class="ai-float-head"><b id="aiFloatTitle">鱼老师 · ${L('Hızlı soru', 'Quick ask', '快捷问答')}</b><button class="ai-float-x" data-act="floatClose" type="button" aria-label="${L('Kapat', 'Close', '关闭')}">×</button></div>
+          <div class="ai-float-log" id="aiFloatLog" aria-live="polite"></div>
+          <div class="ai-float-in"><input id="aiFloatInput" maxlength="200" autocomplete="off" aria-label="鱼老师"><button class="btn small" data-act="floatSend" type="button">${L('Gönder', 'Send', '发送')}</button></div>
+        </div>`;
+      wrap.addEventListener('click', floatClick);
+      wrap.addEventListener('keydown', floatKey);
     }
-    const ph = P.lang === 'en' ? 'Ask a quick question…' : P.lang === 'zh' ? '快速提问…' : 'Hızlı soru sor…';
-    wrap.innerHTML = `<button class="ai-float-btn" data-act="floatToggle" type="button" aria-label="鱼老师">🐟<span>鱼老师</span></button>
-      <div class="ai-float-panel" id="aiFloatPanel"${floatOpen ? '' : ' hidden'}>
-        <div class="ai-float-head"><b>鱼老师 · ${L('Hızlı soru', 'Quick ask', '快捷问答')}</b><button class="ai-float-x" data-act="floatClose" type="button" aria-label="${L('Kapat', 'Close', '关闭')}">×</button></div>
-        <div class="ai-float-log" id="aiFloatLog"></div>
-        <div class="ai-float-in"><input id="aiFloatInput" placeholder="${esc(ph)}" maxlength="200" autocomplete="off"><button class="btn small" data-act="floatSend" type="button">${L('Gönder', 'Send', '发送')}</button></div>
-      </div>`;
+    if (wrap.parentNode !== document.body) document.body.appendChild(wrap);
+    syncFloat();
     renderMiniLog();
   }
   async function miniSend(text) {
@@ -2511,8 +2934,11 @@ const hskModule = (() => {
     }
     // Refresh the floating assistant's greeting when it has no real chat yet.
     if (miniChat.length === 1 && miniChat[0].role === 'assistant') miniChat[0].content = miniGreeting();
+    // The quick-ask widget lives on <body>; keep its labels in the new language
+    // even before the HSK view has ever been opened.
+    mountFloat();
     // The language can change from the general settings before the HSK view has
-    // ever been opened; there is nothing rendered to refresh yet.
+    // ever been opened; there is nothing else rendered to refresh yet.
     if (!root) return;
     // Re-render whatever section is open so the change is visible everywhere.
     if (view === 'lesson' && lastLesson) openLesson(lastLesson);
@@ -2682,9 +3108,6 @@ const hskModule = (() => {
       else if (d.act === 'again') start(run.kind);
       else if (d.act === 'send') { const i = $('aiInput'); const v = i.value; i.value = ''; send(v); }
       else if (d.act === 'stopgen') { if (ctl) ctl.abort(); }
-      else if (d.act === 'floatToggle') { floatOpen = !floatOpen; const p = $('aiFloatPanel'); if (p) p.hidden = !floatOpen; if (floatOpen) { renderMiniLog(); const i = $('aiFloatInput'); if (i) i.focus(); } }
-      else if (d.act === 'floatClose') { floatOpen = false; const p = $('aiFloatPanel'); if (p) p.hidden = true; }
-      else if (d.act === 'floatSend') { const i = $('aiFloatInput'); if (i) { const v = i.value; i.value = ''; miniSend(v); } }
       else if (d.act === 'clear') { P.wrong = []; save(); menu(); }
       else if (d.act === 'savekey') saveKey();
       else if (d.act === 'savemodel') saveModel();
@@ -2738,11 +3161,26 @@ const hskModule = (() => {
       }
       if (e.key !== 'Enter' || e.isComposing) return;
       if (e.target.id === 'aiInput') { e.preventDefault(); const b = root.querySelector('[data-act="send"]'); if (b) b.click(); }
-      if (e.target.id === 'aiFloatInput') { e.preventDefault(); const b = root.querySelector('[data-act="floatSend"]'); if (b) b.click(); }
     };
   }
 
-  return { open, openReview, stop, answer, quiz, correctSentence, setLang, P, DATA };
+  /* Navigation targets used by the offline guide (`hskModule.go`). */
+  function go(target) {
+    if (!target) return false;
+    const t = String(target);
+    if (t === 'review') { openReview(); return true; }
+    if (t === 'menu' || t === 'hsk') { open(); return true; }
+    open();
+    if (t === 'grammar') openGrammar();
+    else if (t === 'bank') openBank();
+    else if (t === 'hanzi') openHanzi();
+    else if (t === 'lessons') openLessons();
+    else if (t === 'chat') openChat();
+    else return false;
+    return true;
+  }
+
+  return { open, openReview, stop, answer, quiz, correctSentence, setLang, P, DATA, setNavigator, tryNavigate, mountFloat, go };
 })();
 
 // ---------- screens ----------
@@ -2786,6 +3224,7 @@ function refreshLang() {
   }
   showView(mode === 'title' ? 'game' : mode);
   if (mode === 'game' || mode === 'title') { ui.el.levelChip.dataset.level = ''; }
+  if (hskModule && hskModule.mountFloat) hskModule.mountFloat();
 }
 function showView(next) {
   mode = next === 'game' ? 'title' : next;
@@ -2966,9 +3405,49 @@ $('goHsk').onclick = () => hskModule.open();
 $('goAlbum').onclick = () => openAlbum();
 $('brandHome').onclick = () => goHome();
 $('titleBack').onclick = () => openGames();
+
+/* Route the assistant's navigation commands to the real screens. */
+hskModule.setNavigator((target) => {
+  if (!target) return false;
+  if (target === 'home') { goHome(); return true; }
+  if (target === 'catalog') { openCatalog(); return true; }
+  if (target === 'games') { openGames(); return true; }
+  if (target === 'tank') { openTank(); return true; }
+  if (target === 'album') { openAlbum(); return true; }
+  if (target === 'pack' || target === 'food' || target === 'data') {
+    openAlbum();
+    if (window.KP && KP.openPanel) { KP.openPanel(target); return true; }
+    return false;
+  }
+  if (target.indexOf('game:') === 0) {
+    const gmode = target.slice(5);
+    if (!(window.KP && KP.games && KP.games.play)) return false;
+    openGames();
+    KP.games.play(gmode);
+    return true;
+  }
+  if (target.indexOf('lang:') === 0) {
+    const v = target.slice(5);
+    if (v !== 'tr' && v !== 'en' && v !== 'zh') return false;
+    hskModule.setLang(v);
+    return true;
+  }
+  if (target.indexOf('theme:') === 0) {
+    const v = target.slice(6);
+    if (v !== 'light' && v !== 'dark') return false;
+    setTheme(v);
+    return true;
+  }
+  return hskModule.go(target);
+});
+
 renderHome();
 applyI18n();
 showView('home');
+// The HSK module keeps its own saved language; adopt the site-wide one so the
+// floating assistant and the page always start in the same language.
+try { hskModule.setLang(getLang(), { persist: false }); } catch (e) { /* keep module default */ }
+hskModule.mountFloat();
 
 const renderLevels = () => ui.renderLevels(selectedLevel, (lvl) => { selectedLevel = lvl; renderLevels(); });
 renderLevels();

@@ -686,6 +686,10 @@
   }
 
   KP.render = render;
+  KP.openPanel = function (type) {
+    if (type !== 'pack' && type !== 'food' && type !== 'data') return;
+    openPanel(type);
+  };
   KP.stop = function () { state.modalId = null; state.panel = null; };
   KP.homeSummary = homeSummary;
   KP.syncHome = syncHome;

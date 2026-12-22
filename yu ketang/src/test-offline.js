@@ -2,6 +2,19 @@
 const fs = require('fs');
 const path = require('path');
 
+// The offline brain lives inside js/19-app.js as the `hskModule` IIFE. Extract it
+// the same way the browser does (tested against the real file, not a copy).
+const here = __dirname;
+const dataJs = fs.readFileSync(path.join(here, '..', 'data', 'yu-data.js'), 'utf8');
+const strokesJs = fs.readFileSync(path.join(here, '..', 'js', 'data', 'strokes-hsk.js'), 'utf8');
+const appJs = fs.readFileSync(path.join(here, '..', 'js', '19-app.js'), 'utf8');
+const modStart = appJs.indexOf('const hskModule = (() => {');
+const retIdx = appJs.indexOf('return { open, openReview, stop, answer, quiz, correctSentence, setLang, P, DATA, setNavigator', modStart);
+const endMark = '\n})();';
+const modEnd = appJs.indexOf(endMark, retIdx);
+if (modStart < 0 || retIdx < 0 || modEnd < 0) throw new Error('hskModule not found in js/19-app.js');
+const modJs = appJs.slice(modStart, modEnd + endMark.length);
+
 global.window = {};
 global.localStorage = { getItem: () => null, setItem: () => {} };
 global.document = { getElementById: () => null, createElement: () => ({ classList: { add() {} } }) };
@@ -9,11 +22,14 @@ global.$ = () => null;
 global.showView = () => {};
 global.leaveAll = () => {};
 global.miniOpt = { onCard: () => ({}) };
-
-const here = __dirname;
-const dataJs = fs.readFileSync(path.join(here, '..', 'data', 'yu-data.js'), 'utf8');
-const strokesJs = fs.readFileSync(path.join(here, '..', 'js', 'data', 'strokes-hsk.js'), 'utf8');
-const modJs = fs.readFileSync(path.join(here, 'hsk-module.js'), 'utf8');
+// Album / profile bridges supplied by the outer app scripts.
+global.kpProfile = () => (global.window.KP && global.window.KP.profile) || null;
+global.kpReview = () => (global.window.KP && global.window.KP.review) || null;
+global.pearlLesson = () => 0;
+global.pearlGrammar = () => {};
+global.pearlWord = () => {};
+global.pearlDaily = () => {};
+global.noteFishCopy = () => {};
 
 let hsk;
 eval(dataJs + '\n' + strokesJs + '\n' + modJs + '\n;global.__hsk = hskModule;');
@@ -123,6 +139,90 @@ const dialogNoEn = [];
 for (const l of lessons) for (const d of l.dialog || []) if (!d.en) dialogNoEn.push(l.id);
 check('dialog lines have English', dialogNoEn.length === 0, dialogNoEn.slice(0, 8).join(','));
 
+
+// ---------- offline site guide (features Q&A + navigation commands) ----------
+// Every major feature must be answerable offline in all three UI languages,
+// and plain questions must NEVER fire a navigation command.
+const featureQuestions = [
+  ['tr', 'kart albümü nedir?', ['978', 'HSK 1–3', 'çerçeve']],
+  ['tr', 'flashcard nasıl çalışır?', ['3B', 'ustalık', 'yıldız']],
+  ['tr', 'kart paketi nedir?', ['100 inci', '5 kelime kartı', 'Gümüş']],
+  ['tr', 'nadirlik oranları nedir?', ['Bronz', 'Elmas', '%45', '%4']],
+  ['tr', 'inci nasıl kazanılır?', ['İnci', '20', '30']],
+  ['tr', 'günlük hedef nedir?', ['30 doğru', '+30']],
+  ['tr', 'balık yemi nedir?', ['60 inci', '+8']],
+  ['tr', 'kelime oyunları neler?', ['8 mod', 'Günlük görev', 'Hafıza']],
+  ['tr', 'balık oyunları nedir?', ['Ton balığı', 'balık kartı', 'Akvaryumum']],
+  ['tr', 'hanzi nasıl öğrenilir?', ['Hanzi Öğretimi', 'vuruş']],
+  ['tr', 'gramer nedir?', ['77', 'gramer']],
+  ['tr', 'pinyin dersleri nedir?', ['53', 'ders']],
+  ['tr', 'veri yedeği nasıl alınır?', ['yedek', 'JSON']],
+  ['tr', 'tema nasıl değişir?', ['Ayarlar', 'tema']],
+  ['tr', 'hsk 4 var mı?', ['HSK 1–3', 'HSK 4–6']],
+  ['tr', 'sen kimsin?', ['çevrimdışı', '鱼老师']],
+  ['en', 'what is the card album?', ['978', 'plain paper', 'rarity frame']],
+  ['en', 'how do flashcards work?', ['flip', 'mastery']],
+  ['en', 'how do I earn pearls?', ['Pearls', 'card pack', '30']],
+  ['en', 'what are word mini games?', ['8 modes', 'Daily challenge']],
+  ['en', 'how many words', ['978', 'HSK 1–3']],
+  ['zh', '卡册是什么？', ['978', 'HSK 1–3', '边框']],
+  ['zh', '闪卡怎么复习？', ['闪卡', '3B'.replace('3B', '3D')]],
+  ['zh', '珍珠怎么获得？', ['珍珠', '30']],
+  ['zh', '词语小游戏有哪些？', ['8 种', '每日挑战']],
+];
+const navSeen = [];
+hsk.setNavigator((t) => { navSeen.push(t); return true; });
+for (const [lang, q, needles] of featureQuestions) {
+  navSeen.length = 0;
+  const out = hsk.answer(q, { level: 2, lang });
+  check(`feature ${lang} ${q}`, needles.every((n) => out.includes(n)) && navSeen.length === 0, `nav=${navSeen.join(',')} :: ${out.slice(0, 140)}`);
+}
+
+// Navigation commands must hit the right target and answer in the user's language.
+const navCases = [
+  ['tr', 'kart albümünü aç', 'album'],
+  ['tr', 'paket al', 'pack'],
+  ['tr', 'balık yemi panelini aç', 'food'],
+  ['tr', 'verilerimi yedekle', 'data'],
+  ['tr', 'kartları tekrar et', 'review'],
+  ['tr', 'oyunları aç', 'games'],
+  ['tr', 'survival oyna', 'game:survival'],
+  ['tr', 'hafıza oyununu başlat', 'game:memory'],
+  ['tr', 'akvaryumumu aç', 'tank'],
+  ['tr', 'gramer kursunu aç', 'grammar'],
+  ['tr', 'sözlük aç', 'bank'],
+  ['tr', 'hanzi öğretimini aç', 'hanzi'],
+  ['tr', 'pinyin dersleri aç', 'catalog'],
+  ['tr', '鱼老师 aç', 'hsk'],
+  ['tr', 'ana sayfaya git', 'home'],
+  ['tr', 'dili ingilizceye çevir', 'lang:en'],
+  ['tr', 'türkçe çevir', 'lang:tr'],
+  ['tr', 'koyu temaya geç', 'theme:dark'],
+  ['en', 'open my album', 'album'],
+  ['en', 'buy a pack', 'pack'],
+  ['en', 'switch to chinese', 'lang:zh'],
+  ['en', 'light mode', 'theme:light'],
+  ['zh', '打开卡册', 'album'],
+  ['zh', '打开游戏', 'games'],
+  ['zh', '切换到英语', 'lang:en'],
+  ['zh', '切换到土耳其语', 'lang:tr'],
+];
+for (const [lang, q, want] of navCases) {
+  navSeen.length = 0;
+  const out = hsk.answer(q, { level: 2, lang });
+  const ok = typeof out === 'string' && out.length > 0 && navSeen[0] === want;
+  check(`nav ${lang} ${q} → ${want}`, ok, `got=${navSeen.join(',')} :: ${String(out).slice(0, 100)}`);
+}
+
+// Commands without a navigator (e.g. before boot) must fall back to info, not crash.
+hsk.setNavigator(null);
+const noNav = hsk.answer('paket al', { level: 1, lang: 'tr' });
+check('no navigator falls back', typeof noNav === 'string' && noNav.length > 0, String(noNav).slice(0, 80));
+check('module exports', ['open', 'openReview', 'stop', 'answer', 'quiz', 'correctSentence', 'setLang', 'setNavigator', 'tryNavigate', 'mountFloat', 'go'].every((k) => k in hsk));
+
+// Greeting and online persona mention site features.
+check('greeting mentions features', /albüm|paket/.test(hsk.answer('merhaba', { level: 1, lang: 'tr' })));
+check('english greeting mentions features', /album|pack/.test(hsk.answer('hello', { level: 1, lang: 'en' })));
 
 console.log(fails ? `\n${fails} FAILURES` : '\nALL PASS');
 process.exit(fails ? 1 : 0);

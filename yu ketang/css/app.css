@@ -1160,7 +1160,7 @@ details.ai-gcard summary span { color: var(--jade-deep); font-weight: 700; }
 .ai-brow em { font-style: normal; color: var(--ink-soft); font-size: 14px; }
 .ai-brow i { font-style: normal; color: var(--koi); font-size: 12px; }
 @media (max-width: 640px) { .ai-lessons { grid-template-columns: 1fr; } .ai-words { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ai-brow { grid-template-columns: 70px 1fr; } .ai-brow em, .ai-brow i { display: none; } }
-.ai-float { position: fixed; right: 18px; bottom: 18px; z-index: 80; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.ai-float { position: fixed; right: 18px; bottom: 18px; z-index: 100; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .ai-float-btn { font: inherit; font-weight: 700; cursor: pointer; border: 0; border-radius: 999px; padding: 10px 16px; background: var(--jade); color: #fff; box-shadow: 0 10px 24px -10px rgba(31,42,46,0.55); display: inline-flex; align-items: center; gap: 7px; }
 .ai-float-btn:hover { filter: brightness(1.05); }
 .ai-float-panel { width: min(360px, calc(100vw - 28px)); max-height: min(72vh, 540px); background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 18px 40px -18px rgba(31,42,46,0.55); display: flex; flex-direction: column; overflow: hidden; }
@@ -1174,7 +1174,7 @@ details.ai-gcard summary span { color: var(--jade-deep); font-weight: 700; }
 .ai-float-msg.me { background: var(--jade); color: #fff; align-self: flex-end; }
 .ai-float-in { display: flex; gap: 6px; padding: 8px; border-top: 1px solid var(--line); }
 .ai-float-in input { flex: 1; min-width: 0; font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
-@media (max-width: 640px) { .ai-float { right: 10px; bottom: 10px; } .ai-float-panel { width: calc(100vw - 20px); } }
+@media (max-width: 640px) { .ai-float { right: 10px; bottom: 10px; } .ai-float-panel { width: min(360px, calc(100vw - 20px)); } }
 .hz-search { width: 100%; font: inherit; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); }
 .hz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 8px; max-height: 54vh; overflow: auto; padding: 4px; }
 .hz-cell { font: inherit; cursor: pointer; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink); padding: 10px 4px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }

@@ -9,7 +9,7 @@ Bu sürüm, Claude olmadan da çalışır. Varsayılan olarak **tamamen çevrimd
    - `data/yu-data.js` (978 kelime + 77 gramer noktası + 53 ders)
    - `css/base.css`, `css/app.css`
    - `js/data/strokes-hsk.js` (笔顺 geometrisi)
-   - `album/` (我的卡册: `kp-config.js`, `kp-vocab.js`, `kp-cards.js`, `kp-review.js`, `kp-profile.js`, `kp-packs.js`, `kp-album.js`, `kp.css`)
+   - `album/` (我的卡册 + kelime mini oyunları: `kp-config.js`, `kp-vocab.js`, `kp-cards.js`, `kp-review.js`, `kp-profile.js`, `kp-packs.js`, `kp-album.js`, `kp-games.js`, `kp.css`)
 2. HTML dosyasına çift tıkla. `file://` üzerinden çalışır, sunucu gerekmez; alt klasörler HTML'in yanında olmalıdır.
 3. Uygulama **ana ekranla** açılır (拼音课堂, 小游戏, 鱼老师 · AI 智能体, 我的卡册, 我的鱼缸). AI 智能体 ekranına **去练习** düğmesiyle, derslere **进入课堂** ile, karta **去翻卡** ile geçilir; her ekrandan sağ üstteki **返回首页** ile ana ekrana dönülür.
 
@@ -40,7 +40,8 @@ Dil ve tema tercihi `localStorage`'da (`yu-lang`, `tone-fishing-theme`) tutulur;
 - **小游戏 · 汉字忍者** — 小游戏 hub'ında Fruit Ninja tarzı vuruş sırası oyunu. Para keseleri sağdan sola uçar ve ortada durur; üzerindeki hanziyi fare, parmak veya kalemle doğru sırada çizince kese yarılır ve altınlar saçılır. 3 can, sonsuz tur; puan = vuruş × 10 × kombo (en fazla ×1.5), her seviyenin en iyi puanı saklanır. Kolay HSK 1 (248 karakter, soluk çizgi + başlangıç noktası + numaralar), Normal HSK 1-2 (371, yalnızca başlangıç noktası), Zor HSK 1-3 (653, ipucu yok). HUD'da ses aç/kapat düğmesi vardır.
 - **词语练习** — HSK 1/2/3 kelime testi (5 soru). Anlam, pinyin, karakter ve ölçü sözcüğü soruları karışık gelir.
 - **语法练习** — HSK 1/2/3 gramer testi (5 soru).
-- **鱼老师 hızlı soru** — Sağ alttaki 🐟 düğmesi her ekranda açılır; ders, sözlük veya pratik sırasında anlık soru sorabilirsin. Bağlı API varsa onu, yoksa çevrimdışı motoru kullanır.
+- **词语小游戏 (Kelime Oyunları)** — 小游戏 sayfasının üstünde, balık oyunlarının yanında 8 kelime modu: Anlamı seç, Pinyin seç, Ters çevir (anlamdan karaktere), Hayatta kal (süre her doğruda kısalır, en az 3 sn), Günlük görev (günde bir kez 10 karışık soru, hepsi doğruysa +50 inci), Hafıza (6 çift), Kelime avı (benzer karakterler arasından doğru hanziyi bul) ve Boşluk doldurma (ders diyaloglarından cümleler). HSK 1–3 kelimeleriyle oynanır: 10 soru, 3 can, soru başına 15 sn. Her doğru HSK 1/2/3'te 3/4/6 inci, 3'lük seriden sonra +1/+1/+2 bonus verir; yanlış cevap inci kaybettirmez. Doğrular günlük hedefe sayılır. Yalnızca inci verir; balık kartı veya kelime kartı vermez.
+- **鱼老师 hızlı soru** — Sağ alttaki 🐟 düğmesi **her ekranda** (ana sayfa, ders, albüm, kart paketi paneli, oyunlar, mini oyunlar, akvaryum, 鱼老师) açılır ve sayfa değişince kaybolmaz. Çevrimdışıyken bile HSK 1–3 kelime/gramer/soru düzeltmesinin yanında **sitenin her özelliğini** (kart albümü, nadirlikler ve oranlar, paket, kopya birleşimi, inci kazanma, günlük hedef, balık yemi, flashcard tekrarı, kelime/balık oyunları, hanzi, gramer, dersler, veri yedeği, ayarlar) üç dilde açıklar. Kısa komutlarla sayfaları da açar: `kart albümünü aç`, `paket al`, `balık yemi`, `verilerimi yedekle`, `kartları tekrar et`, `oyunları aç`, `survival oyna`, `akvaryumumu aç`, `gramer kursunu aç`, `sözlük aç`, `hanzi öğretimini aç`, `pinyin dersleri aç`, `ana sayfaya git`, `dili ingilizceye çevir`, `koyu temaya geç` (İngilizce ve Çince karşılıkları da var). Bağlı API varsa online model kullanılır ve yönlendirme komutları yine site tarafından işlenir; API'ye ulaşılamazsa çevrimdışı motora döner.
 - **问问鱼老师** — Türkçe, İngilizce veya Çince yazabilirsin:
   - `苹果 ne demek?` → kelime kartı (pinyin, Türkçe anlam, ölçü sözcüğü)
   - `pingguo` → pinyin ile arama
@@ -51,7 +52,7 @@ Dil ve tema tercihi `localStorage`'da (`yu-lang`, `tone-fishing-theme`) tutulur;
   - `我昨天去了商店买东西很多` → cümle düzeltmesi + gerekçe
   - `bana soru sor` → pratik yönlendirmesi
 
-Her doğru cevap bir **鱼卡** kazandırır; yanlışlar **错题本**'e düşer ve sonraki turlarda öne alınır.
+Her doğru cevap **inci** kazandırır; yanlışlar **错题本**'e düşer ve sonraki turlarda öne alınır.
 
 ## Gemini (ücretsiz, isteğe bağlı)
 
@@ -149,7 +150,7 @@ node src/test-offline.js
 | `js/data/strokes-hsk.js` | Üretilen 654 karakterlik 笔顺 geometrisi (653 HSK + 永) |
 | `js/data/hanzi-strokes.js` | 汉字忍者 için hanzi vuruş geometrisi (üretilmiş) |
 | `build.py` | Veri üretici (kelime, gramer, ders birleştirme) |
-| `src/hsk-module.js` | AI modülünün test kaynağı (`src/test-offline.js` bunu okur) |
+| `src/hsk-module.js` | Eski AI modülü kopyası (artık kullanılmıyor; `src/test-offline.js` modülü doğrudan `js/19-app.js` içinden çıkarır) |
 | `src/grammar.json` | Gramer bankası |
 | `src/lessons.json` | Ders programı (30 temalı ders; Türkçe + İngilizce başlık/hedef/diyalog) |
 | `src/tr_*.json` | Türkçe karşılıklar |
@@ -190,6 +191,7 @@ node src/test-offline.js
 | `album/kp-profile.js` | `yuketang.profile.v1`: inci, günlük hedef, balık XP'si, tek seferlik ödüller, dışa/içe aktarma |
 | `album/kp-packs.js` | 5 kartlık paket: seviye ağırlığı, nadirlik zarı, gümüş garantisi, kopyaları ekleme |
 | `album/kp-album.js` | 我的卡册 ekranı: cüzdan, kart tekrarı şeridi, sekmeler, ızgara, ilerleme, detay sayfası, paket/yem/veri panelleri |
+| `album/kp-games.js` | Kelime Oyunları: 8 mod, HSK 1/2/3 seviye seçimi, günlük görev tohumu, inci ödülleri |
 | `album/kp.css` | Yalnızca `kp-` önekli albüm stilleri |
 
 `album/` dosyaları `js/19-app.js`'ten **sonra** yüklenir; `window.YU` köprüsü ve `KP` ad alanı olmadan çalışmazlar.
@@ -197,5 +199,6 @@ node src/test-offline.js
 ## Çevrimdışı motorun sınırları
 
 - Yalnızca HSK 1–3 kapsamındaki 978 kelime ve 77 gramer noktası.
+- Çevrimdışıyken site rehberi de çalışır: 19 özellik başlığı (albüm, paket, nadirlik, günlük hedef, balık yemi, kelime/balık oyunları, flashcard, hanzi, gramer, dersler, veri, ayarlar, AI vb.) üç dilde yanıtlanır ve kısa komutlar gerçek ekranları açar. Komutlar yalnızca açık emir kipinde çalışır; “kart albümü nedir?” gibi sorular bilgi yanıtı alır.
 - Cümle düzeltmesi yaygın kalıplarla sınırlıdır (比 + 很, 没…了, 不有, 是 + sıfat, 得/地 karışması, 太…了, ölçü sözcüğü uyumu, 把 cümlesinde tamamlayıcı vb.). Serbest metin çevirisi yapmaz.
 - Gemini seçiliyse serbest sohbet ve yeni soru üretimi için model kullanılır; model yanıt veremezse çevrimdışı yanıt devreye girer.
