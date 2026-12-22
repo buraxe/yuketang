@@ -122,19 +122,13 @@ node src/test-offline.js        # çevrimdışı motoru ve soru üretimini test 
 
 ### Gömülü 小游戏 (tone-fishing)
 
-Ana HTML'deki 小游戏 hub'ı ve **汉字忍者** oyunu `../tone-fishing` kaynağından gelir; oyun kodu değişince tek dosyalı paket yeniden üretilir ve ilgili dosyalara aktarılır:
+Ana HTML'deki 小游戏 hub'ı ve **汉字忍者** oyunu eskiden `../tone-fishing` kaynağından üretilip şu dosyalara aktarılırdı: `js/12-fish.js`, `js/17-hanzi-ninja.js`, `js/18-games.js`, `js/11-clips.js` (ses/klip katmanı) ve `js/data/syllable-audio.js`. `tone-fishing` kaynak klasörü artık depoda değildir; bu dosyalar doğrudan `yu ketang/js/` altında düzenlenir. Değişiklikten sonra:
 
 ```powershell
-cd ..\tone-fishing
-node tools/build.mjs          # dist/tone-fishing.html
-# üretilen script bloğunu şu dosyalara aktar:
-#   js/12-fish.js, js/17-hanzi-ninja.js, js/18-games.js,
-#   js/11-clips.js (ses/klip katmanı), js/data/syllable-audio.js
-cd ..\yu ketang
 node src/test-offline.js
 ```
 
-汉字忍者 verisi `tone-fishing/tools/build-hanzi-data.mjs` ile üretilir: `js/data/hanziGameData.js` içinde 653 karakterin 12 noktalı vuruş medyanları, yalnızca HSK 1'in 248 karakteri için dış çizgiler ve kümülatif seviye havuzları bulunur. Kaynak hanzi-writer-data 2.0.1'dir (Arphic Public License); varsayılan paket yolu `%TEMP%\opencode\hwd\package`, başka bir yol ilk argüman olarak verilebilir.
+汉字忍者 verisi eskiden `tone-fishing/tools/build-hanzi-data.mjs` ile üretilirdi; çıktı `js/data/hanziGameData.js` içinde 653 karakterin 12 noktalı vuruş medyanları, yalnızca HSK 1'in 248 karakteri için dış çizgiler ve kümülatif seviye havuzları olarak hazır durur. Kaynak hanzi-writer-data 2.0.1'dir (Arphic Public License).
 
 ## Dosyalar
 
