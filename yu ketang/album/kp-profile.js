@@ -31,6 +31,7 @@
       fish: {},                                         // fish id -> { xp }
       seen: { words: {}, grammar: {}, lessons: {} },    // one-time rewards
       daily: { day: '', count: 0, claimed: false },
+      dailyGame: '',                                    // last day the daily word-game was cleared
       fishSeeded: false,
       stats: { earned: 0, packs: 0, food: 0 },
     };
@@ -69,6 +70,7 @@
       count: int(d.count, 0),
       claimed: !!d.claimed,
     };
+    p.dailyGame = typeof raw.dailyGame === 'string' ? raw.dailyGame : '';
     p.fishSeeded = !!raw.fishSeeded;
     var st = raw.stats && typeof raw.stats === 'object' ? raw.stats : {};
     p.stats = {
@@ -317,6 +319,13 @@
     return { ok: true, cards: KP.cards.summary(cards), pearls: load().pearls };
   }
 
+  function dailyGameDone() { return load().dailyGame === today(); }
+  function markDailyGame() {
+    var p = load();
+    p.dailyGame = today();
+    save(p);
+  }
+
   KP.profile = {
     key: KEY,
     blank: blank,
@@ -330,6 +339,8 @@
     awardWord: awardWord,
     tickDaily: tickDaily,
     dailyInfo: dailyInfo,
+    dailyGameDone: dailyGameDone,
+    markDailyGame: markDailyGame,
     fishLevel: fishLevel,
     fishLevelInfo: function (id) { return fishLevel(id); },
     feedFish: feedFish,

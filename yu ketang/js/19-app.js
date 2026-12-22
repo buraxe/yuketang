@@ -2780,7 +2780,10 @@ function refreshLang() {
   else if (mode === 'tank') openTank();
   else if (mode === 'album') { if (window.KP && KP.render) KP.render(); }
   else if (mode === 'lesson' && lesson.lesson) lesson.open(lesson.lesson);
-  else if (mode === 'mini') { /* mini games reload themselves */ }
+  else if (mode === 'mini') {
+    if (window.KP && KP.games && KP.games.isActive && KP.games.isActive()) KP.games.rerender();
+    /* the fish mini games reload themselves */
+  }
   showView(mode === 'title' ? 'game' : mode);
   if (mode === 'game' || mode === 'title') { ui.el.levelChip.dataset.level = ''; }
 }
@@ -2821,6 +2824,7 @@ function leaveAll() {
   ninjaGame.stop();
   oddGame.stop();
   hskModule.stop();
+  if (window.KP && KP.games && KP.games.stop) KP.games.stop();
   stopTank();
   if (window.KP && KP.stop) KP.stop();
 }

@@ -773,6 +773,8 @@ function renderGames(root, opt) {
   root.querySelectorAll('[data-listen]').forEach((b) => { b.onclick = () => opt.onListen(b.dataset.listen); });
   root.querySelectorAll('[data-odd]').forEach((b) => { b.onclick = () => opt.onOdd(b.dataset.odd); });
   root.querySelectorAll('[data-ninja]').forEach((b) => { b.onclick = () => opt.onNinja(b.dataset.ninja); });
+  /* Word mini games (KP.games) live in their own section of this hub. */
+  if (window.KP && KP.games && KP.games.mountHub) KP.games.mountHub(root);
 }
 
 /** Small money-pouch drawing used on the games hub card. */
