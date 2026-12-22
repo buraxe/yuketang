@@ -734,21 +734,18 @@ function renderGames(root, opt) {
         `每钓到一条鱼、每答对一题，都能得到一张鱼卡。鱼卡分五种：${RARITY_ORDER.map((r) => RARITY[r].name).join('、')}，越往后越难得。`)}</p>
       <div class="game-cards">
         <article class="game-card" style="--tc:${TONES[3].color}">
-          <span class="gc-tag mic">${tri('Konuş · mikrofon gerekir', 'Speak · microphone needed', '说 · 要用麦克风')}</span>
           <h3>${tri('Ton balığı', 'Tone fishing', '声调钓鱼')}</h3>
           <p>${tri('Karakteri oku: ton doğruysa olta güçlenir ve balığı yakalarsın. Üst üste yakalamak nadir kart şansını artırır!', 'Read the character: with the right tone the rod fills with power and you catch the fish. Streaks raise the odds of rare cards!', '看字读音：声调说对了，鱼竿蓄满力，就能钓到鱼。连续钓到，更容易得到稀有鱼卡！')}</p>
           <span class="gc-art">${[1, 2, 3, 4].map((k) => toneGlyphSVG(k, { width: 48, height: 26, stroke: 4, staff: false })).join('')}</span>
           <div class="gc-levels"><button type="button" class="btn" data-act="fishing">${tri('Balık tutmaya başla', 'Start fishing', '开始钓鱼')}</button></div>
         </article>
         <article class="game-card" style="--tc:${TONES[1].color}">
-          <span class="gc-tag">${tri('Dinle · mikrofon gerekmez', 'Listen · no microphone', '听 · 不用麦克风')}</span>
           <h3>${tri('Sesi yakala', 'Listen & net', '听声捞鱼')}</h3>
           <p>${tri('Bir hece dinle, doğru tonu taşıyan balığı yakala. Turda on balık. “Dört ton” daha çok nadir kart verir; hepsi doğruysa ödül kartı var.', 'Hear a syllable and net the fish with the right tone. Ten fish per round. “Four tones” gives better rare odds, and a perfect run earns a bonus card.', '听一个音节，捞起声调对的那条鱼。一局十条。“四个声调”更容易出稀有卡，全对还有奖励卡。')}</p>
           <span class="gc-art">${[1, 4].map((k) => `<span class="gc-fish">${fishSVG({ size: 46, color: TONES[k].color })}</span>`).join('')}</span>
           <div class="gc-levels">${['easy', 'pair', 'all'].map((id) => `<button type="button" class="btn ${id === 'all' ? '' : 'ghost'}" data-listen="${id}">${LISTEN_LEVELS[id].name}</button>`).join('')}</div>
         </article>
         <article class="game-card" style="--tc:${TONES[4].color}">
-          <span class="gc-tag">${tri('Dinle · mikrofon gerekmez', 'Listen · no microphone', '听 · 不用麦克风')}</span>
           <h3>${tri('Ünsüz ve ünlü yakala', 'Net initials & finals', '声母韵母捞鱼')}</h3>
           <p>${tri('Bir ünsüz ya da ünlü dinle, doğru yazılışı taşıyan balığı yakala. Ünsüzler söyleniş yerine göre gruplu, ünlüler tekten birleşiğe; hem kulak hem ağız çalışır.', 'Hear an initial or final and net the fish with the right spelling. Initials are grouped by where they are made; finals run from single to compound. Trains ears and mouth.', '听一个声母或韵母，捞起写法对的那条鱼。声母按发音部位分组，韵母从单韵母到复韵母，练耳朵也练口型。')}</p>
           <span class="gc-art"><span class="gc-letters"><b style="color:${TONES[4].color}">b</b><b style="color:${TONES[1].color}">a</b><b style="color:${TONES[2].color}">zh</b><b style="color:${TONES[3].color}">ü</b></span></span>
@@ -758,14 +755,12 @@ function renderGames(root, opt) {
           </div>
         </article>
         <article class="game-card" style="--tc:${TONES[2].color}">
-          <span class="gc-tag">${tri('Dinle · mikrofon gerekmez', 'Listen · no microphone', '听 · 不用麦克风')}</span>
           <h3>${tri('Farkı bul', 'Spot the odd one', '找不同')}</h3>
           <p>${tri('Üç balık birer ses okur; birinin tonu farklıdır, onu bul. “Farklı heceler” daha çok nadir kart verir; hepsi doğruysa ödül kartı var.', 'Three fish each say a sound; one has a different tone — find it. “Different syllables” gives better rare odds, and a perfect run earns a bonus card.', '三条鱼各读一个音，有一条的声调不一样，把它找出来。“不同的音节”更容易出稀有卡，全对还有奖励卡。')}</p>
           <span class="gc-art">${['#e2582f', '#0f8a8a', '#7a4fb0'].map((c) => fishSVG({ size: 40, color: c })).join('')}</span>
           <div class="gc-levels">${Object.entries(ODD_LEVELS).map(([id, L]) => `<button type="button" class="btn ${id === 'same' ? '' : 'ghost'}" data-odd="${id}">${L.name}</button>`).join('')}</div>
         </article>
         <article class="game-card ninja-card" style="--tc:${TONES[3].color}">
-          <span class="gc-tag">${tri('Çiz · mikrofon gerekmez', 'Draw · no microphone', '写 · 不用麦克风')}</span>
           <h3>${tri('汉字忍者', 'Hanzi Ninja', '汉字忍者')}</h3>
           <p>${tri('Para keseleri sağdan sola uçar. Merkezde durunca hanziyi doğru vuruş sırasıyla çiz: kese yarılır, altınlar saçılır. Çok vuruş, çok puan! Üç canın var.', 'Money pouches fly in from the right. When one stops at the centre, draw its character in the right stroke order to split it open and scatter the coins. More strokes, more points! You have three lives.', '钱袋从右往左飞来。停在中间时，按正确笔顺写出上面的汉字，就能劈开钱袋、撒出金币。笔画越多，得分越高！你有三条命。')}</p>
           <span class="gc-art ninja-art">${pouchSVG(58)}<i class="ninja-blade" aria-hidden="true"></i></span>
