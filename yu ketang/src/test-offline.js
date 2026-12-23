@@ -105,6 +105,26 @@ for (const e of hsk.DATA.v) {
 }
 check('all vocab have tr', bad.length === 0, bad.slice(0, 10).join(','));
 
+// Clean English glosses: no surname/abbreviation/variant/archaic senses from the
+// upstream dictionary, and key homograph readings match the HSK use.
+const dirtyGloss = hsk.DATA.v.filter((e) => /(\bsurname\b|abbr\. for|variant of|old variant|archaic|classical|literary|bound form|erhua|Taiwan pr\.|also written|also pr\.)/i.test(e.m || ''));
+check('English glosses are clean', dirtyGloss.length === 0, dirtyGloss.slice(0, 8).map((e) => e.s + ': ' + e.m).join(' | '));
+const keyReadings = {
+  '新': 'xīn', '能': 'néng', '的': 'de', '见': 'jiàn', '雨': 'yǔ', '远': 'yuǎn', '高中': 'gāo zhōng',
+  '只': 'zhǐ', '和': 'hé', '吧': 'ba', '边': 'biān', '东西': 'dōng xi', '给': 'gěi', '好': 'hǎo',
+  '好吃': 'hǎo chī', '告诉': 'gào su', '累': 'lèi', '胖': 'pàng', '骑': 'qí', '刷': 'shuā', '脏': 'zāng',
+  '哪': 'nǎ', '地方': 'dì fang', '卡': 'kǎ', '干': 'gān',
+};
+const badReadings = Object.keys(keyReadings).filter((s) => {
+  const e = hsk.DATA.v.find((x) => x.s === s);
+  return !e || e.p !== keyReadings[s];
+});
+check('key HSK pinyin readings', badReadings.length === 0, badReadings.join(','));
+const xin = hsk.DATA.v.find((e) => e.s === '新');
+const neng = hsk.DATA.v.find((e) => e.s === '能');
+check('新 means new, not Xinjiang', xin && xin.m === 'new; newly' && xin.tr === 'yeni', xin && JSON.stringify(xin));
+check('能 means can, not surname Neng', neng && !/surname/i.test(neng.m) && /can/.test(neng.m), neng && JSON.stringify(neng));
+
 // curriculum integrity
 const lessons = hsk.DATA.lessons || [];
 const vocab = new Set(hsk.DATA.v.map((e) => e.s));
