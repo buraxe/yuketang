@@ -813,7 +813,12 @@
     view = document.getElementById('miniView');
     if (!view) return;
     view.onclick = onViewClick;
-    start(mode, level);
+    var lv = +level;
+    if (!(lv >= 1 && lv <= 3)) lv = state.level >= 1 && state.level <= 3 ? state.level : 1;
+    start(mode, lv);
+    if (YU && typeof YU.navPush === 'function') {
+      try { YU.navPush({ v: 'mini', game: 'word', mode: mode, level: lv }); } catch (e) { /* ignore */ }
+    }
   }
 
   function onViewClick(e) {
@@ -822,6 +827,7 @@
     var s = session;
     var act = t.getAttribute('data-wg-act');
     if (act === 'back') {
+      if (YU && typeof YU.navBackTo === 'function' && YU.navBackTo('games')) return;
       if (YU && typeof YU.openGames === 'function') YU.openGames();
       return;
     }

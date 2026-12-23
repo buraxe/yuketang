@@ -439,7 +439,7 @@ window.KP = window.KP || {};
       params.delete('dev');
       var q = params.toString();
       var clean = location.pathname + (q ? '?' + q : '') + (location.hash || '');
-      history.replaceState(null, '', clean);
+      history.replaceState(history.state, '', clean);
     } catch (e) { /* file:// or older browser */ }
   }
 

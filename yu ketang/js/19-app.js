@@ -118,6 +118,9 @@ let mode = 'home'; // 'home' | 'catalog' | 'lesson' | 'title' | 'game' | 'games'
 let demoMode = false;
 let selectedLevel = 1;
 
+// ---------- in-app history (browser Back/Forward stays inside the app) ----------
+const nav = { ready: false, stack: [], i: 0, nid: 0, suppress: 0, gen: 0 };
+
 // ---------- per-browser settings (convenience only; the game works without storage) ----------
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -177,7 +180,7 @@ const lesson = new Lesson($('lessonView'), engine, {
   isMicOn: () => micOn,
   demoSpeak,
   onStartGame: () => openGame(),
-  onBackToList: () => openCatalog(),
+  onBackToList: () => { if (!navBackTo('catalog')) openCatalog(); },
   onOpenLesson: (id) => openLesson(id),
   onOpenTank: () => openTank(),
   onComplete: (id) => {
@@ -1837,8 +1840,19 @@ const hskModule = (() => {
   let hanziQuery = '', hanziLevel = 0, hanziChar = null, hzTimer = null, hanziSpeed = 1;
   let hzSlide = 0, hzDeckOpen = false;
   let view = 'menu', lastLesson = null;
+  let noNavPush = false;
   const chat = [];
   function stop() { if (ctl) { ctl.abort(); ctl = null; } busy = false; hzPause(); hanziChar = null; hzDeckOpen = false; }
+  /* Tell the outer history controller which 鱼老师 section is open. */
+  function hskPush(extra) {
+    if (noNavPush) return;
+    if (typeof navPush === 'function') navPush(Object.assign({ v: 'hsk' }, extra));
+  }
+  /* Back buttons prefer the browser's own Back when it lands on the target. */
+  function hskBack(target, fallback) {
+    if (typeof navBackTo === 'function' && navBackTo(target)) return;
+    fallback();
+  }
 
   function providerChips() {
     const labels = {
@@ -1983,6 +1997,7 @@ const hskModule = (() => {
       </div>
     </div>`;
     mountFloat();
+    hskPush({ hsk: 'menu' });
   }
 
   // ---------- course / lessons ----------
@@ -1999,6 +2014,7 @@ const hskModule = (() => {
   function openLessons() {
     stop();
     view = 'lessons';
+    hskPush({ hsk: 'lessons' });
     const done = LESSONS.filter((l) => isDone(l.id)).length;
     root.innerHTML = `<div class="ai-wrap">
       <div class="ai-card">
@@ -2024,6 +2040,7 @@ const hskModule = (() => {
     stop();
     view = 'lesson';
     lastLesson = id;
+    hskPush({ hsk: 'lesson', id: id });
     const words = lessonWords(l);
     const gs = lessonGrammar(l);
     const done = isDone(l.id);
@@ -2103,12 +2120,14 @@ const hskModule = (() => {
     if (!items.length) items.push(...quiz('vocab', l.l, 4));
     if (!items.length) { openLesson(id); return; }
     run = { kind: 'lesson', level: l.l, lesson: id, items: items.slice(0, 6), i: 0, ok: 0, note: '', locked: false };
+    hskPush({ hsk: 'lessonQuiz', id: id });
     question();
   }
 
   function openGrammar() {
     stop();
     view = 'grammar';
+    hskPush({ hsk: 'grammar' });
     const list = GRAMMAR.filter((g) => g.l === P.level);
     root.innerHTML = `<div class="ai-wrap">
       <div class="ai-card">
@@ -2130,6 +2149,7 @@ const hskModule = (() => {
   function openBank() {
     stop();
     view = 'bank';
+    hskPush({ hsk: 'bank' });
     const list = byLevel[P.level] || [];
     root.innerHTML = `<div class="ai-wrap">
       <div class="ai-card">
@@ -2187,6 +2207,7 @@ const hskModule = (() => {
     stop();
     view = 'hanzi';
     hanziChar = null;
+    hskPush({ hsk: 'hanzi' });
     root.innerHTML = `<div class="ai-wrap">
       <div class="ai-card hz-banner">
         <div><b>${esc(T('hzCourseTitle'))}</b><p class="ai-lead">${esc(T('hzCourseLead'))}</p></div>
@@ -2213,6 +2234,7 @@ const hskModule = (() => {
     stop();
     view = 'hanziChar';
     hanziChar = ch;
+    hskPush({ hsk: 'hanziChar', ch: ch });
     const info = hanziInfo(ch);
     const total = entry.strokes.length;
     let ghost = '', draw = '', dots = '';
@@ -2387,6 +2409,7 @@ const hskModule = (() => {
     view = 'hzlesson';
     hzDeckOpen = true;
     hzSlide = 0;
+    hskPush({ hsk: 'hzlesson' });
     renderHanziSlide();
   }
 
@@ -2593,6 +2616,7 @@ const hskModule = (() => {
     const rv = kpReview();
     const kp = window.KP;
     if (!rv || !kp || typeof kp.flashcard !== 'function') { menu(); return; }
+    hskPush({ hsk: 'flash' });
     const cfg = kp.CONFIG && kp.CONFIG.review;
     const limit = (cfg && cfg.session) || 10;
     const ids = rv.queue(limit, P.level).map((w) => w.id);
@@ -2632,6 +2656,7 @@ const hskModule = (() => {
     stop();
     view = 'quiz';
     if (!HAS_DATA) { menu(); return; }
+    hskPush({ hsk: 'quiz', kind: kind });
     ctl = new AbortController();
     const sig = ctl.signal;
     root.innerHTML = `<div class="ai-wrap"><div class="ai-card ai-load">${L('鱼老师 soruları hazırlıyor…', 'Teacher Yu is preparing questions…', '鱼老师正在出题…')}<div><button class="btn ghost small" data-act="menu" type="button">${L('İptal', 'Cancel', '取消')}</button></div></div></div>`;
@@ -2803,6 +2828,7 @@ const hskModule = (() => {
 
   function openChat() {
     view = 'chat';
+    hskPush({ hsk: 'chat' });
     const tag = P.provider === 'offline'
       ? L('Çevrimdışı', 'Offline', '离线')
       : P.provider === 'gemini' ? 'Gemini'
@@ -3030,16 +3056,20 @@ const hskModule = (() => {
     // ever been opened; there is nothing else rendered to refresh yet.
     if (!root) return;
     // Re-render whatever section is open so the change is visible everywhere.
-    if (view === 'lesson' && lastLesson) openLesson(lastLesson);
-    else if (view === 'lessons') openLessons();
-    else if (view === 'grammar') openGrammar();
-    else if (view === 'bank') openBank();
-    else if (view === 'hanzi') openHanzi();
-    else if (view === 'hanziChar' && hanziChar) openHanziChar(hanziChar);
-    else if (view === 'hzlesson') { hzDeckOpen = true; renderHanziSlide(); }
-    else if (view === 'quiz' && run) { if (run.kind === 'flash') flashQuestion(); else question(); }
-    else if (view === 'chat') openChat();
-    else menu();
+    // A language switch is not a navigation step in browser history.
+    noNavPush = true;
+    try {
+      if (view === 'lesson' && lastLesson) openLesson(lastLesson);
+      else if (view === 'lessons') openLessons();
+      else if (view === 'grammar') openGrammar();
+      else if (view === 'bank') openBank();
+      else if (view === 'hanzi') openHanzi();
+      else if (view === 'hanziChar' && hanziChar) openHanziChar(hanziChar);
+      else if (view === 'hzlesson') { hzDeckOpen = true; renderHanziSlide(); }
+      else if (view === 'quiz' && run) { if (run.kind === 'flash') flashQuestion(); else question(); }
+      else if (view === 'chat') openChat();
+      else menu();
+    } finally { noNavPush = false; }
   }
   // The general settings panel changes the site language and emits
   // `yu-lang`; the standalone game emits `tone-lang`. Follow both.
@@ -3135,7 +3165,9 @@ const hskModule = (() => {
 
   /* Called from the album's flashcard strip as well as from the menu. */
   function openReview() {
-    open();
+    // Skip the intermediate menu entry: Back from the review returns to where it started.
+    noNavPush = true;
+    try { open(); } finally { noNavPush = false; }
     startFlash();
   }
 
@@ -3169,21 +3201,21 @@ const hskModule = (() => {
       else if (d.go === 'hanzi') openHanzi();
       else if (d.go === 'hzlesson') openHanziLesson();
       else if (d.go) start(d.go);
-      else if (d.act === 'lessons') openLessons();
-      else if (d.act === 'lessonBack') openLesson(d.lesson);
+      else if (d.act === 'lessons') { if (navBackTo({ v: 'hsk', hsk: 'lessons' })) return; openLessons(); }
+      else if (d.act === 'lessonBack') { if (navBackTo({ v: 'hsk', hsk: 'lesson', id: d.lesson })) return; openLesson(d.lesson); }
       else if (d.act === 'lessonQuiz') lessonQuiz(d.lesson);
       else if (d.act === 'lessondone') markDone(d.lesson);
       else if (d.act === 'bankclear') { const i = $('aiBankSearch'); if (i) { i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); i.focus(); } }
       else if (d.lesson) openLesson(d.lesson);
       else if (d.pick !== undefined) pick(+d.pick);
       else if (d.say) send(d.say);
-      else if (d.act === 'menu') { stop(); menu(); }
+      else if (d.act === 'menu') { stop(); if (navBackTo({ v: 'hsk', hsk: 'menu' })) return; menu(); }
       else if (d.act === 'hzlesson') openHanziLesson();
-      else if (d.act === 'hzlessonclose') openHanzi();
+      else if (d.act === 'hzlessonclose') { if (navBackTo({ v: 'hsk', hsk: 'hanzi' })) return; openHanzi(); }
       else if (d.act === 'hzslideprev') hzGo(-1);
       else if (d.act === 'hzslidenext') hzGo(1);
       else if (d.act === 'hzslidefull') hzDeckFull();
-      else if (d.act === 'hzback') openHanzi();
+      else if (d.act === 'hzback') { if (navBackTo({ v: 'hsk', hsk: 'hanzi' })) return; openHanzi(); }
       else if (d.act === 'hzplay') hzPlay();
       else if (d.act === 'hzpause') hzPause();
       else if (d.act === 'hzprev') hzStep(-1);
@@ -3259,7 +3291,9 @@ const hskModule = (() => {
     const t = String(target);
     if (t === 'review') { openReview(); return true; }
     if (t === 'menu' || t === 'hsk') { open(); return true; }
-    open();
+    // Jumping straight to a section should leave Back pointing at the caller, not the menu.
+    noNavPush = true;
+    try { open(); } finally { noNavPush = false; }
     if (t === 'grammar') openGrammar();
     else if (t === 'bank') openBank();
     else if (t === 'hanzi') openHanzi();
@@ -3332,7 +3366,24 @@ const hskModule = (() => {
     return true;
   }
 
-  return { open, openReview, stop, answer, quiz, correctSentence, setLang, P, DATA, setNavigator, tryNavigate, mountFloat, go, devInfo, devSkip, devComplete };
+  /* Restore a 鱼老师 section from browser history (Back/Forward). */
+  function restore(st) {
+    const sub = st && st.hsk;
+    open();
+    if (sub === 'lessons') openLessons();
+    else if (sub === 'lesson' && st.id) openLesson(st.id);
+    else if (sub === 'lessonQuiz' && st.id) lessonQuiz(st.id);
+    else if (sub === 'grammar') openGrammar();
+    else if (sub === 'bank') openBank();
+    else if (sub === 'hanzi') openHanzi();
+    else if (sub === 'hanziChar' && st.ch) openHanziChar(st.ch);
+    else if (sub === 'hzlesson') openHanziLesson();
+    else if (sub === 'flash') startFlash();
+    else if (sub === 'quiz' && st.kind) start(st.kind);
+    else if (sub === 'chat') openChat();
+  }
+
+  return { open, openReview, stop, answer, quiz, correctSentence, setLang, P, DATA, setNavigator, tryNavigate, mountFloat, go, devInfo, devSkip, devComplete, restore };
 })();
 
 // ---------- screens ----------
@@ -3361,22 +3412,28 @@ function applyI18n() {
 }
 
 function refreshLang() {
-  applyI18n();
-  ui.renderLegend();
-  ui.renderLevels(selectedLevel, (lvl) => { selectedLevel = lvl; renderLevels(); });
-  if (mode === 'home' || mode === 'title') renderHome();
-  else if (mode === 'catalog') openCatalog();
-  else if (mode === 'games') openGames();
-  else if (mode === 'tank') openTank();
-  else if (mode === 'album') { if (window.KP && KP.render) KP.render(); }
-  else if (mode === 'lesson' && lesson.lesson) lesson.open(lesson.lesson);
-  else if (mode === 'mini') {
-    if (window.KP && KP.games && KP.games.isActive && KP.games.isActive()) KP.games.rerender();
-    /* the fish mini games reload themselves */
+  // Re-rendering for a language switch must not add duplicate history entries.
+  nav.suppress++;
+  try {
+    applyI18n();
+    ui.renderLegend();
+    ui.renderLevels(selectedLevel, (lvl) => { selectedLevel = lvl; renderLevels(); });
+    if (mode === 'home' || mode === 'title') renderHome();
+    else if (mode === 'catalog') openCatalog();
+    else if (mode === 'games') openGames();
+    else if (mode === 'tank') openTank();
+    else if (mode === 'album') { if (window.KP && KP.render) KP.render(); }
+    else if (mode === 'lesson' && lesson.lesson) lesson.open(lesson.lesson);
+    else if (mode === 'mini') {
+      if (window.KP && KP.games && KP.games.isActive && KP.games.isActive()) KP.games.rerender();
+      /* the fish mini games reload themselves */
+    }
+    showView(mode === 'title' ? 'game' : mode);
+    if (mode === 'game' || mode === 'title') { ui.el.levelChip.dataset.level = ''; }
+    if (hskModule && hskModule.mountFloat) hskModule.mountFloat();
+  } finally {
+    nav.suppress--;
   }
-  showView(mode === 'title' ? 'game' : mode);
-  if (mode === 'game' || mode === 'title') { ui.el.levelChip.dataset.level = ''; }
-  if (hskModule && hskModule.mountFloat) hskModule.mountFloat();
 }
 function showView(next) {
   mode = next === 'game' ? 'title' : next;
@@ -3426,6 +3483,125 @@ function goHome() {
   ui.showOverlay('settingsOverlay', false);
   renderHome();
   showView('home');
+  navPush({ v: 'home' });
+}
+
+// ---------- in-app history: browser Back/Forward restores the previous screen ----------
+function navSame(a, b) {
+  if (!a || !b) return false;
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)].filter((k) => k !== 'yk' && k !== 'nid'));
+  for (const k of keys) if (a[k] !== b[k]) return false;
+  return true;
+}
+
+function navMatch(st, target) {
+  if (!st) return false;
+  if (typeof target === 'string') return st.v === target;
+  if (typeof target === 'function') { try { return !!target(st); } catch (e) { return false; } }
+  if (!target || typeof target !== 'object') return false;
+  for (const k in target) if (st[k] !== target[k]) return false;
+  return true;
+}
+
+/** Record a screen change in browser history (skipped during restore/language rerenders). */
+function navPush(extra) {
+  if (!nav.ready || nav.suppress || !extra) return;
+  const st = { yk: 1 };
+  for (const k in extra) if (k !== 'yk' && k !== 'nid') st[k] = extra[k];
+  const cur = nav.stack[nav.i];
+  if (cur && navSame(cur, st)) return;
+  const rec = Object.assign({ nid: ++nav.nid }, st);
+  try {
+    history.pushState(rec, '');
+  } catch (e) { return; }
+  nav.stack.length = nav.i + 1;
+  nav.stack.push(rec);
+  nav.i = nav.stack.length - 1;
+}
+
+/** If the previous history entry is `target`, use the browser's Back and return true. */
+function navBackTo(target) {
+  if (!nav.ready || nav.i <= 0) return false;
+  const prev = nav.stack[nav.i - 1];
+  if (!navMatch(prev, target)) return false;
+  try {
+    history.back();
+  } catch (e) { return false; }
+  nav.i--;
+  return true;
+}
+
+function backToGames() {
+  if (!navBackTo('games')) openGames();
+}
+
+function navRestoreMini(st) {
+  if (st.game === 'word') {
+    if (window.KP && KP.games && KP.games.play) KP.games.play(st.mode, st.level);
+    else openGames();
+    return;
+  }
+  leaveAll();
+  showView('mini');
+  if (st.fish === 'listen') listenGame.open(st.level);
+  else if (st.fish === 'odd') oddGame.open(st.level);
+  else if (st.fish === 'ninja') ninjaGame.open(st.level);
+  else openGames();
+}
+
+function navRestore(st) {
+  if (!st || st.yk !== 1) st = { v: 'home' };
+  nav.gen++; // cancels any pending mic callback from the screen we are leaving
+  nav.suppress++;
+  try {
+    afterMic = null;
+    ui.showOverlay('titleOverlay', false);
+    ui.showOverlay('micOverlay', false);
+    ui.showOverlay('settingsOverlay', false);
+    leaveAll();
+    switch (st.v) {
+      case 'catalog': openCatalog(); break;
+      case 'lesson': openLesson(st.id, { push: false }); break;
+      case 'games': openGames(); break;
+      case 'tank': openTank(); break;
+      case 'album': openAlbum(); break;
+      case 'fishing': openGame(); break;
+      case 'play': startGame({ push: false }); break;
+      case 'mini': navRestoreMini(st); break;
+      case 'hsk': if (hskModule && hskModule.restore) hskModule.restore(st); else goHome(); break;
+      default: goHome(); break;
+    }
+  } finally {
+    nav.suppress--;
+  }
+}
+
+function onNavPop(e) {
+  if (!nav.ready) return;
+  let st = e && e.state;
+  if (!st || st.yk !== 1) st = { yk: 1, v: 'home' };
+  let idx = -1;
+  if (st.nid) for (let k = nav.stack.length - 1; k >= 0; k--) {
+    if (nav.stack[k].nid === st.nid) { idx = k; break; }
+  }
+  if (idx < 0) for (let k = nav.stack.length - 1; k >= 0; k--) {
+    if (navSame(nav.stack[k], st)) { idx = k; break; }
+  }
+  if (idx >= 0) nav.i = idx;
+  else { nav.stack = [st]; nav.i = 0; }
+  navRestore(st);
+}
+
+function initHistory() {
+  try {
+    if (!window.history || !history.replaceState || !history.pushState || !window.addEventListener) return;
+    const baseline = { yk: 1, nid: ++nav.nid, v: 'home' };
+    history.replaceState(baseline, '');
+    nav.stack = [baseline];
+    nav.i = 0;
+    nav.ready = true;
+    window.addEventListener('popstate', onNavPop);
+  } catch (e) { nav.ready = false; }
 }
 
 function openCatalog() {
@@ -3433,14 +3609,17 @@ function openCatalog() {
   ui.showOverlay('titleOverlay', false);
   renderCatalog($('catalogView'), { done: lessonsDone, onOpen: (id) => openLesson(id), onHome: goHome });
   showView('catalog');
+  navPush({ v: 'catalog' });
 }
 
-function openLesson(id) {
+function openLesson(id, opts) {
+  const push = !(opts && opts.push === false);
   const def = lessonById(id);
   const go = () => {
     game.stop();
     showView('lesson');
     lesson.open(def);
+    if (push) navPush({ v: 'lesson', id: id });
   };
   // Lessons without speaking (a o e, i u ü) only play sounds: no microphone needed
   if (needsMic(def)) withMic(go);
@@ -3498,12 +3677,12 @@ window.addEventListener('pagehide', () => closeMic());
 // ---------- 小游戏 + 我的鱼缸 ----------
 const miniOpt = {
   ctx: () => engine.ensureContext(),
-  onBack: () => openGames(),
+  onBack: backToGames,
   onCard: (luck, o = {}) => { const g = draw(luck, o); cardToast(g, o.label ? { label: o.label } : {}); noteFishCopy(g); return g; },
 };
 const listenGame = new ListenGame($('miniView'), miniOpt);
 const oddGame = new OddGame($('miniView'), miniOpt);
-const ninjaGame = new HanziNinja($('miniView'), { ctx: () => engine.ensureContext(), onBack: () => openGames() });
+const ninjaGame = new HanziNinja($('miniView'), { ctx: () => engine.ensureContext(), onBack: backToGames });
 
 /* Hidden dev-tool bridge for tone fishing and the fish mini games (album/kp-dev.js). */
 function activeFishGame() {
@@ -3539,24 +3718,27 @@ function openGames() {
   ui.showOverlay('titleOverlay', false);
   renderGames($('gamesView'), {
     onFishing: () => openGame(),
-    onListen: (lvl) => { leaveAll(); showView('mini'); listenGame.open(lvl); },
-    onOdd: (lvl) => { leaveAll(); showView('mini'); oddGame.open(lvl); },
-    onNinja: (lvl) => { leaveAll(); showView('mini'); ninjaGame.open(lvl); },
+    onListen: (lvl) => { leaveAll(); showView('mini'); listenGame.open(lvl); navPush({ v: 'mini', fish: 'listen', level: lvl }); },
+    onOdd: (lvl) => { leaveAll(); showView('mini'); oddGame.open(lvl); navPush({ v: 'mini', fish: 'odd', level: lvl }); },
+    onNinja: (lvl) => { leaveAll(); showView('mini'); ninjaGame.open(lvl); navPush({ v: 'mini', fish: 'ninja', level: lvl }); },
     onTank: () => openTank(),
   });
   showView('games');
+  navPush({ v: 'games' });
 }
 
 function openTank() {
   leaveAll();
   showView('tank');
   renderTank($('tankView'), { onGames: () => openGames(), onLessons: () => openCatalog() });
+  navPush({ v: 'tank' });
 }
 
 function openAlbum() {
   leaveAll();
   showView('album');
   if (window.KP && KP.render) KP.render();
+  navPush({ v: 'album' });
 }
 
 /** Game start screen: level choice over the live lake. */
@@ -3567,6 +3749,7 @@ function openGame() {
   renderLevels();
   $('firstNote').hidden = !!lessonsDone.tones;
   ui.showOverlay('titleOverlay', true);
+  navPush({ v: 'fishing' });
 }
 
 $('goLessons').onclick = () => openCatalog();
@@ -3585,7 +3768,7 @@ $('goTank').onclick = () => openTank();
 $('goHsk').onclick = () => hskModule.open();
 $('goAlbum').onclick = () => openAlbum();
 $('brandHome').onclick = () => goHome();
-$('titleBack').onclick = () => openGames();
+$('titleBack').onclick = () => backToGames();
 
 /* Route the assistant's navigation commands to the real screens. */
 hskModule.setNavigator((target) => {
@@ -3622,6 +3805,7 @@ hskModule.setNavigator((target) => {
   return hskModule.go(target);
 });
 
+initHistory();
 renderHome();
 applyI18n();
 showView('home');
@@ -3656,9 +3840,15 @@ async function withMic(next) {
   engine.ensureContext();
   if (demoMode || engine.hasMic) { ensureTracker(); next(); return; }
   afterMic = next;
+  const gen = nav.gen;
   ui.micState('asking');
   ui.showOverlay('micOverlay', true);
   const result = await engine.startMic();
+  if (gen !== nav.gen || afterMic !== next) {
+    // The screen was left (Back/Home) or demo mode took over while the prompt was open.
+    if (result === 'ok') { try { engine.stopMic(); } catch (e) { /* ignore */ } }
+    return;
+  }
   if (result === 'ok') {
     engine.setMicEnabled(micOn); // permission granted, but stay muted until the switch is pressed
     ui.showOverlay('micOverlay', false);
@@ -3685,7 +3875,8 @@ function setDemo(on) {
   ui.setDemo(on);
 }
 
-function startGame() {
+function startGame(opts) {
+  const push = !(opts && opts.push === false);
   ui.showOverlay('titleOverlay', false);
   withMic(() => {
     lesson.stop();
@@ -3694,6 +3885,7 @@ function startGame() {
     ui.el.levelChip.dataset.level = '';
     game.startLevel(selectedLevel);
     ui.el.levelChip.dataset.level = ui.el.levelChip.textContent;
+    if (push) navPush({ v: 'play' });
   });
 }
 
@@ -3797,7 +3989,7 @@ window.YU = {
   S, tri, getLang, store, showView, leaveAll, renderHome, openGames,
   VIEWS, CHIP, hskModule, lessonsDone, lessonProgress, lesson,
   fish: { draw, award, count, ownedCount, totalCards, SPECIES, speciesSVG },
-  gameDev,
+  gameDev, navPush, navBackTo,
 };
 
 return { showView, leaveAll, openAlbum, renderHome };
