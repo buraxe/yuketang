@@ -692,12 +692,35 @@
   function devInfo() {
     var s = session;
     if (!s || s.done) return null;
+    var canCorrect = false;
+    if (s.mode === 'hunt') canCorrect = !s.lock && !!s.hunt;
+    else if (s.mode !== 'memory') canCorrect = !s.locked && !!s.q;
     return {
       mode: s.mode,
       title: modeTitle(s.mode),
+      canCorrect: canCorrect,
       canSkip: s.mode !== 'memory',
       canComplete: true
     };
+  }
+
+  function devCorrect() {
+    var s = session;
+    if (!s || s.done) return false;
+    if (s.mode === 'memory') return false;
+    if (s.mode === 'hunt') {
+      if (s.lock || !s.hunt || !view) return false;
+      var idx = s.hunt.chars.indexOf(s.hunt.target);
+      var btn = idx >= 0 ? view.querySelector('[data-wg-hunt="' + idx + '"]') : null;
+      if (idx < 0 || !btn) return false;
+      onHuntPick(btn, idx);
+      return true;
+    }
+    if (s.locked || !s.q) return false;
+    var k = s.q.options.indexOf(s.q.correct);
+    if (k < 0) return false;
+    handlePick(k);
+    return true;
   }
 
   function devSkip() {
@@ -943,6 +966,7 @@
     rerender: rerender,
     pearlRate: rate,
     devInfo: devInfo,
+    devCorrect: devCorrect,
     devSkip: devSkip,
     devComplete: devComplete
   };

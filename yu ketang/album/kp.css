@@ -899,10 +899,14 @@ html[lang="tr"] .kp-home-tank .ht-text b, html[lang="en"] .kp-home-tank .ht-text
   background: #24303d; border: 1px solid rgba(255, 255, 255, .16);
 }
 .kp-dev-btn:hover { background: #2f4052; }
+.kp-dev-btn.is-correct { background: #163858; border-color: #2f6fa0; color: #bfe4ff; }
+.kp-dev-btn.is-correct:hover { background: #1c466e; }
 .kp-dev-btn.is-skip { background: #3a2c1a; border-color: #7a5a2a; color: #ffd98a; }
 .kp-dev-btn.is-skip:hover { background: #4a381f; }
 .kp-dev-btn.is-done { background: #1e3a34; border-color: #2f6f62; color: #b8f0e2; }
 .kp-dev-btn.is-done:hover { background: #264a42; }
+.kp-dev-ctx .kp-dev-row { flex-wrap: wrap; }
+.kp-dev-ctx .kp-dev-btn { flex: 1 1 84px; }
 .kp-dev-custom input {
   flex: 1; min-width: 0; width: 100%; font: inherit;
   color: #e8eef4; background: #111820;

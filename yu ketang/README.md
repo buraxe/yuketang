@@ -65,8 +65,8 @@ Normal kullanımda görünmez; ne düğmesi ne de paneli vardır. Yalnızca etki
   Start-Process "http://127.0.0.1:8765/鱼课堂%20·%20鱼老师%20AI%20智能体.html?dev=1"
   ```
   Yayındaki adreste de sayfa adresinin sonuna `?dev=1` eklemek yeterlidir (`open` / `xdg-open` / `Start-Process` ile açılabilir).
-- **Panelden:** Mevcut inci sayısı görünür; `+100`, `+1000` veya kendi girilen sayı kadar inci eklenir. İnci eklenince albüm/cüzdan ekranı anında yenilenir. Ayrıca o an açık olan sınav, ders testi, flashcard, pinyin dersi ya da kelime mini oyununa göre bağlamsal düğmeler çıkar: **soruyu/kartı/adımı atla** ve **testi/dersi/oyunu bitir**. Soru atlamak puan/inci uydurmaz; dersi tamamlamak mevcut normal tamamlama akışını (tek seferlik ders ödülü dahil) çalıştırır.
-- **Konsol komutları:** `KP.dev.addPearls(500)` inci ekler; `KP.dev.skip()` aktif soruyu/kartı/adımı atlar; `KP.dev.complete()` aktif testi/dersi/oyunu bitirir; `KP.dev.context()` o an algılanan bağlamı döndürür. Dil değişince panel ve düğmeler Türkçe/English/中文 olarak güncellenir; panel klavyeyle kullanılabilir ve `prefers-reduced-motion` durumunda animasyonsuzdur.
+- **Panelden:** Mevcut inci sayısı görünür; `+100`, `+1000` veya kendi girilen sayı kadar inci eklenir. İnci eklenince albüm/cüzdan ekranı anında yenilenir. Ayrıca o an açık olan sınav, ders testi, flashcard, pinyin dersi, kelime mini oyunu ya da balık/çizim oyununa göre bağlamsal düğmeler çıkar: **doğru yanıt ver**, **soruyu/turu/karakteri atla** ve **testi/dersi/oyunu bitir**. Balık oyunlarında (声调钓鱼, 听声捞鱼, 找不同, 汉字忍者) **doğru yanıt ver** gerçek bir doğru cevap gibi işlenir (balık tutulur, puan/kart kazanılır); demo sırasında soruyu konuşmadan doğru cevaplamak için kullanılır. Soru atlamak puan/inci/can uydurmaz; dersi tamamlamak mevcut normal tamamlama akışını (tek seferlik ders ödülü dahil) çalıştırır.
+- **Konsol komutları:** `KP.dev.addPearls(500)` inci ekler; `KP.dev.correct()` aktif oyundaki/sorudaki doğru yanıtı işler; `KP.dev.skip()` aktif soruyu/turu/kartı/adımı atlar; `KP.dev.complete()` aktif testi/dersi/oyunu bitirir; `KP.dev.context()` o an algılanan bağlamı döndürür. Dil değişince panel ve düğmeler Türkçe/English/中文 olarak güncellenir; panel klavyeyle kullanılabilir ve `prefers-reduced-motion` durumunda animasyonsuzdur.
 
 ## Gemini (ücretsiz, isteğe bağlı)
 
@@ -202,7 +202,7 @@ node src/test-offline.js
 | `album/kp-packs.js` | 5 kartlık paket: seviye ağırlığı, nadirlik zarı, gümüş garantisi, kopyaları ekleme |
 | `album/kp-album.js` | 我的卡册 ekranı: cüzdan, kart tekrarı şeridi, sekmeler, ızgara, ilerleme, detay sayfası, paket/yem/veri panelleri |
 | `album/kp-games.js` | Kelime Oyunları: 8 mod, HSK 1/2/3 seviye seçimi, günlük görev tohumu, inci ödülleri |
-| `album/kp-dev.js` | Gizli geliştirici aracı (`KP.dev`): `?dev=1` / konsol ile açılan panel, inci ekleme, soru/ders/oyun atlama |
+| `album/kp-dev.js` | Gizli geliştirici aracı (`KP.dev`): `?dev=1` / konsol ile açılan panel, inci ekleme, doğru yanıt, soru/ders/oyun atlama |
 | `album/kp.css` | Yalnızca `kp-` önekli albüm stilleri |
 
 `album/` dosyaları `js/19-app.js`'ten **sonra** yüklenir; `window.YU` köprüsü ve `KP` ad alanı olmadan çalışmazlar.

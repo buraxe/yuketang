@@ -723,6 +723,49 @@ class HanziNinja {
     this.nudgeSound(playError);
   }
 
+  /** Hidden dev-tool hooks (album/kp-dev.js): finish the character or skip it. */
+  devInfo() {
+    if (!this.running || !this.round) return null;
+    return {
+      kind: 'ninja',
+      canCorrect: this.state === 'flying' || this.state === 'drawing',
+      canSkip: !(this.state === 'failing' && this.lives <= 0),
+      canComplete: true,
+    };
+  }
+
+  devCorrect() {
+    if (!this.running || !this.round) return false;
+    if (this.state === 'flying') {
+      this.pouch.t = 1;
+      this.state = 'drawing';
+      this.stateT = 0;
+      this.round.timeLeft = this.round.timeLimit;
+      this.updatePrompt();
+    }
+    if (this.state !== 'drawing') return false;
+    this.activeStroke = null;
+    while (this.round.index < this.round.strokes.length) {
+      this.goodStroke(this.round.strokes[this.round.index]);
+    }
+    return true;
+  }
+
+  devSkip() {
+    if (!this.running || !this.round) return false;
+    if (this.state === 'failing' && this.lives <= 0) { this.renderEnd(); return true; }
+    this.activeStroke = null;
+    this.startRound();
+    return true;
+  }
+
+  devComplete() {
+    if (!this.running) return false;
+    this.activeStroke = null;
+    this.renderEnd();
+    return true;
+  }
+
   // --------------------------------------------------------------------- draw
   draw(now) {
     const ctx = this.ctx;

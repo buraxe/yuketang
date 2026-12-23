@@ -221,6 +221,30 @@ class Game {
     this.newRound();
   }
 
+  /** Hidden dev-tool hooks (album/kp-dev.js): land or skip a round without the mic. */
+  devInfo() {
+    if (this.phase === 'idle' || !this.round) return null;
+    return { kind: 'fishing', canCorrect: this.phase === 'listening', canSkip: true, canComplete: true };
+  }
+
+  devCorrect() {
+    if (this.phase !== 'listening' || !this.round) return false;
+    this.castSuccess();
+    return true;
+  }
+
+  devSkip() {
+    if (this.phase === 'idle' || !this.round) return false;
+    this.newRound();
+    return true;
+  }
+
+  devComplete() {
+    if (this.phase === 'idle') return false;
+    this.stop();
+    return true;
+  }
+
   get targetTone() { return this.round ? this.round.tone : 1; }
   toneName(k) { return TONES[k].name; }
 }

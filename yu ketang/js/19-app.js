@@ -3494,6 +3494,35 @@ const listenGame = new ListenGame($('miniView'), miniOpt);
 const oddGame = new OddGame($('miniView'), miniOpt);
 const ninjaGame = new HanziNinja($('miniView'), { ctx: () => engine.ensureContext(), onBack: () => openGames() });
 
+/* Hidden dev-tool bridge for tone fishing and the fish mini games (album/kp-dev.js). */
+function activeFishGame() {
+  if (!$('stageView').hidden && typeof game.devInfo === 'function') {
+    const info = game.devInfo();
+    if (info) return { inst: game, info };
+  }
+  if (!$('miniView').hidden) {
+    for (const inst of [listenGame, oddGame, ninjaGame]) {
+      if (inst && typeof inst.devInfo === 'function') {
+        const info = inst.devInfo();
+        if (info) return { inst, info };
+      }
+    }
+  }
+  return null;
+}
+const gameDev = {
+  info() { const a = activeFishGame(); return a ? a.info : null; },
+  correct() { const a = activeFishGame(); return !!(a && a.inst.devCorrect && a.inst.devCorrect()); },
+  skip() { const a = activeFishGame(); return !!(a && a.inst.devSkip && a.inst.devSkip()); },
+  complete() {
+    const a = activeFishGame();
+    if (!a || !a.inst.devComplete) return false;
+    const ok = !!a.inst.devComplete();
+    if (ok && a.inst === game) openGames();
+    return ok;
+  },
+};
+
 function openGames() {
   leaveAll();
   ui.showOverlay('titleOverlay', false);
@@ -3757,6 +3786,7 @@ window.YU = {
   S, tri, getLang, store, showView, leaveAll, renderHome, openGames,
   VIEWS, CHIP, hskModule, lessonsDone, lessonProgress, lesson,
   fish: { draw, award, count, ownedCount, totalCards, SPECIES, speciesSVG },
+  gameDev,
 };
 
 return { showView, leaveAll, openAlbum, renderHome };

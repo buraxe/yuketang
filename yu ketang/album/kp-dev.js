@@ -78,22 +78,38 @@ window.KP = window.KP || {};
 
   /* ---------- what is running right now? ---------- */
 
+  function fishContext() {
+    if (!YU || !YU.gameDev || typeof YU.gameDev.info !== 'function') return null;
+    var info = YU.gameDev.info();
+    if (!info) return null;
+    return { kind: info.kind || 'fishgame', canCorrect: !!info.canCorrect, canSkip: !!info.canSkip, canComplete: !!info.canComplete };
+  }
+
   function context() {
     if (typeof document === 'undefined') return null;
     var hv = document.getElementById('hskView');
     if (hv && !hv.hidden && YU && YU.hskModule && typeof YU.hskModule.devInfo === 'function') {
       var hi = YU.hskModule.devInfo();
-      if (hi) return { kind: 'hsk', sub: hi.kind, canSkip: !!hi.canSkip, canComplete: !!hi.canComplete };
+      if (hi) return { kind: 'hsk', sub: hi.kind, canCorrect: !!hi.canCorrect, canSkip: !!hi.canSkip, canComplete: !!hi.canComplete };
     }
     var lv = document.getElementById('lessonView');
     if (lv && !lv.hidden && YU && YU.lesson && YU.lesson.lesson) {
       var st = YU.lesson.state;
-      if (st && st !== 'idle' && st !== 'done') return { kind: 'pinyin', canSkip: true, canComplete: true };
+      if (st && st !== 'idle' && st !== 'done') return { kind: 'pinyin', canCorrect: false, canSkip: true, canComplete: true };
     }
     var mv = document.getElementById('miniView');
-    if (mv && !mv.hidden && KP.games && typeof KP.games.devInfo === 'function') {
-      var gi = KP.games.devInfo();
-      if (gi) return { kind: 'game', mode: gi.mode, title: gi.title, canSkip: !!gi.canSkip, canComplete: !!gi.canComplete };
+    if (mv && !mv.hidden) {
+      if (KP.games && typeof KP.games.devInfo === 'function') {
+        var gi = KP.games.devInfo();
+        if (gi) return { kind: 'game', mode: gi.mode, title: gi.title, canCorrect: !!gi.canCorrect, canSkip: !!gi.canSkip, canComplete: !!gi.canComplete };
+      }
+      var fg = fishContext();
+      if (fg) return fg;
+    }
+    var sv = document.getElementById('stageView');
+    if (sv && !sv.hidden) {
+      var tg = fishContext();
+      if (tg) return tg;
     }
     return null;
   }
@@ -110,7 +126,17 @@ window.KP = window.KP || {};
     }
     if (c.kind === 'pinyin') return tri('Pinyin dersi', 'Pinyin lesson', '拼音课程');
     if (c.kind === 'game') return c.title || tri('Kelime oyunu', 'Word game', '词语游戏');
+    if (c.kind === 'fishing') return tri('Ton balığı', 'Tone fishing', '声调钓鱼');
+    if (c.kind === 'listen') return tri('Sesi yakala', 'Listen & net', '听声捞鱼');
+    if (c.kind === 'odd') return tri('Farkı bul', 'Spot the odd one', '找不同');
+    if (c.kind === 'ninja') return tri('汉字忍者', 'Hanzi Ninja', '汉字忍者');
     return '';
+  }
+
+  function correctLabel(c) {
+    if (!c || !c.canCorrect) return '';
+    if (c.kind === 'fishing') return tri('Doğru tonu ver', 'Give right tone', '给出正确声调');
+    return tri('Doğru yanıt ver', 'Answer correctly', '答对');
   }
 
   function skipLabel(c) {
@@ -121,6 +147,9 @@ window.KP = window.KP || {};
       return tri('Soruyu atla', 'Skip question', '跳过此题');
     }
     if (c.kind === 'pinyin') return tri('Adımı atla', 'Skip step', '跳过这一步');
+    if (c.kind === 'fishing') return tri('Turu atla', 'Skip round', '跳过这一轮');
+    if (c.kind === 'listen' || c.kind === 'odd') return tri('Soruyu atla', 'Skip question', '跳过此题');
+    if (c.kind === 'ninja') return tri('Karakteri atla', 'Skip character', '跳过此字');
     if (c.kind === 'game') return tri('Soruyu atla', 'Skip question', '跳过此题');
     return tri('Atla', 'Skip', '跳过');
   }
@@ -134,6 +163,7 @@ window.KP = window.KP || {};
     }
     if (c.kind === 'pinyin') return tri('Dersi bitir', 'Finish lesson', '完成课程');
     if (c.kind === 'game') return tri('Oyunu bitir', 'Finish game', '结束游戏');
+    if (c.kind === 'fishing' || c.kind === 'listen' || c.kind === 'odd' || c.kind === 'ninja') return tri('Oyunu bitir', 'Finish game', '结束游戏');
     return tri('Bitir', 'Finish', '完成');
   }
 
@@ -164,6 +194,7 @@ window.KP = window.KP || {};
     if (c.kind === 'hsk' && YU && YU.hskModule && typeof YU.hskModule.devSkip === 'function') ok = !!YU.hskModule.devSkip();
     else if (c.kind === 'pinyin' && YU && YU.lesson && typeof YU.lesson.devSkip === 'function') ok = !!YU.lesson.devSkip();
     else if (c.kind === 'game' && KP.games && typeof KP.games.devSkip === 'function') ok = !!KP.games.devSkip();
+    else if (YU && YU.gameDev && typeof YU.gameDev.skip === 'function') ok = !!YU.gameDev.skip();
     if (ok) refreshPearlUI();
     sync();
     return ok;
@@ -176,7 +207,24 @@ window.KP = window.KP || {};
     if (c.kind === 'hsk' && YU && YU.hskModule && typeof YU.hskModule.devComplete === 'function') ok = !!YU.hskModule.devComplete();
     else if (c.kind === 'pinyin' && YU && YU.lesson && typeof YU.lesson.devComplete === 'function') ok = !!YU.lesson.devComplete();
     else if (c.kind === 'game' && KP.games && typeof KP.games.devComplete === 'function') ok = !!KP.games.devComplete();
+    else if (YU && YU.gameDev && typeof YU.gameDev.complete === 'function') ok = !!YU.gameDev.complete();
     if (ok) refreshPearlUI();
+    sync();
+    return ok;
+  }
+
+  function correct() {
+    var c = context();
+    if (!c || !c.canCorrect) {
+      setStatus(tri('Şu an doğru yanıt verilemez', 'Cannot answer correctly right now', '现在无法答对'));
+      sync();
+      return false;
+    }
+    var ok = false;
+    if (c.kind === 'game' && KP.games && typeof KP.games.devCorrect === 'function') ok = !!KP.games.devCorrect();
+    else if (YU && YU.gameDev && typeof YU.gameDev.correct === 'function') ok = !!YU.gameDev.correct();
+    if (ok) refreshPearlUI();
+    setStatus(ok ? tri('Doğru yanıt ✓', 'Answered correctly ✓', '已答对 ✓') : tri('Doğru yanıt verilemedi', 'Could not answer correctly', '答对失败'));
     sync();
     return ok;
   }
@@ -196,6 +244,7 @@ window.KP = window.KP || {};
       addPearls(inp && inp.value);
       return;
     }
+    if (act === 'correct') { correct(); return; }
     if (act === 'skip') {
       var s = skip();
       setStatus(s ? tri('Atlandı ✓', 'Skipped ✓', '已跳过 ✓') : tri('Atlanacak aktif soru yok', 'No active question to skip', '没有可跳过的题目'));
@@ -258,8 +307,8 @@ window.KP = window.KP || {};
     if (!wrap) return;
     var c = context();
     var sig = c
-      ? [c.kind, c.sub || c.mode || '', c.title || '', !!c.canSkip, !!c.canComplete,
-          contextLabel(c), skipLabel(c), completeLabel(c), curLang()].join('|')
+      ? [c.kind, c.sub || c.mode || '', c.title || '', !!c.canCorrect, !!c.canSkip, !!c.canComplete,
+          contextLabel(c), correctLabel(c), skipLabel(c), completeLabel(c), curLang()].join('|')
       : 'none|' + curLang();
     if (sig === ctxSig) return;
     ctxSig = sig;
@@ -272,6 +321,7 @@ window.KP = window.KP || {};
       return;
     }
     var html = '<div class="kp-dev-ctx-name">' + esc(contextLabel(c)) + '</div><div class="kp-dev-row">';
+    if (c.canCorrect) html += '<button type="button" class="kp-dev-btn is-correct" data-dev="correct">' + esc(correctLabel(c)) + '</button>';
     if (c.canSkip) html += '<button type="button" class="kp-dev-btn is-skip" data-dev="skip">' + esc(skipLabel(c)) + '</button>';
     if (c.canComplete) html += '<button type="button" class="kp-dev-btn is-done" data-dev="complete">' + esc(completeLabel(c)) + '</button>';
     html += '</div>';
@@ -318,7 +368,7 @@ window.KP = window.KP || {};
     lastStatus = '';
     startLoop();
     sync();
-    try { console.info('[KP.dev] enabled. Commands: KP.dev.addPearls(n), KP.dev.skip(), KP.dev.complete(), KP.dev.disable()'); }
+    try { console.info('[KP.dev] enabled. Commands: KP.dev.addPearls(n), KP.dev.correct(), KP.dev.skip(), KP.dev.complete(), KP.dev.disable()'); }
     catch (e) { /* console unavailable */ }
     return API;
   }
@@ -345,6 +395,7 @@ window.KP = window.KP || {};
     toggle: toggle,
     isEnabled: function () { return enabled; },
     addPearls: addPearls,
+    correct: correct,
     skip: skip,
     complete: complete,
     context: context,

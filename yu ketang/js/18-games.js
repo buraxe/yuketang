@@ -251,12 +251,46 @@ class ListenGame {
     this.won = [];
     this.plan = this.makePlan();
     this.renderShell();
+    this.active = true;
     this.nextRound();
   }
 
   stop() {
+    this.active = false;
     this.token++;
     if (this.pond) { this.pond.stop(); this.pond.clear(); }
+  }
+
+  /** Hidden dev-tool hooks (album/kp-dev.js): net the right fish or skip a round. */
+  devInfo() {
+    if (!this.active || !this.level) return null;
+    return { kind: 'listen', canCorrect: !this.answered, canSkip: true, canComplete: true };
+  }
+
+  devCorrect() {
+    if (!this.active || this.answered || !this.round) return false;
+    const sound = !!this.level.kind;
+    const key = sound ? this.round.answer : this.round.tone;
+    const el = this.root.querySelector(sound
+      ? `.pond-btn[data-key="${key}"]`
+      : `.pond-btn[data-tone="${key}"]`);
+    if (!el) return false;
+    this.choose(key, el);
+    return true;
+  }
+
+  devSkip() {
+    if (!this.active) return false;
+    this.token++;
+    this.nextRound();
+    return true;
+  }
+
+  devComplete() {
+    if (!this.active) return false;
+    this.token++;
+    this.renderEnd();
+    return true;
   }
 
   /** Balanced targets over the level's tones, different syllables in a row. */
@@ -536,10 +570,39 @@ class OddGame {
     this.roundNo = 0;
     this.right = 0;
     this.won = [];
+    this.active = true;
     this.nextRound();
   }
 
-  stop() { this.token++; }
+  stop() { this.active = false; this.token++; }
+
+  /** Hidden dev-tool hooks (album/kp-dev.js): pick the odd fish or skip a round. */
+  devInfo() {
+    if (!this.active || !this.level) return null;
+    return { kind: 'odd', canCorrect: !this.answered, canSkip: true, canComplete: true };
+  }
+
+  devCorrect() {
+    if (!this.active || this.answered || !this.items) return false;
+    const idx = this.items.findIndex((x) => x.odd);
+    if (idx < 0) return false;
+    this.choose(idx);
+    return true;
+  }
+
+  devSkip() {
+    if (!this.active) return false;
+    this.token++;
+    this.nextRound();
+    return true;
+  }
+
+  devComplete() {
+    if (!this.active) return false;
+    this.token++;
+    this.renderEnd();
+    return true;
+  }
 
   makeRound() {
     const syls = fourToneSyllables();
