@@ -2850,7 +2850,7 @@ const hskModule = (() => {
   }
 
   // ---------- floating quick-ask widget ----------
-  let floatOpen = false, miniBusy = false, miniCtl = null;
+  let floatOpen = false, miniBusy = false, miniCtl = null, aiFloatWin = null;
   const miniChat = [];
   function miniGreeting() {
     if (P.lang === 'en') return 'Hi! I am Teacher Yu, your offline assistant. Ask me about a word, grammar or a sentence — or any site feature: card album, pearls, packs, flashcards, games, fish tank, settings. You can also give short commands like “open my album”, “buy a pack”, “open games”.';
@@ -2874,6 +2874,7 @@ const hskModule = (() => {
     if (input) { input.placeholder = ph; input.setAttribute('aria-label', L('鱼老师 hızlı soru', 'Teacher Yu quick ask', '鱼老师快捷问答')); }
     if (send) send.textContent = L('Gönder', 'Send', '发送');
     if (panel) panel.hidden = !floatOpen;
+    if (floatOpen && aiFloatWin) aiFloatWin.refresh();
   }
   function floatClick(e) {
     const t = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
@@ -2919,16 +2920,26 @@ const hskModule = (() => {
       wrap = document.createElement('div');
       wrap.className = 'ai-float';
       wrap.id = 'aiFloat';
+      const moveHint = L('Taşımak için sürükle; ok tuşlarıyla kaydır, çift tıklayınca başlangıç yerine döner',
+        'Drag to move; arrow keys nudge it, double-click to reset', '拖动可移动；方向键微调，双击复位');
       wrap.innerHTML = `<button class="ai-float-btn" data-act="floatToggle" type="button" aria-label="鱼老师" aria-expanded="false" aria-controls="aiFloatPanel">🐟<span>鱼老师</span></button>
         <div class="ai-float-panel" id="aiFloatPanel" role="dialog" aria-label="鱼老师" hidden>
-          <div class="ai-float-head"><b id="aiFloatTitle">鱼老师 · ${L('Hızlı soru', 'Quick ask', '快捷问答')}</b><button class="ai-float-x" data-act="floatClose" type="button" aria-label="${L('Kapat', 'Close', '关闭')}">×</button></div>
+          <div class="ai-float-head" tabindex="0" aria-label="${moveHint}"><b id="aiFloatTitle">鱼老师 · ${L('Hızlı soru', 'Quick ask', '快捷问答')}</b><button class="ai-float-x" data-act="floatClose" type="button" aria-label="${L('Kapat', 'Close', '关闭')}">×</button></div>
           <div class="ai-float-log" id="aiFloatLog" aria-live="polite"></div>
           <div class="ai-float-in"><input id="aiFloatInput" maxlength="200" autocomplete="off" aria-label="鱼老师"><button class="btn small" data-act="floatSend" type="button">${L('Gönder', 'Send', '发送')}</button></div>
+          <div class="ai-float-resize" aria-hidden="true"></div>
         </div>`;
       wrap.addEventListener('click', floatClick);
       wrap.addEventListener('keydown', floatKey);
     }
     if (wrap.parentNode !== document.body) document.body.appendChild(wrap);
+    if (!aiFloatWin && window.FloatWin && typeof window.FloatWin.attach === 'function') {
+      const panelEl = wrap.querySelector('#aiFloatPanel');
+      if (panelEl) aiFloatWin = window.FloatWin.attach(panelEl, {
+        id: 'ai', handle: '.ai-float-head', resize: '.ai-float-resize',
+        minW: 250, minH: 190, margin: 8
+      });
+    }
     syncFloat();
     renderMiniLog();
   }

@@ -270,14 +270,26 @@ window.KP = window.KP || {};
       wrap.addEventListener('keydown', onKeyDown);
     }
     if (wrap.parentNode !== document.body) document.body.appendChild(wrap);
+    if (window.FloatWin && typeof window.FloatWin.attach === 'function' && !wrap.__floatWin) {
+      window.FloatWin.attach(wrap, {
+        id: 'dev',
+        handle: '.kp-dev-bar',
+        resize: '.kp-dev-resize',
+        minW: 220,
+        minH: 150,
+        margin: 8
+      });
+    }
     return true;
   }
 
   function buildPanel() {
     if (!wrap) return;
     builtLang = curLang();
+    var moveHint = tri('Taşımak için sürükle; ok tuşlarıyla kaydır, çift tıklayınca başlangıç yerine döner',
+      'Drag to move; arrow keys nudge it, double-click to reset', '拖动可移动；方向键微调，双击复位');
     wrap.innerHTML =
-      '<div class="kp-dev-bar">' +
+      '<div class="kp-dev-bar" tabindex="0" aria-label="' + esc(moveHint) + '">' +
         '<span class="kp-dev-title">🛠 DEV</span>' +
         '<button type="button" class="kp-dev-collapse" data-dev="collapse" aria-expanded="true" aria-label="' +
           esc(tri('Gizle', 'Hide', '收起')) + '">–</button>' +
@@ -299,7 +311,8 @@ window.KP = window.KP || {};
           '<button type="button" class="kp-dev-link" data-dev="hide">' + esc(tri('Gizle', 'Hide', '隐藏')) + '</button>' +
           '<button type="button" class="kp-dev-link kp-dev-off" data-dev="disable">' + esc(tri('Devre dışı', 'Disable', '停用')) + '</button>' +
         '</div>' +
-      '</div>';
+      '</div>' +
+      '<div class="kp-dev-resize" aria-hidden="true"></div>';
     ctxSig = '';
   }
 
@@ -333,8 +346,13 @@ window.KP = window.KP || {};
     if (!ensureMounted()) return;
     if (builtLang !== curLang()) buildPanel();
     wrap.hidden = false;
+    wrap.dataset.collapsed = open ? 'false' : 'true';
     var body = wrap.querySelector('.kp-dev-body');
     if (body) body.hidden = !open;
+    if (wrap.__floatWin) {
+      wrap.__floatWin.setCollapsed(!open);
+      wrap.__floatWin.refresh();
+    }
     var col = wrap.querySelector('[data-dev="collapse"]');
     if (col) {
       col.textContent = open ? '–' : '+';
@@ -377,6 +395,7 @@ window.KP = window.KP || {};
     enabled = false;
     saveFlag(false);
     stopLoop();
+    if (wrap && window.FloatWin && typeof window.FloatWin.detach === 'function') window.FloatWin.detach(wrap);
     if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
     wrap = null;
     builtLang = null;
