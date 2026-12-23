@@ -687,6 +687,42 @@
     session = null;
   }
 
+  /* ---------- hidden dev tool hooks ---------- */
+
+  function devInfo() {
+    var s = session;
+    if (!s || s.done) return null;
+    return {
+      mode: s.mode,
+      title: modeTitle(s.mode),
+      canSkip: s.mode !== 'memory',
+      canComplete: true
+    };
+  }
+
+  function devSkip() {
+    var s = session;
+    if (!s || s.done || s.mode === 'memory') return false;
+    clearTimer();
+    clearTimeout_();
+    s.locked = false;
+    s.q = null;
+    s.i++;
+    if (s.mode === 'hunt') {
+      nextHunt();
+      return true;
+    }
+    showQuestion();
+    return true;
+  }
+
+  function devComplete() {
+    var s = session;
+    if (!s || s.done) return false;
+    finish();
+    return true;
+  }
+
   function start(mode, level) {
     stop();
     level = +level;
@@ -905,6 +941,9 @@
     stop: stop,
     isActive: function () { return !!session; },
     rerender: rerender,
-    pearlRate: rate
+    pearlRate: rate,
+    devInfo: devInfo,
+    devSkip: devSkip,
+    devComplete: devComplete
   };
 })(window.KP);

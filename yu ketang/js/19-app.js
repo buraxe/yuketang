@@ -2081,6 +2081,7 @@ const hskModule = (() => {
     const l = LESSONS.find((x) => x.id === id);
     if (!l) { openLessons(); return; }
     stop();
+    view = 'quiz';
     const words = lessonWords(l);
     const items = [];
     const types = P.lang === 'zh' ? ['pinyin', 'char', 'clf'] : ['meaning', 'pinyin', 'char', 'clf'];
@@ -3257,7 +3258,70 @@ const hskModule = (() => {
     return true;
   }
 
-  return { open, openReview, stop, answer, quiz, correctSentence, setLang, P, DATA, setNavigator, tryNavigate, mountFloat, go };
+  /* ---------- hidden dev tool hooks (album/kp-dev.js) ---------- */
+  function devRunActive() {
+    const hv = $('hskView');
+    if (!hv || hv.hidden || !run || !root) return false;
+    if (run.kind === 'flash') return !!root.querySelector('.kp-flip');
+    return !!(root.querySelector('#aiFb') || root.querySelector('.ai-opt'));
+  }
+
+  function devInfo() {
+    const hv = $('hskView');
+    if (!hv || hv.hidden) return null;
+    if (devRunActive()) {
+      if (run.kind === 'flash') return { kind: 'flash', label: 'flash', canSkip: true, canComplete: true };
+      if (run.kind === 'lesson') return { kind: 'lessonQuiz', label: 'lessonQuiz', canSkip: true, canComplete: true };
+      return { kind: run.kind, label: run.kind, canSkip: true, canComplete: true };
+    }
+    if (view === 'lesson' && lastLesson && !isDone(lastLesson)) {
+      return { kind: 'lessonPage', label: 'lessonPage', canSkip: false, canComplete: true };
+    }
+    return null;
+  }
+
+  function devSkip() {
+    if (!devRunActive()) return false;
+    const r = run;
+    if (r.kind === 'flash') {
+      r.i++;
+      r.flipped = false;
+      r.locked = false;
+      flashQuestion();
+      return true;
+    }
+    r.locked = false;
+    r.i++;
+    if (r.i < r.items.length) question(); else finish();
+    return true;
+  }
+
+  function devComplete() {
+    const info = devInfo();
+    if (!info || !info.canComplete) return false;
+    if (info.kind === 'lessonQuiz') {
+      const id = run.lesson;
+      run = null;
+      markDone(id);
+      return true;
+    }
+    if (info.kind === 'flash') {
+      run.i = run.ids.length;
+      run.flipped = false;
+      run.locked = false;
+      finish();
+      return true;
+    }
+    if (info.kind === 'lessonPage') {
+      markDone(lastLesson);
+      return true;
+    }
+    run.i = run.items.length;
+    finish();
+    return true;
+  }
+
+  return { open, openReview, stop, answer, quiz, correctSentence, setLang, P, DATA, setNavigator, tryNavigate, mountFloat, go, devInfo, devSkip, devComplete };
 })();
 
 // ---------- screens ----------
@@ -3691,7 +3755,7 @@ requestAnimationFrame(loop);
    a handful of internals; nothing else leaves this IIFE. */
 window.YU = {
   S, tri, getLang, store, showView, leaveAll, renderHome, openGames,
-  VIEWS, CHIP, hskModule, lessonsDone, lessonProgress,
+  VIEWS, CHIP, hskModule, lessonsDone, lessonProgress, lesson,
   fish: { draw, award, count, ownedCount, totalCards, SPECIES, speciesSVG },
 };
 

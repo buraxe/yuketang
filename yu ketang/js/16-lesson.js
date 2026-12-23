@@ -159,6 +159,30 @@ class Lesson {
     this.nextPhase();
   }
 
+  /* Hidden dev tool hooks: skip the current step or finish the whole lesson
+     without answering. No speech/quiz result is recorded, only existing
+     completion flow (including the one-time pearl reward) runs. */
+  devSkip() {
+    if (!this.lesson || this.state === 'idle' || this.state === 'done') return false;
+    if (this.state === 'intro') {
+      if (!this.lesson.steps || !this.lesson.steps.length) return false;
+      this.openStep(0);
+      return true;
+    }
+    if (!this.phases || !this.step) return false;
+    this.skipStep();
+    return true;
+  }
+
+  devComplete() {
+    if (!this.lesson || this.state === 'idle' || this.state === 'done') return false;
+    this.cleanup();
+    this.results = {};
+    for (const s of this.lesson.steps) this.results[s.id] = 'skip';
+    this.renderDone();
+    return true;
+  }
+
   get phase() { return this.phases[this.phaseIdx]; }
 
   renderPhase() {
