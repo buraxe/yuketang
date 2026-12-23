@@ -1101,6 +1101,11 @@ body {
 .ai-msg { padding: 10px 14px; border-radius: 14px; max-width: 88%; white-space: pre-wrap; line-height: 1.6; }
 .ai-msg.me { align-self: flex-end; background: var(--jade); color: #fff; }
 .ai-msg.bot { align-self: flex-start; background: var(--mist); }
+.ai-usage {
+  display: block; margin-top: 6px; font-size: 11px; font-weight: 600; line-height: 1.3;
+  letter-spacing: .01em; opacity: .62; white-space: normal; font-variant-numeric: tabular-nums;
+}
+.ai-float-msg .ai-usage { margin-top: 4px; font-size: 10px; }
 .ai-in { display: flex; gap: 8px; }
 .ai-in input { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); }
 .ai-load, .ai-end { align-items: center; text-align: center; font-size: 20px; }

@@ -1464,6 +1464,37 @@ const hskModule = (() => {
     return err;
   }
 
+  function normUsage(input, output, total) {
+    input = Number(input) || 0;
+    output = Number(output) || 0;
+    total = Number(total) || (input + output);
+    if (!input && !output && !total) return null;
+    return { input: input, output: output, total: total };
+  }
+
+  function geminiUsage(u) {
+    if (!u) return null;
+    const input = Number(u.promptTokenCount) || 0;
+    const output = (Number(u.candidatesTokenCount) || 0) + (Number(u.thoughtsTokenCount) || 0);
+    return normUsage(input, output, Number(u.totalTokenCount) || (input + output));
+  }
+
+  function openaiUsage(u) {
+    if (!u) return null;
+    const input = Number(u.prompt_tokens != null ? u.prompt_tokens : u.input_tokens) || 0;
+    const output = Number(u.completion_tokens != null ? u.completion_tokens : u.output_tokens) || 0;
+    return normUsage(input, output, Number(u.total_tokens) || (input + output));
+  }
+
+  function anthropicUsage(u) {
+    if (!u) return null;
+    const input = (Number(u.input_tokens) || 0) +
+      (Number(u.cache_creation_input_tokens) || 0) +
+      (Number(u.cache_read_input_tokens) || 0);
+    const output = Number(u.output_tokens) || 0;
+    return normUsage(input, output, input + output);
+  }
+
   async function geminiCall(model, body, signal) {
     const res = await fetch(geminiUrl(model, false), {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal,
@@ -1473,7 +1504,7 @@ const hskModule = (() => {
     const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
     const text = parts.map((p) => p.text || '').join('').trim();
     if (!text) throw new Error('Model boş yanıt döndürdü.');
-    return text;
+    return { text, usage: geminiUsage(data.usageMetadata) };
   }
 
   async function geminiModels() {
@@ -1497,10 +1528,12 @@ const hskModule = (() => {
     const attempt = async (model) => {
       tried.push(model);
       try {
-        return { model, text: await geminiCall(model, buildBody(model, jsonMode), signal) };
+        const out = await geminiCall(model, buildBody(model, jsonMode), signal);
+        return { model, text: out.text, usage: out.usage };
       } catch (e) {
         if (jsonMode && e.status === 400 && /responseMimeType|response_mime_type|unknown name|invalid json/i.test(e.message || '')) {
-          return { model, text: await geminiCall(model, buildBody(model, false), signal) };
+          const out = await geminiCall(model, buildBody(model, false), signal);
+          return { model, text: out.text, usage: out.usage };
         }
         throw e;
       }
@@ -1541,7 +1574,7 @@ const hskModule = (() => {
       generationConfig: { maxOutputTokens: 2048 },
     });
     const out = await geminiRun(build, signal, false);
-    return out.text;
+    return { text: out.text, usage: out.usage || null };
   }
 
   function parseJsonLoose(text) {
@@ -1653,7 +1686,11 @@ const hskModule = (() => {
     };
     const read = (data) => {
       const choice = data && data.choices && data.choices[0];
-      return { text: messageText(choice && choice.message), finish: choice && choice.finish_reason };
+      return {
+        text: messageText(choice && choice.message),
+        finish: choice && choice.finish_reason,
+        usage: openaiUsage(data && data.usage),
+      };
     };
     let body = bodyFor(jsonMode, jsonMode ? 4096 : 2048, jsonMode && isQwenThinking());
     let data;
@@ -1681,7 +1718,7 @@ const hskModule = (() => {
       } catch (e) { /* keep the first answer */ }
     }
     if (!out.text) throw new Error('Model boş yanıt döndürdü.');
-    return String(out.text).trim();
+    return { text: String(out.text).trim(), usage: out.usage || null };
   }
 
   async function anthropicChat(messages, signal) {
@@ -1696,7 +1733,7 @@ const hskModule = (() => {
     const data = await res.json();
     const text = (data.content || []).map((x) => x.text || '').join('').trim();
     if (!text) throw new Error('Model boş yanıt döndürdü.');
-    return text;
+    return { text, usage: anthropicUsage(data.usage) };
   }
 
   async function apiChat(messages, signal, jsonMode) {
@@ -1717,15 +1754,15 @@ const hskModule = (() => {
   async function jsonAI(prompt, signal) {
     if (P.provider === 'gemini') return geminiJson(prompt, signal);
     if ((P.provider === 'openai' || P.provider === 'anthropic') && providerReady()) {
-      const text = await apiChat([{ role: 'user', content: prompt }], signal, true);
+      const out = await apiChat([{ role: 'user', content: prompt }], signal, true);
       try {
-        return parseJsonLoose(text);
+        return parseJsonLoose(out.text);
       } catch (e) {
         // Some models add prose or a second JSON object. Ask once more with a
         // stricter reminder before falling back to the offline bank.
         const retry = `${prompt}\n\n重要：只输出一个合法的 JSON 对象。不要 Markdown，不要解释，不要重复。`;
         const again = await apiChat([{ role: 'user', content: retry }], signal, true);
-        return parseJsonLoose(again);
+        return parseJsonLoose(again.text);
       }
     }
     return null;
@@ -1743,14 +1780,14 @@ const hskModule = (() => {
       }
     }
     if (P.provider === 'gemini' && P.geminiKey) {
-      const text = await geminiChat(messages, signal);
-      if (onText) onText({ text });
-      return { text };
+      const out = await geminiChat(messages, signal);
+      if (onText) onText({ text: out.text });
+      return { text: out.text, usage: out.usage || null };
     }
     if ((P.provider === 'openai' || P.provider === 'anthropic') && providerReady()) {
-      const text = await apiChat(messages, signal, false);
-      if (onText) onText({ text });
-      return { text };
+      const out = await apiChat(messages, signal, false);
+      if (onText) onText({ text: out.text });
+      return { text: out.text, usage: out.usage || null };
     }
     if (P.provider === 'claude' && hasClaude()) {
       const s = await getSample();
@@ -2717,10 +2754,47 @@ const hskModule = (() => {
     mountFloat();
   }
 
-  function addMsg(who, text) {
+  function fmtCount(n) {
+    const v = Number(n);
+    if (!isFinite(v)) return '';
+    try {
+      return v.toLocaleString(P.lang === 'en' ? 'en-US' : P.lang === 'zh' ? 'zh-CN' : 'tr-TR');
+    } catch (e) { return String(v); }
+  }
+
+  /* One small line under an online reply: total tokens and the in/out split. */
+  function usageText(usage) {
+    if (!usage) return '';
+    const input = Number(usage.input) || 0;
+    const output = Number(usage.output) || 0;
+    const total = Number(usage.total) || (input + output);
+    if (!total) return '';
+    const split = usage.input != null || usage.output != null
+      ? (P.lang === 'en' ? ` · in ${fmtCount(input)} · out ${fmtCount(output)}`
+        : P.lang === 'zh' ? ` · 输入 ${fmtCount(input)} · 输出 ${fmtCount(output)}`
+          : ` · giriş ${fmtCount(input)} · çıkış ${fmtCount(output)}`)
+      : '';
+    return P.lang === 'en' ? `${fmtCount(total)} tokens${split}`
+      : P.lang === 'zh' ? `${fmtCount(total)} 个 token${split}`
+        : `${fmtCount(total)} token${split}`;
+  }
+
+  function appendUsage(el, usage) {
+    const text = usageText(usage);
+    if (!el || !text) return;
+    const old = el.querySelector ? el.querySelector('.ai-usage') : null;
+    if (old) old.remove();
+    const small = document.createElement('small');
+    small.className = 'ai-usage';
+    small.textContent = text;
+    el.appendChild(small);
+  }
+
+  function addMsg(who, text, usage) {
     const d = document.createElement('div');
     d.className = `ai-msg ${who}`;
     d.textContent = text;
+    appendUsage(d, usage);
     const log = $('aiLog');
     if (log) { log.appendChild(d); log.scrollTop = log.scrollHeight; }
     return d;
@@ -2748,7 +2822,7 @@ const hskModule = (() => {
       : P.lang === 'zh'
         ? `你好！我是鱼老师。我们用 HSK ${P.level} 级的汉语聊天吧，我会帮你改句子。也可以问我本站任何功能（卡册、珍珠、卡包、闪卡、游戏），或者说短命令“打开卡册”。`
         : `Merhaba! Ben 鱼老师. HSK ${P.level} seviyesinde sohbet edelim; cümlelerini düzelteceğim. Sitenin herhangi bir özelliğini de sorabilirsin (albüm, inciler, paketler, flashcard, oyunlar) ya da “kart albümünü aç” gibi kısa komutlar verebilirsin.`);
-    chat.forEach((m) => addMsg(m.role === 'user' ? 'me' : 'bot', m.content));
+    chat.forEach((m) => addMsg(m.role === 'user' ? 'me' : 'bot', m.content, m.usage));
     mountFloat();
   }
 
@@ -2764,7 +2838,8 @@ const hskModule = (() => {
     try {
       const out = await chatAI(msgs, { signal: ctl.signal, onText: ({ text: t }) => { bot.textContent = t; $('aiLog').scrollTop = 1e9; } });
       bot.textContent = out.text;
-      chat.push({ role: 'assistant', content: out.text });
+      appendUsage(bot, out.usage);
+      chat.push({ role: 'assistant', content: out.text, usage: out.usage || null });
     } catch (e) {
       if (e && e.name === 'AbortError') { bot.textContent = L('Durduruldu.', 'Stopped.', '已停止。'); return; }
       const fallback = answer(text, { level: P.level, lang: P.lang });
@@ -2829,6 +2904,7 @@ const hskModule = (() => {
       const d = document.createElement('div');
       d.className = 'ai-float-msg ' + (m.role === 'user' ? 'me' : 'bot');
       d.textContent = m.content;
+      appendUsage(d, m.usage);
       log.appendChild(d);
     }
     log.scrollTop = log.scrollHeight;
@@ -2869,6 +2945,7 @@ const hskModule = (() => {
       const context = miniChat.filter((m) => m.content !== '…').slice(-6).map((m) => ({ role: m.role, content: m.content }));
       const out = await chatAI(context, { signal: miniCtl ? miniCtl.signal : undefined });
       bot.content = out.text;
+      bot.usage = out.usage || null;
     } catch (e) {
       const fallback = answer(text, { level: P.level, lang: P.lang });
       bot.content = fallback + (useAI ? L('\n\n(AI\'ya ulaşılamadı; çevrimdışı motora geçildi.)', '\n\n(AI unavailable; switched to the offline engine.)', '\n\n(AI 连不上，已切换到离线引擎。)') : '');
@@ -3006,7 +3083,7 @@ const hskModule = (() => {
       t.textContent = L('Test ediliyor…', 'Testing…', '测试中…'); t.className = 'ai-status';
       try {
         const out = await geminiChat([{ role: 'user', content: '只回答：OK' }], undefined);
-        t.textContent = out ? L(`Bağlantı başarılı ✓（${P.geminiModel}）`, `Connection OK ✓ (${P.geminiModel})`, `连接成功 ✓（${P.geminiModel}）`) : L('Bağlantı kuruldu ama yanıt boş.', 'Connected, but the reply was empty.', '连接成功，但返回为空。');
+        t.textContent = out && out.text ? L(`Bağlantı başarılı ✓（${P.geminiModel}）`, `Connection OK ✓ (${P.geminiModel})`, `连接成功 ✓（${P.geminiModel}）`) : L('Bağlantı kuruldu ama yanıt boş.', 'Connected, but the reply was empty.', '连接成功，但返回为空。');
         t.className = 'ai-status ok';
         const mi = $('aiModel'); if (mi) mi.value = P.geminiModel;
       } catch (e) {
@@ -3023,14 +3100,14 @@ const hskModule = (() => {
         let jsonOk = true, jsonErr = '';
         try {
           const j = await apiChat([{ role: 'user', content: 'Return only this JSON object and nothing else: {"ok":true}' }], undefined, true);
-          const parsed = parseJsonLoose(j);
+          const parsed = parseJsonLoose(j && j.text);
           jsonOk = !!(parsed && parsed.ok);
         } catch (e) {
           jsonOk = false;
           jsonErr = e && e.message ? e.message : 'JSON error';
         }
         const jsonLabel = jsonOk ? 'JSON ✓' : `JSON ✗ ${jsonErr}`;
-        t.textContent = out
+        t.textContent = out && out.text
           ? `${L('Bağlantı başarılı', 'Connection OK', '连接成功')} ✓（${P.apiModel}）· ${jsonLabel}`
           : L('Bağlantı kuruldu ama yanıt boş.', 'Connected, but the reply was empty.', '连接成功，但返回为空。');
         t.className = 'ai-status ok';

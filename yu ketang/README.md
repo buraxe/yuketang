@@ -92,6 +92,8 @@ Anahtar yalnızca tarayıcının `localStorage`'ında tutulur, başka yere gönd
 
 Anahtarlar yalnızca tarayıcının `localStorage`'ında tutulur. API'ye ulaşılamazsa uygulama otomatik olarak çevrimdışı motora döner.
 
+Her API yanıtının altında küçük bir satırda o yanıtın harcadığı **token** miktarı görünür: toplam token ile birlikte giriş (prompt) ve çıkış (yanıt) tokenları. Gemini, OpenAI uyumlu servisler ve Anthropic için sağlayıcının döndürdüğü `usage` / `usageMetadata` alanları kullanılır; çevrimdışı yanıtlarda ve yanıt üretilemeyen durumlarda bu satır gösterilmez. Hem 鱼老师 sohbetinde hem sağ alttaki hızlı soru penceresinde geçerlidir; arayüz dili değişince satır da o dile göre yeniden yazılır.
+
 > CORS notu: Bazı servisler tarayıcıdan doğrudan isteğe izin vermez. OpenRouter, Groq, DeepSeek ve Ollama genelde çalışır; çalışmayan bir servis için kendi proxy'nizi `Base URL` olarak girebilirsiniz.
 
 ## Claude
